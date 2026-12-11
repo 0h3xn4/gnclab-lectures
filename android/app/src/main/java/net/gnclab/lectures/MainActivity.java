@@ -8,6 +8,7 @@ import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -21,9 +22,10 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import java.io.FileInputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -210,46 +212,46 @@ public class MainActivity extends Activity {
             }
             long len = end - start + 1;
             h.put("Content-Length", String.valueOf(len));
-            FileInputStream fin = fd.createInputStream();
-            long skip = start;
-            while (skip > 0) {
-                long n = fin.skip(skip);
-                if (n <= 0) break;
-                skip -= n;
-            }
-            return new WebResourceResponse(type, enc, code, reason, h, new Limited(fin, len, fd));
-        } catch (IOException missing) {
+            // Read the asset straight from the APK file at absolute positions (pread), so
+            // parallel range requests never share a file offset.
+            FileChannel ch = new FileInputStream(fd.getFileDescriptor()).getChannel();
+            return new WebResourceResponse(type, enc, code, reason, h,
+                    new Slice(ch, fd.getStartOffset() + start, len, fd));
+        } catch (IOException | RuntimeException e) {
+            Log.w("gnclab", "serve " + path + ": " + e);
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
         }
     }
 
-    /** Reads at most n bytes, then reports the end of the stream. */
-    static final class Limited extends FilterInputStream {
-        private long left;
+    /** Reads n bytes from a file channel, starting at an absolute position. */
+    static final class Slice extends InputStream {
+        private final FileChannel ch;
         private final AssetFileDescriptor fd;
+        private long pos, left;
 
-        Limited(InputStream in, long n, AssetFileDescriptor fd) { super(in); left = n; this.fd = fd; }
+        Slice(FileChannel ch, long pos, long n, AssetFileDescriptor fd) { this.ch = ch; this.pos = pos; left = n; this.fd = fd; }
 
         @Override
         public int read() throws IOException {
-            if (left <= 0) return -1;
-            int b = super.read();
-            if (b >= 0) left--;
-            return b;
+            byte[] one = new byte[1];
+            return read(one, 0, 1) == 1 ? (one[0] & 0xff) : -1;
         }
 
         @Override
         public int read(byte[] buf, int off, int len) throws IOException {
             if (left <= 0) return -1;
-            int n = super.read(buf, off, (int) Math.min(len, left));
-            if (n > 0) left -= n;
+            int n = ch.read(ByteBuffer.wrap(buf, off, (int) Math.min(len, left)), pos);
+            if (n <= 0) return -1;
+            pos += n;
+            left -= n;
             return n;
         }
 
         @Override
-        public int available() throws IOException { return (int) Math.min(left, Integer.MAX_VALUE); }
+        public int available() { return (int) Math.min(left, Integer.MAX_VALUE); }
 
         @Override
-        public void close() throws IOException { super.close(); fd.close(); }
+        // Only the descriptor owner closes it; the channel does not own the descriptor.
+        public void close() throws IOException { fd.close(); }
     }
 }

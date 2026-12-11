@@ -54,9 +54,11 @@ async function connect() {
 
   const bad = await run(`const bad = [];
     for (const [id, v] of ${JSON.stringify(ids)}) {
-      const r = await fetch(v, { headers: { Range: "bytes=1000-1999" } });
-      const n = (await r.arrayBuffer()).byteLength;
-      if (r.status !== 206 || n !== 1000) bad.push(id + ":" + r.status + "/" + n);
+      try {
+        const r = await fetch(v, { headers: { Range: "bytes=1000-1999" } });
+        const n = (await r.arrayBuffer()).byteLength;
+        if (r.status !== 206 || n !== 1000) bad.push(id + ":" + r.status + "/" + n);
+      } catch (e) { bad.push(id + ":" + e); }
     }
     return bad;`, 120000);
   if (bad.length) fail(`videos not served correctly: ${bad.join(", ")}`);

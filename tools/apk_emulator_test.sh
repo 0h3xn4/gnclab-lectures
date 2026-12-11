@@ -14,4 +14,8 @@ for i in $(seq 1 30); do
 done
 echo "app pid: $PID"
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID"
-node tools/apk_smoke_test.cjs "$OUT"
+status=0
+node tools/apk_smoke_test.cjs "$OUT" || status=$?
+adb logcat -d > "$OUT/logcat.txt" || true
+grep -E "gnclab|chromium" "$OUT/logcat.txt" | tail -n 40 || true
+exit $status
