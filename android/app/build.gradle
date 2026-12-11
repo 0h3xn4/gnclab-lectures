@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// Signing: a stable key from CI secrets when they exist (so a new .apk installs
+// over the old one and keeps the watch progress); otherwise the debug key.
+def ks = System.getenv("APK_KEYSTORE_FILE")
+
+android {
+    namespace 'net.gnclab.lectures'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'net.gnclab.lectures'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv("APK_VERSION_CODE") ?: "1") as int)
+        versionName System.getenv("APK_VERSION_NAME") ?: "0.1.0"
+    }
+
+    signingConfigs {
+        if (ks) {
+            stable {
+                storeFile file(ks)
+                storePassword System.getenv("APK_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("APK_KEY_ALIAS")
+                keyPassword System.getenv("APK_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.stable : signingConfigs.debug
+        }
+    }
+
+    // Videos and posters are already compressed. Stored uncompressed, they can be
+    // read at any byte offset, which video seeking needs.
+    androidResources {
+        noCompress += ['mp4', 'jpg', 'png']
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

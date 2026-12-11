@@ -1,6 +1,6 @@
 name: render
 # Renders lectures from the public course repository and stores the files as
-# assets of the "media" release (no video in git history), then deploys the site.
+# assets of the "media" release (no video in git history), then builds the .apk.
 # Standard runners are free in public repositories.
 on:
   workflow_dispatch:
@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: write   # release assets
-  pages: write      # deploy (site.yml)
-  id-token: write   # deploy (site.yml)
 
 concurrency:
   group: render
@@ -55,7 +53,10 @@ jobs:
   render:
     needs: plan
     if: needs.plan.outputs.any == 'true'
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 (glibc 2.39) like the machines the lectures were verified on. On
+    # ubuntu-latest (26.04) a numeric self-check in m06.L1 fails: the finite-difference
+    # error curve lands its minimum on the next grid point.
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -76,8 +77,7 @@ jobs:
             course/lectures/build/phonon-models
             course/lectures/build/whisper
           key: voice-models-v1
-      # Same Python as the machines the lectures were made and verified on. Under the
-      # runner's default (3.14) a numeric check in m06.L1 lands on a different grid point.
+      # Same Python as the machines the lectures were made and verified on.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -112,7 +112,7 @@ jobs:
             [ -f audit.log ] && { echo 'Audio audit:'; echo '```'; tail -n 15 audit.log; echo '```'; }
           } >> "$GITHUB_STEP_SUMMARY"
 
-  site:
+  apk:
     needs: render
     if: ${{ !cancelled() }}
-    uses: ./.github/workflows/site.yml
+    uses: ./.github/workflows/apk.yml

@@ -1,0 +1,108 @@
+// Drives the debug .apk on an Android emulator through WebView DevTools
+// (port 9222 forwarded by tools/apk_emulator_test.sh) and checks that the app
+// lists the lectures, serves every video, plays one, seeks far into it, and
+// loads its subtitles. Plain Chrome DevTools Protocol over Node's WebSocket.
+// Usage: node tools/apk_smoke_test.cjs <out dir>   (Node 22+)
+const { execSync } = require("child_process");
+const out = process.argv[2] || "apk-test";
+const shot = (name) => { try { execSync(`adb exec-out screencap -p > ${out}/${name}.png`); } catch (e) { console.log("no screenshot:", e.message.split("\n")[0]); } };
+const fail = (msg) => { console.error("FAIL:", msg); process.exitCode = 1; };
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+async function connect() {
+  for (let i = 0; i < 30; i++) {
+    try {
+      const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
+      const p = pages.find((x) => x.type === "page" && x.url.includes(process.env.GNCLAB_PAGE_MATCH || "gnclab.local"));
+      if (p) return p.webSocketDebuggerUrl;
+    } catch { /* not up yet */ }
+    await sleep(2000);
+  }
+  throw new Error("no WebView page found on DevTools");
+}
+
+(async () => {
+  const ws = new WebSocket(await connect());
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  let next = 0; const waiting = new Map();
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+  // Evaluate an async function body in the page and return its JSON value.
+  const run = (body, timeout = 60000) => new Promise((ok, no) => {
+    const id = ++next;
+    const t = setTimeout(() => no(new Error(`timeout: ${body.slice(0, 60)}`)), timeout);
+    waiting.set(id, (d) => {
+      clearTimeout(t);
+      if (d.error) return no(new Error(d.error.message));
+      if (d.result.exceptionDetails) return no(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 400)));
+      ok(d.result.result.value);
+    });
+    ws.send(JSON.stringify({ id, method: "Runtime.evaluate",
+      params: { expression: `(async () => { ${body} })()`, awaitPromise: true, returnByValue: true } }));
+  });
+  const until = async (cond, timeout = 30000) => {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) { if (await run(`return !!(${cond});`)) return true; await sleep(500); }
+    throw new Error(`waited too long for: ${cond}`);
+  };
+
+  await until(`document.querySelector(".module")`, 60000);
+  const ids = await run(`const c = await (await fetch("lectures.json")).json();
+    return c.modules.flatMap((m) => m.lectures.map((l) => [l.id, l.video]));`);
+  console.log(`catalogue: ${ids.length} lectures`);
+  if (!ids.length) fail("no lectures in the app");
+  shot("1-list");
+
+  // Every video must open and seek to its end (the player asks for byte ranges).
+  const bad = await run(`const bad = [];
+    for (const [id, src] of ${JSON.stringify(ids)}) {
+      const v = document.createElement("video");
+      v.muted = true; v.preload = "metadata";
+      const once = (ev) => new Promise((ok, no) => {
+        v.addEventListener(ev, ok, { once: true });
+        v.addEventListener("error", () => no(new Error("media error " + (v.error && v.error.code))), { once: true });
+        setTimeout(() => no(new Error(ev + " timeout")), 20000);
+      });
+      try {
+        const meta = once("loadedmetadata"); v.src = src; await meta;
+        const sk = once("seeked"); v.currentTime = Math.max(0, v.duration - 5); await sk;
+      } catch (e) { bad.push(id + ": " + e.message); }
+      v.removeAttribute("src"); v.load();
+    }
+    return bad;`, 900000);
+  if (bad.length) fail(`videos not served correctly: ${bad.join(", ")}`);
+  else console.log("all videos open and seek to their end");
+
+  const lec = ids[Math.floor(ids.length / 2)][0];
+  await run(`location.hash = "#${lec}"; return true;`);
+  await until(`document.getElementById("video").readyState >= 1`);
+  const r = await run(`const v = document.getElementById("video");
+    v.muted = true;
+    await v.play();
+    await new Promise((ok) => setTimeout(ok, 4000));
+    const played = v.currentTime;
+    const target = Math.max(0, v.duration - 90);
+    await new Promise((ok, no) => {
+      v.addEventListener("seeked", ok, { once: true });
+      setTimeout(() => no(new Error("seek timeout")), 20000);
+      v.currentTime = target;
+    });
+    await new Promise((ok) => setTimeout(ok, 4000));
+    v.textTracks[0].mode = "showing";
+    await new Promise((ok) => setTimeout(ok, 1500));
+    const t = document.querySelector("track");
+    return { played, target, after: v.currentTime, duration: v.duration, error: v.error && v.error.code,
+             trackReady: t ? t.readyState : -1, cues: v.textTracks[0].cues ? v.textTracks[0].cues.length : 0 };`, 90000)
+    .catch((e) => ({ exception: String(e) }));
+  console.log(`playback ${lec}:`, JSON.stringify(r));
+  if (r.exception) fail(r.exception);
+  else {
+    if (!(r.played > 1)) fail("video did not play");
+    if (!(r.after > r.target + 1)) fail("seek did not land, or playback stopped after the seek");
+    if (r.error) fail(`media error ${r.error}`);
+    if (!(r.cues > 0)) fail("subtitles did not load");
+  }
+  await run(`document.getElementById("video").pause(); return true;`);
+  shot("2-player");
+  ws.close();
+  if (!process.exitCode) console.log("PASS");
+})().catch((e) => fail(e.stack || String(e)));

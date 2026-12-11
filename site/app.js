@@ -5,6 +5,8 @@
 const VIDEO_CACHE = "gnclab-video-v1";
 const PROGRESS_KEY = "gnclab:progress";
 const $ = (id) => document.getElementById(id);
+// In the Android app every lecture is already inside the app: no service worker, no "Save offline".
+const NATIVE = navigator.userAgent.includes("gnclab-android");
 
 let catalog = { modules: [] };
 let flat = [];            // all published lectures in course order
@@ -40,7 +42,7 @@ const progress = {
 };
 
 async function isSaved(lec) {
-  if (!("caches" in window)) return false;
+  if (NATIVE || !("caches" in window)) return false;
   const c = await caches.open(VIDEO_CACHE);
   return !!(await c.match(lec.video));
 }
@@ -111,7 +113,7 @@ async function openLecture(lec) {
   v.replaceChildren(el("track", { kind: "subtitles", src: lec.subtitles, srclang: "en", label: "English" }));
   v.poster = lec.poster;
   let src = lec.video;
-  if ("caches" in window) {
+  if (!NATIVE && "caches" in window) {
     const hit = await (await caches.open(VIDEO_CACHE)).match(lec.video);
     if (hit) { blobUrl = URL.createObjectURL(await hit.blob()); src = blobUrl; }
   }
@@ -151,7 +153,7 @@ async function updateButtons() {
   done.textContent = p.done ? "✓ Watched" : "Mark as watched";
   done.classList.toggle("on", !!p.done);
   const off = $("p-offline");
-  if (!("caches" in window)) { off.hidden = true; return; }
+  if (NATIVE || !("caches" in window)) { off.hidden = true; return; }
   const saved = await isSaved(current);
   off.textContent = saved ? "✓ Saved offline · remove" : `Save offline (${mb(current.size_bytes)})`;
   off.classList.toggle("on", saved);
@@ -227,7 +229,7 @@ function savePos() {
 }
 
 async function showStorage() {
-  if (!navigator.storage?.estimate) return;
+  if (NATIVE || !navigator.storage?.estimate) return;
   const { usage } = await navigator.storage.estimate();
   $("storage").textContent = usage > 5e6 ? `Saved on this device: ${mb(usage)}.` : "";
 }
@@ -273,7 +275,7 @@ function setupEvents() {
 
 (async () => {
   setupEvents();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (!NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try { await loadCatalog(); } catch { $("empty").hidden = false; $("empty").textContent = "Cannot load the lecture list. Check the network."; return; }
   route();
   showStorage();
