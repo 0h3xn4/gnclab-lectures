@@ -52,17 +52,25 @@ async function connect() {
   if (!ids.length) fail("no lectures in the app");
   shot("1-list");
 
+  // Every video must open and seek to its end (the player asks for byte ranges).
   const bad = await run(`const bad = [];
-    for (const [id, v] of ${JSON.stringify(ids)}) {
+    for (const [id, src] of ${JSON.stringify(ids)}) {
+      const v = document.createElement("video");
+      v.muted = true; v.preload = "metadata";
+      const once = (ev) => new Promise((ok, no) => {
+        v.addEventListener(ev, ok, { once: true });
+        v.addEventListener("error", () => no(new Error("media error " + (v.error && v.error.code))), { once: true });
+        setTimeout(() => no(new Error(ev + " timeout")), 20000);
+      });
       try {
-        const r = await fetch(v, { headers: { Range: "bytes=1000-1999" } });
-        const n = (await r.arrayBuffer()).byteLength;
-        if (r.status !== 206 || n !== 1000) bad.push(id + ":" + r.status + "/" + n);
-      } catch (e) { bad.push(id + ":" + e); }
+        const meta = once("loadedmetadata"); v.src = src; await meta;
+        const sk = once("seeked"); v.currentTime = Math.max(0, v.duration - 5); await sk;
+      } catch (e) { bad.push(id + ": " + e.message); }
+      v.removeAttribute("src"); v.load();
     }
-    return bad;`, 120000);
+    return bad;`, 900000);
   if (bad.length) fail(`videos not served correctly: ${bad.join(", ")}`);
-  else console.log("all videos answer byte ranges correctly");
+  else console.log("all videos open and seek to their end");
 
   const lec = ids[Math.floor(ids.length / 2)][0];
   await run(`location.hash = "#${lec}"; return true;`);
