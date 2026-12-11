@@ -1,0 +1,61 @@
+:root {
+  --bg: #10151f; --card: #19202d; --line: #2a3344; --text: #e8ecf3; --muted: #9aa6b8;
+  --accent: #5fb3ff; --done: #4cc38a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+button, select { font: inherit; color: inherit; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem;
+  padding: calc(.6rem + env(safe-area-inset-top)) 1rem .6rem; background: var(--bg);
+  border-bottom: 1px solid var(--line); }
+.bar h1 { font-size: 1.1rem; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { background: none; border: 0; font-size: 2rem; line-height: 1; padding: 0 .4rem 0 0; cursor: pointer; }
+.net { font-size: .75rem; background: #5a3b12; color: #ffd18a; padding: .1rem .5rem; border-radius: 1rem; }
+main { max-width: 900px; margin: 0 auto; }
+#list-view { padding: .5rem 1rem 1rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.module { margin: 1rem 0; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; background: var(--card); }
+.module > summary { list-style: none; cursor: pointer; padding: .8rem 1rem; display: flex; gap: .6rem; align-items: baseline; }
+.module > summary::-webkit-details-marker { display: none; }
+.module > summary .m-no { color: var(--accent); font-weight: 700; min-width: 2.2rem; }
+.module > summary .m-title { flex: 1; font-weight: 600; }
+.module > summary .m-count { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.lecture { display: flex; gap: .8rem; align-items: center; width: 100%; text-align: left; background: none;
+  border: 0; border-top: 1px solid var(--line); padding: .6rem 1rem; cursor: pointer; }
+.lecture:disabled { cursor: default; opacity: .55; }
+.lecture img, .lecture .ph { width: 112px; height: 63px; flex: none; border-radius: .4rem; object-fit: cover; background: #0b0f16; }
+.lecture .info { flex: 1; min-width: 0; }
+.lecture .t { font-weight: 500; }
+.lecture .s { color: var(--muted); font-size: .8rem; }
+.bar-prog { height: 3px; background: var(--line); border-radius: 2px; margin-top: .3rem; overflow: hidden; }
+.bar-prog > i { display: block; height: 100%; background: var(--accent); }
+.tick { color: var(--done); font-weight: 700; }
+#continue { margin-top: .5rem; }
+#continue .lecture { border: 1px solid var(--accent); border-radius: .8rem; background: var(--card); }
+#continue h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: .6rem 0 .4rem; }
+.video-wrap { background: #000; position: sticky; top: calc(3rem + env(safe-area-inset-top)); z-index: 1; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.pad { padding: .8rem 1rem 1rem; }
+.pad h2 { margin: .1rem 0 .4rem; font-size: 1.2rem; }
+.pad h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+.row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.grow { flex: 1; }
+.buttons { margin-top: .8rem; }
+.btn { background: var(--card); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .8rem; cursor: pointer; }
+.btn.primary { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 600; }
+.btn.on { border-color: var(--done); color: var(--done); }
+select { background: var(--card); border: 1px solid var(--line); border-radius: .4rem; padding: .2rem; }
+.chapters { padding: 0; margin: 0; list-style: none; }
+.chapters button { display: flex; gap: .8rem; width: 100%; text-align: left; background: none; border: 0;
+  padding: .45rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.chapters .ts { color: var(--accent); font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+.chapters .now { font-weight: 700; }
+details#p-sources-box { margin-top: 1.2rem; }
+details#p-sources-box summary { cursor: pointer; font-weight: 600; }
+.sources { padding-left: 1.1rem; }
+.sources li { margin: .3rem 0; }
+.foot { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; padding: 1.5rem 1rem 2rem; }

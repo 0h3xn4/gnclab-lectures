@@ -1,0 +1,23 @@
+name: check
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: JavaScript syntax
+        run: node --check site/app.js && node --check site/sw.js
+      - name: JSON files parse
+        run: for f in site/*.json site/*.webmanifest; do python3 -m json.tool "$f" >/dev/null || exit 1; done
+      - name: Tool tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Workflows parse
+        run: for f in .github/workflows/*.yml; do python3 -c "import sys,yaml; yaml.safe_load(open(sys.argv[1]))" "$f" || exit 1; done
