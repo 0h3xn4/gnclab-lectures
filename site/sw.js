@@ -8,7 +8,11 @@ const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest"
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
+  e.waitUntil((async () => {
+    await (await caches.open(SHELL)).addAll(FILES.map((f) => new Request(f, { cache: "reload" })));
+    // The first page load happens before this worker controls it: store the catalogue now too.
+    await (await caches.open(RUNTIME)).add(new Request("lectures.json", { cache: "reload" })).catch(() => {});
+  })());
   self.skipWaiting();
 });
 

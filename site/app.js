@@ -17,7 +17,7 @@ const fmt = (s) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`;
 };
-const mb = (b) => `${(b / 1e6).toFixed(0)} MB`;
+const mb = (b) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -193,7 +193,8 @@ async function toggleOffline() {
 }
 
 // ---------- routing ----------
-function go(id) { location.hash = id ? `#${id}` : ""; }
+let navigated = false;   // true once the app itself changed the hash, so "back" stays inside the app
+function go(id) { navigated = true; location.hash = id ? `#${id}` : ""; }
 
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
@@ -262,7 +263,7 @@ function setupEvents() {
     updateButtons();
   });
   $("p-offline").addEventListener("click", toggleOffline);
-  $("back").addEventListener("click", () => (history.length > 1 ? history.back() : go("")));
+  $("back").addEventListener("click", () => (navigated ? history.back() : go("")));
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", savePos);
   document.addEventListener("visibilitychange", () => document.hidden && savePos());
