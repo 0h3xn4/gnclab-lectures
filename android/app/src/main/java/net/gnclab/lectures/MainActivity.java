@@ -34,8 +34,8 @@ import java.util.regex.Pattern;
 /**
  * The gnclab lectures app: a WebView that shows the web app from the APK's
  * assets (assets/www). Pages, catalogue, subtitles and videos are all inside the
- * APK. Requests to https://gnclab.local/ are answered from the assets; video
- * requests with a Range header get a proper 206 answer, so seeking works.
+ * APK. Requests to https://gnclab.local/ are answered from the assets. Video
+ * seeking works because WebView skips into the returned stream itself (see serve()).
  */
 public class MainActivity extends Activity {
     static final String HOST = "gnclab.local";
@@ -210,13 +210,12 @@ public class MainActivity extends Activity {
                     h.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
                 }
             }
-            long len = end - start + 1;
-            h.put("Content-Length", String.valueOf(len));
-            // Read the asset straight from the APK file at absolute positions (pread), so
-            // parallel range requests never share a file offset.
+            // WebView applies the byte range itself: it parses the request's Range header and
+            // skip()s the stream we return. So the stream is always the WHOLE file; the
+            // status and Content-Range only tell the media player that ranges work.
+            if (code == 200) h.put("Content-Length", String.valueOf(size));
             FileChannel ch = new FileInputStream(fd.getFileDescriptor()).getChannel();
-            return new WebResourceResponse(type, enc, code, reason, h,
-                    new Slice(ch, fd.getStartOffset() + start, len, fd));
+            return new WebResourceResponse(type, enc, code, reason, h, new Slice(ch, fd.getStartOffset(), size, fd));
         } catch (IOException | RuntimeException e) {
             Log.w("gnclab", "serve " + path + ": " + e);
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
@@ -245,6 +244,14 @@ public class MainActivity extends Activity {
             pos += n;
             left -= n;
             return n;
+        }
+
+        @Override
+        public long skip(long n) {          // O(1): WebView skips to the requested range start
+            long k = Math.max(0, Math.min(n, left));
+            pos += k;
+            left -= k;
+            return k;
         }
 
         @Override
