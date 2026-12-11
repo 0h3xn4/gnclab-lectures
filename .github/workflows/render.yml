@@ -1,6 +1,6 @@
 name: render
 # Renders lectures from the public course repository and stores the files as
-# assets of the "media" release (no video in git history), then deploys the site.
+# assets of the "media" release (no video in git history), then builds the .apk.
 # Standard runners are free in public repositories.
 on:
   workflow_dispatch:
@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: write   # release assets
-  pages: write      # deploy (site.yml)
-  id-token: write   # deploy (site.yml)
 
 concurrency:
   group: render
@@ -112,7 +110,7 @@ jobs:
             [ -f audit.log ] && { echo 'Audio audit:'; echo '```'; tail -n 15 audit.log; echo '```'; }
           } >> "$GITHUB_STEP_SUMMARY"
 
-  site:
+  apk:
     needs: render
     if: ${{ !cancelled() }}
-    uses: ./.github/workflows/site.yml
+    uses: ./.github/workflows/apk.yml

@@ -1,0 +1,117 @@
+name: apk
+# Builds the Android app with every rendered lecture inside (offline .apk),
+# tests it on an emulator, and attaches it to the "app" release.
+# Standard runners are free in a public repository.
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+
+permissions:
+  contents: write   # the "app" release
+
+concurrency:
+  group: apk-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download the rendered lectures
+        run: |
+          mkdir -p media
+          gh release download media -D media || echo "no media release yet"
+      - name: Put the app and the lectures into the APK assets
+        run: tools/assemble_site.sh media android/app/src/main/assets/www
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build
+        env:
+          APK_VERSION_CODE: ${{ github.run_number }}
+          APK_VERSION_NAME: 0.1.${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export APK_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+            echo "signing: stable key from secrets"
+          else
+            echo "signing: debug key (no APK_KEYSTORE_B64 secret)"
+          fi
+          gradle -p android --no-daemon assembleRelease assembleDebug
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/gnclab-lectures.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/gnclab-lectures-debug.apk
+          ls -la dist
+          n=$(python3 -c "import json; print(sum(len(m['lectures']) for m in json.load(open('android/app/src/main/assets/www/lectures.json'))['modules']))")
+          echo "LECTURES=$n" >> "$GITHUB_ENV"
+          echo "### APK: $n lectures, $(du -h dist/gnclab-lectures.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: dist/
+          retention-days: 7
+          compression-level: 0
+
+  emulator-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm install --prefix /tmp/pw playwright-core@1
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disk-size: 6G
+          script: tools/apk_emulator_test.sh dist/gnclab-lectures-debug.apk apk-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk-test-screens
+          path: apk-test/
+          retention-days: 14
+
+  publish:
+    needs: [build, emulator-test]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist
+      - name: Attach the .apk to the "app" release
+        run: |
+          gh release view app >/dev/null 2>&1 || gh release create app --title "gnclab lectures app (Android)" \
+            --notes "Offline Android app with all rendered lectures inside. Install gnclab-lectures.apk (allow installs from this source). Built by the apk workflow."
+          gh release upload app dist/gnclab-lectures.apk --clobber

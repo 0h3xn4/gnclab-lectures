@@ -1,0 +1,255 @@
+package net.gnclab.lectures;
+
+import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.res.AssetFileDescriptor;
+import android.content.res.AssetManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.FileInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The gnclab lectures app: a WebView that shows the web app from the APK's
+ * assets (assets/www). Pages, catalogue, subtitles and videos are all inside the
+ * APK. Requests to https://gnclab.local/ are answered from the assets; video
+ * requests with a Range header get a proper 206 answer, so seeking works.
+ */
+public class MainActivity extends Activity {
+    static final String HOST = "gnclab.local";
+    static final String START = "https://" + HOST + "/index.html";
+    static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)");
+
+    private WebView web;
+    private FrameLayout root;
+    private View fullView;
+    private WebChromeClient.CustomViewCallback fullCallback;
+    private WebChromeClient chrome;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        // Debug builds only: lets the emulator test drive the page through DevTools.
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(16, 21, 31));
+        web = new WebView(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);           // watch progress (localStorage)
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setUserAgentString(s.getUserAgentString() + " gnclab-android");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (!HOST.equals(u.getHost())) return blocked();
+                return serve(u.getPath(), req.getRequestHeaders());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                return !HOST.equals(req.getUrl().getHost());   // never leave the app
+            }
+        });
+        chrome = new WebChromeClient() {
+            @Override
+            public void onShowCustomView(View v, CustomViewCallback cb) {   // video fullscreen
+                if (fullView != null) { cb.onCustomViewHidden(); return; }
+                fullView = v; fullCallback = cb;
+                root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                web.setVisibility(View.GONE);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                setSystemBars(false);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (fullView == null) return;
+                root.removeView(fullView);
+                fullView = null;
+                web.setVisibility(View.VISIBLE);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                setSystemBars(true);
+                if (fullCallback != null) fullCallback.onCustomViewHidden();
+                fullCallback = null;
+            }
+        };
+        web.setWebChromeClient(chrome);
+
+        if (state != null) web.restoreState(state);
+        else web.loadUrl(START);
+    }
+
+    private void setSystemBars(boolean show) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            if (show) c.show(WindowInsets.Type.systemBars());
+            else {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(show ? 0 :
+                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (fullView != null) chrome.onHideCustomView();
+        else if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onPause() { web.onPause(); super.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); web.onResume(); }
+
+    // ---------- the in-app file server ----------
+
+    static String mime(String path) {
+        String p = path.toLowerCase();
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js")) return "text/javascript";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".webmanifest")) return "application/manifest+json";
+        if (p.endsWith(".vtt")) return "text/vtt";
+        if (p.endsWith(".mp4")) return "video/mp4";
+        if (p.endsWith(".jpg")) return "image/jpeg";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
+    }
+
+    static WebResourceResponse blocked() {
+        return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", new HashMap<>(), null);
+    }
+
+    private WebResourceResponse serve(String path, Map<String, String> reqHeaders) {
+        if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
+        if (path.contains("..")) return blocked();
+        String asset = "www" + path;
+        String type = mime(path);
+        String enc = type.startsWith("text/") || type.endsWith("json") ? "utf-8" : null;
+        Map<String, String> h = new HashMap<>();
+        h.put("Cache-Control", "no-cache");
+        h.put("Access-Control-Allow-Origin", "*");
+        AssetManager am = getAssets();
+        try {
+            // Uncompressed assets (mp4, jpg, png): read straight from the APK with an offset.
+            AssetFileDescriptor fd = null;
+            try { fd = am.openFd(asset); } catch (IOException compressed) { /* fall back to a stream */ }
+            if (fd == null) {
+                InputStream in = am.open(asset, AssetManager.ACCESS_STREAMING);
+                return new WebResourceResponse(type, enc, 200, "OK", h, in);
+            }
+            long size = fd.getLength();
+            h.put("Accept-Ranges", "bytes");
+            String range = null;
+            for (Map.Entry<String, String> e : reqHeaders.entrySet())
+                if (e.getKey().equalsIgnoreCase("Range")) range = e.getValue();
+            long start = 0, end = size - 1;
+            int code = 200;
+            String reason = "OK";
+            if (range != null) {
+                Matcher m = RANGE.matcher(range.trim());
+                if (m.matches()) {
+                    if (!m.group(1).isEmpty()) {
+                        start = Long.parseLong(m.group(1));
+                        if (!m.group(2).isEmpty()) end = Math.min(Long.parseLong(m.group(2)), size - 1);
+                    } else if (!m.group(2).isEmpty()) {          // suffix range: the last N bytes
+                        start = Math.max(0, size - Long.parseLong(m.group(2)));
+                    }
+                    if (start > end || start >= size) {
+                        fd.close();
+                        h.put("Content-Range", "bytes */" + size);
+                        return new WebResourceResponse(type, enc, 416, "Range Not Satisfiable", h, null);
+                    }
+                    code = 206;
+                    reason = "Partial Content";
+                    h.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
+                }
+            }
+            long len = end - start + 1;
+            h.put("Content-Length", String.valueOf(len));
+            FileInputStream fin = fd.createInputStream();
+            long skip = start;
+            while (skip > 0) {
+                long n = fin.skip(skip);
+                if (n <= 0) break;
+                skip -= n;
+            }
+            return new WebResourceResponse(type, enc, code, reason, h, new Limited(fin, len, fd));
+        } catch (IOException missing) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
+        }
+    }
+
+    /** Reads at most n bytes, then reports the end of the stream. */
+    static final class Limited extends FilterInputStream {
+        private long left;
+        private final AssetFileDescriptor fd;
+
+        Limited(InputStream in, long n, AssetFileDescriptor fd) { super(in); left = n; this.fd = fd; }
+
+        @Override
+        public int read() throws IOException {
+            if (left <= 0) return -1;
+            int b = super.read();
+            if (b >= 0) left--;
+            return b;
+        }
+
+        @Override
+        public int read(byte[] buf, int off, int len) throws IOException {
+            if (left <= 0) return -1;
+            int n = super.read(buf, off, (int) Math.min(len, left));
+            if (n > 0) left -= n;
+            return n;
+        }
+
+        @Override
+        public int available() throws IOException { return (int) Math.min(left, Integer.MAX_VALUE); }
+
+        @Override
+        public void close() throws IOException { super.close(); fd.close(); }
+    }
+}
