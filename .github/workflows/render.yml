@@ -21,6 +21,10 @@ concurrency:
   group: render
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash   # runs with -eo pipefail, so "render | tee" fails when the render fails
+
 env:
   GH_TOKEN: ${{ github.token }}
   COURSE_REPO: 0h3xn4/adcs-gnc-self-study
@@ -72,6 +76,11 @@ jobs:
             course/lectures/build/phonon-models
             course/lectures/build/whisper
           key: voice-models-v1
+      # Same Python as the machines the lectures were made and verified on. Under the
+      # runner's default (3.14) a numeric check in m06.L1 lands on a different grid point.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
       - name: Install renderer
         run: tools/setup-render.sh course
       - name: Render
