@@ -14,4 +14,4 @@ for i in $(seq 1 30); do
 done
 echo "app pid: $PID"
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID"
-NODE_PATH=/tmp/pw/node_modules node tools/apk_smoke_test.cjs "$OUT"
+node tools/apk_smoke_test.cjs "$OUT"
