@@ -1,0 +1,12 @@
+[
+ {"id": "m01", "title": "Attitude representations and kinematics", "lessons": 4},
+ {"id": "m02", "title": "Rigid-body dynamics and numerics", "lessons": 4},
+ {"id": "m03", "title": "Orbital mechanics I: the two-body problem", "lessons": 4},
+ {"id": "m04", "title": "Orbital mechanics II: perturbations and propagation", "lessons": 4},
+ {"id": "m05", "title": "Estimation I: least squares and the Kalman filter", "lessons": 4},
+ {"id": "m06", "title": "Estimation II: EKF, MEKF and UKF for navigation", "lessons": 5},
+ {"id": "m07", "title": "Control", "lessons": 5},
+ {"id": "m08", "title": "Flight dynamics: manoeuvres, Lambert, orbit determination", "lessons": 5},
+ {"id": "m09", "title": "Guidance: ascent and powered descent", "lessons": 3},
+ {"id": "m10", "title": "6-DOF integration, flight code in C, and V&V", "lessons": 4}
+]

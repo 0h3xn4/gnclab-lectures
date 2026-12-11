@@ -1,0 +1,109 @@
+name: render
+# Renders lectures from the public course repository and stores the files as
+# assets of the "media" release (no video in git history), then deploys the site.
+# Standard runners are free in public repositories.
+on:
+  workflow_dispatch:
+    inputs:
+      lectures:
+        description: 'new-or-changed, all, or ids such as "m07.L1 m09"'
+        default: new-or-changed
+      course_ref:
+        description: Branch or commit of 0h3xn4/adcs-gnc-self-study
+        default: main
+
+permissions:
+  contents: write   # release assets
+  pages: write      # deploy (site.yml)
+  id-token: write   # deploy (site.yml)
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  COURSE_REPO: 0h3xn4/adcs-gnc-self-study
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.COURSE_REPO }}
+          ref: ${{ inputs.course_ref }}
+          path: course
+      - name: Make sure the media release exists
+        run: |
+          gh release view media >/dev/null 2>&1 || gh release create media --title "Lecture media" \
+            --notes "Rendered lecture files (mp4, vtt, jpg, json). Written by the render workflow; the site is built from them."
+      - id: plan
+        run: |
+          mkdir -p published
+          gh release download media -p '*.json' -D published || true
+          python3 tools/plan_renders.py course "${{ inputs.lectures }}" published >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        lecture: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.lecture.id }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.COURSE_REPO }}
+          ref: ${{ inputs.course_ref }}
+          path: course
+      - uses: actions/cache@v4
+        with:
+          path: |
+            course/lectures/build/phonon-models
+            course/lectures/build/whisper
+          key: voice-models-v1
+      - name: Install renderer
+        run: tools/setup-render.sh course
+      - name: Render
+        working-directory: course
+        run: |
+          source lectures/build/render.env
+          python -m gnclab.lecture_anim "${{ matrix.lecture.script }}" --out ../out | tee ../render.log
+      - name: Audio audit
+        working-directory: course
+        continue-on-error: true
+        run: |
+          source lectures/build/render.env
+          id="${{ matrix.lecture.id }}"
+          python -m gnclab.audio_audit "../out/${id%%.*}/${id#*.}.mp4" | tee ../audit.log
+      - name: Upload to the media release
+        run: |
+          id="${{ matrix.lecture.id }}"; mod=${id%%.*}; les=${id#*.}
+          python3 - "$mod/$les" "${{ matrix.lecture.blob }}" <<'PY'
+          import json, sys
+          p = f"out/{sys.argv[1]}.json"
+          m = json.load(open(p)); m["source_blob"] = sys.argv[2]
+          json.dump(m, open(p, "w"), indent=1, ensure_ascii=False)
+          PY
+          mkdir up
+          for ext in mp4 vtt jpg json; do cp "out/$mod/$les.$ext" "up/$mod-$les.$ext"; done
+          gh release upload media up/* --clobber
+          {
+            echo "### ${{ matrix.lecture.id }}"; echo '```'; tail -n 20 render.log; echo '```'
+            [ -f audit.log ] && { echo 'Audio audit:'; echo '```'; tail -n 15 audit.log; echo '```'; }
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  site:
+    needs: render
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/site.yml
