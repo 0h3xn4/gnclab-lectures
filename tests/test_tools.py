@@ -92,3 +92,72 @@ class PlanTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CourseBundleTest(unittest.TestCase):
+    """tools/build_course.py: maths protection, sections and placeholders (no course repo needed)."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import build_course
+        except ImportError as e:      # markdown missing
+            raise unittest.SkipTest(str(e))
+        cls.bc = build_course
+
+    def test_math_outside_code_only(self):
+        store = []
+        md = "Inline $a_1 < b$ and\n$$ A = \\begin{bmatrix}1\\end{bmatrix} $$\n`$not$` costs $5 and $10\n```python\nx = '$y$'\n```\nspans $x +\ny$ lines"
+        out = self.bc.protect_math(md, store)
+        self.assertEqual([s["tex"] for s in store], ["a_1 < b", "A = \\begin{bmatrix}1\\end{bmatrix}", "x +\ny"])
+        self.assertEqual([s["display"] for s in store], [False, True, False])
+        self.assertIn("`$not$`", out)
+        self.assertIn("costs $5 and $10", out)
+        self.assertIn("x = '$y$'", out)
+
+    def test_math_not_across_paragraphs(self):
+        store = []
+        self.bc.protect_math("a $x\n\ny$ b", store)
+        self.assertEqual(store, [])
+
+    def test_section_kinds(self):
+        k = self.bc.section_kind
+        self.assertEqual(k("See it — with your own code"), "see-own")
+        self.assertEqual(k("See it"), "see")
+        self.assertEqual(k("Derive it (paper first)"), "derive")
+        self.assertEqual(k("Check yourself (answer aloud, no notes)"), "check")
+        self.assertEqual(k("Something else"), "other")
+
+    def test_lesson_page_hooks_and_cells(self):
+        class L:
+            id = "m01.L3"
+        md = "\n".join([
+            "# M01 · L3 — Quaternions", "", "**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `x`", "",
+            "**After this lesson you can:**", "", "1. Build $q$.", "", "---", "",
+            "## Read", "", "Text with $A(q)$.", "",
+            "## See it", "", "```python", "%matplotlib inline", "from gnclab.viz import double_cover", "double_cover()", "```", "",
+            "## See it — with your own code", "", "```python", "from workspace import m01_attitude as att", "```", "",
+            "## Do it", "", "```python", "from gnclab import check", 'check("m01.L3")', "```", "",
+            "## Derive it (paper first)", "", "**D4.** Expand.", "", "```python", "from gnclab import derive",
+            'derive("m01.D4", "...")', "```", "", "```python", 'derive("m01.D5", "...")', "```", "",
+            "## Drill it", "", "`gnclab drill m01.L3` in a terminal.", "",
+        ])
+        ran = []
+
+        def run(cells):
+            ran.append(cells)
+            return [[{"type": "text", "text": "hello"}, {"type": "image", "file": "L3-1.png"}]]
+        math = []
+        page, info = self.bc.lesson_page(L, md, run, math, "course/m01/")
+        self.assertEqual(info["work"], "90–120 min")
+        self.assertEqual(ran, [["from gnclab.viz import double_cover\ndouble_cover()"]])
+        self.assertIn('<img src="course/m01/L3-1.png"', page)
+        self.assertIn("This cell runs your own code", page)
+        for kind in ("check", "derive", "drill"):
+            self.assertEqual(page.count(f'data-hook="{kind}"'), 1, kind)
+        self.assertNotIn("gnclab drill", page)
+        self.assertNotIn("%matplotlib", page)
+        self.assertNotIn("<h1", page)
+        self.assertNotIn("**Read:**", page)
+        self.assertEqual([m["tex"] for m in math], ["q", "A(q)"])
+        self.assertEqual(info["cells"], 2)

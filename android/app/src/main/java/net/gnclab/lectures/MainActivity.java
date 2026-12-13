@@ -1,6 +1,7 @@
 package net.gnclab.lectures;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.res.AssetFileDescriptor;
@@ -13,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -24,8 +26,11 @@ import android.widget.FrameLayout;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -41,6 +46,8 @@ public class MainActivity extends Activity {
     static final String HOST = "gnclab.local";
     static final String START = "https://" + HOST + "/index.html";
     static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)");
+    static final int SAVE_FILE = 1, OPEN_FILE = 2;
+    private String pendingSave;
 
     private WebView web;
     private FrameLayout root;
@@ -104,6 +111,7 @@ public class MainActivity extends Activity {
             }
         };
         web.setWebChromeClient(chrome);
+        web.addJavascriptInterface(new Files(), "GnclabFiles");
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
@@ -144,6 +152,71 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() { super.onResume(); web.onResume(); }
 
+    // ---------- progress file: save and load through the system file picker ----------
+    // The page calls GnclabFiles.save(name, text) or GnclabFiles.open(). The result comes back
+    // as window.gnclabFileResult(kind, ok, text). The app needs no storage permission.
+
+    final class Files {
+        @JavascriptInterface
+        public void save(String name, String text) {
+            runOnUiThread(() -> {
+                pendingSave = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, SAVE_FILE); }
+                catch (RuntimeException e) { reply("save", false, "no file picker"); }
+            });
+        }
+
+        @JavascriptInterface
+        public void open() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try { startActivityForResult(i, OPEN_FILE); }
+                catch (RuntimeException e) { reply("open", false, "no file picker"); }
+            });
+        }
+    }
+
+    private void reply(String kind, boolean ok, String text) {
+        String js = "window.gnclabFileResult && window.gnclabFileResult(" + org.json.JSONObject.quote(kind) + ","
+            + ok + "," + org.json.JSONObject.quote(text == null ? "" : text) + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri uri = (result == RESULT_OK && data != null) ? data.getData() : null;
+        if (request == SAVE_FILE) {
+            String text = pendingSave;
+            pendingSave = null;
+            if (uri == null || text == null) { reply("save", false, "cancelled"); return; }
+            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+                reply("save", true, "");
+            } catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
+        } else if (request == OPEN_FILE) {
+            if (uri == null) { reply("open", false, "cancelled"); return; }
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n, total = 0;
+                while ((n = in.read(b)) > 0) {
+                    total += n;
+                    if (total > 20_000_000) throw new IOException("file too large");
+                    buf.write(b, 0, n);
+                }
+                reply("open", true, buf.toString("UTF-8"));
+            } catch (IOException | RuntimeException e) { reply("open", false, String.valueOf(e.getMessage())); }
+        }
+    }
+
     // ---------- the in-app file server ----------
 
     static String mime(String path) {
@@ -158,6 +231,10 @@ public class MainActivity extends Activity {
         if (p.endsWith(".jpg")) return "image/jpeg";
         if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".svg")) return "image/svg+xml";
+        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".wasm")) return "application/wasm";
+        if (p.endsWith(".mjs")) return "text/javascript";
+        if (p.endsWith(".zip") || p.endsWith(".whl")) return "application/zip";
         return "application/octet-stream";
     }
 

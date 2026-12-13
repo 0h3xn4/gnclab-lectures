@@ -1,7 +1,8 @@
-# gnclab lectures
+# gnclab app
 
-An Android app for the gnclab video lectures. Every lecture is inside the
-.apk, so it works fully offline and needs no website.
+An Android app for the gnclab course on ADCS, GNC and flight dynamics. The
+whole course and every lecture are inside the .apk, so it works fully offline
+and needs no website.
 
 Install: download `gnclab-lectures.apk` from the
 [app release](../../releases/tag/app) on the phone, open it, and allow
@@ -9,11 +10,19 @@ installs from that source when Android asks.
 
 What it does:
 
-- Lists the lectures by module, with poster, duration and a "watched" mark.
-- Plays a lecture with English subtitles, chapters (tap to jump), speed
-  control, and a "Next lecture" button.
-- Remembers where you stopped and shows "Continue" at the top.
+- **Learn**: every module and lesson of the course, with the lesson text,
+  maths, figures, objectives, "Check yourself" questions and the module
+  project brief. A lesson links to its lecture.
+- **Lectures**: plays a lecture with English subtitles, chapters (tap to
+  jump), speed control, and a "Next lecture" button. Remembers where you
+  stopped.
+- **Progress**: lessons read, lectures watched, per module. Save the
+  progress to a file and load it again (needed after an uninstall, see
+  "Signing" below).
 - Progress stays on the phone. Nothing is sent anywhere.
+
+Plan for the next versions (drills, derivations, code exercises and exams in
+the app): see the project notes `phone-app-platform/plan.md`.
 
 ## How it is built
 
@@ -23,7 +32,8 @@ The lecture scripts live in the public course repository
 
 | Part | Where |
 | --- | --- |
-| App (HTML, CSS, JS, service worker, icons, module list) | `site/` |
+| App (HTML, CSS, JS modules in `site/js/`, icons, module list) | `site/` |
+| Course bundle (`course/course.json`, lesson pages, figures) | built into the .apk by `tools/build_course.py` from the course repository |
 | Rendered files (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.json`) | assets of the release `media` |
 | Catalogue `lectures.json` | built into the .apk by `tools/build_catalog.py` |
 | Android wrapper (WebView, in-app file server with byte ranges for seeking) | `android/` |
@@ -40,8 +50,12 @@ Workflows (standard GitHub runners are free in a public repository):
   in parallel. The job installs the renderer (`tools/setup-render.sh`), renders
   with `python -m gnclab.lecture_anim`, runs the audio audit, and uploads the
   files to the `media` release. Then it builds the .apk.
-- **apk** (after `render`, by hand, and on pull requests): puts `site/` and
-  the `media` release into the APK assets, builds a release and a debug
+- **apk** (after `render`, by hand, on pushes to `main` that change the app,
+  and on pull requests): checks out the course repository (input
+  `course_ref`, default `main`), builds the course bundle (lesson Markdown to
+  HTML, maths rendered with KaTeX at build time, "See it" figures run with
+  matplotlib), puts `site/`, the course and the `media` release into the APK
+  assets, builds a release and a debug
   .apk, installs the debug one on an Android emulator and checks list,
   playback, seeking and subtitles (screenshots in the run's artifacts), then
   attaches `gnclab-lectures.apk` to the `app` release (not on pull requests).
@@ -57,9 +71,11 @@ base64-encoded); the build then signs with that key.
 ## Local test
 
 ```bash
-python3 -m unittest discover -s tests -v
-tools/assemble_site.sh <folder with mNN-LN.* files> _site
-python3 -m http.server -d _site 8000   # the same app in a desktop browser
+pip install markdown && python3 -m unittest discover -s tests -v
+npm ci --prefix tools/katex
+# with the course repository checked out and installed (pip install -e <course>):
+tools/assemble_site.sh <folder with mNN-LN.* files> _site <course repo>
+npx http-server _site -p 8000   # the same app in a desktop browser (needs byte ranges for seeking)
 ```
 
 ## Credits

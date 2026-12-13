@@ -1,7 +1,8 @@
 // Drives the debug .apk on an Android emulator through WebView DevTools
 // (port 9222 forwarded by tools/apk_emulator_test.sh) and checks that the app
-// lists the lectures, serves every video, plays one, seeks far into it, and
-// loads its subtitles. Plain Chrome DevTools Protocol over Node's WebSocket.
+// shows the course, serves every lesson page, renders a lesson with its maths,
+// serves every video, plays one, seeks far into it, and loads its subtitles.
+// Plain Chrome DevTools Protocol over Node's WebSocket.
 // Usage: node tools/apk_smoke_test.cjs <out dir>   (Node 22+)
 const { execSync } = require("child_process");
 const out = process.argv[2] || "apk-test";
@@ -45,12 +46,39 @@ async function connect() {
     throw new Error(`waited too long for: ${cond}`);
   };
 
-  await until(`document.querySelector(".module")`, 60000);
+  await until(`document.querySelector("#view .card")`, 60000);
+  shot("1-learn");
+
+  // Course: every lesson page and project brief is served and has content.
+  const course = await run(`const c = await (await fetch("course/course.json")).json();
+    const pages = c.modules.flatMap((m) => [...m.lessons.map((l) => l.page), ...(m.project ? [m.project.page] : [])]);
+    const bad = [];
+    for (const p of pages) {
+      const r = await fetch(p);
+      const t = r.ok ? await r.text() : "";
+      if (!r.ok || !t.includes("<")) bad.push(p + " " + r.status);
+    }
+    return { modules: c.modules.length, lessons: c.modules.reduce((a, m) => a + m.lessons.length, 0), pages: pages.length, bad };`, 120000);
+  console.log(`course: ${course.modules} modules, ${course.lessons} lessons, ${course.pages} pages`);
+  if (!course.lessons) fail("no lessons in the app");
+  if (course.bad.length) fail(`pages not served: ${course.bad.join(", ")}`);
+
+  await run(`location.hash = "#m01.L1"; return true;`);
+  await until(`document.querySelector(".lesson .katex") && document.querySelector(".lesson section")`);
+  const lessonCheck = await run(`const imgs = [...document.querySelectorAll(".lesson img")];
+    await new Promise((ok) => setTimeout(ok, 1500));
+    return { formulas: document.querySelectorAll(".lesson .katex").length, hooks: document.querySelectorAll(".lesson .hook").length,
+             images: imgs.length, broken: imgs.filter((i) => i.complete && !i.naturalWidth).length,
+             fontOk: document.fonts.check("16px KaTeX_Main") };`);
+  console.log("lesson m01.L1:", JSON.stringify(lessonCheck));
+  if (!(lessonCheck.formulas > 10)) fail("lesson maths not rendered");
+  if (lessonCheck.broken) fail("lesson figures do not load");
+  shot("2-lesson");
+
   const ids = await run(`const c = await (await fetch("lectures.json")).json();
     return c.modules.flatMap((m) => m.lectures.map((l) => [l.id, l.video]));`);
   console.log(`catalogue: ${ids.length} lectures`);
   if (!ids.length) fail("no lectures in the app");
-  shot("1-list");
 
   // Every video must open and seek to its end (the player asks for byte ranges).
   const bad = await run(`const bad = [];
@@ -73,7 +101,7 @@ async function connect() {
   else console.log("all videos open and seek to their end");
 
   const lec = ids[Math.floor(ids.length / 2)][0];
-  await run(`location.hash = "#${lec}"; return true;`);
+  await run(`location.hash = "#watch/${lec}"; return true;`);
   await until(`document.getElementById("video").readyState >= 1`);
   const r = await run(`const v = document.getElementById("video");
     v.muted = true;
@@ -102,7 +130,10 @@ async function connect() {
     if (!(r.cues > 0)) fail("subtitles did not load");
   }
   await run(`document.getElementById("video").pause(); return true;`);
-  shot("2-player");
+  shot("3-player");
+  await run(`location.hash = "#progress"; return true;`);
+  await until(`document.querySelector(".tile")`);
+  shot("4-progress");
   ws.close();
   if (!process.exitCode) console.log("PASS");
 })().catch((e) => fail(e.stack || String(e)));

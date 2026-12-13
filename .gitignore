@@ -7,3 +7,4 @@ android/app/build/
 android/app/src/main/assets/
 dist/
 apk-test/
+tools/katex/node_modules/

@@ -1,7 +1,7 @@
 {
-  "name": "gnclab lectures",
+  "name": "gnclab",
   "short_name": "gnclab",
-  "description": "Video lectures of the gnclab course on ADCS, GNC and flight dynamics.",
+  "description": "Learn ADCS, GNC and flight dynamics: lessons, lectures, practice and exams.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
