@@ -53,9 +53,9 @@ jobs:
   render:
     needs: plan
     if: needs.plan.outputs.any == 'true'
-    # Ubuntu 24.04 (glibc 2.39) like the machines the lectures were verified on. On
-    # ubuntu-latest (26.04) a numeric self-check in m06.L1 fails: the finite-difference
-    # error curve lands its minimum on the next grid point.
+    # Ubuntu 24.04 (glibc 2.39) like the machines the lectures were verified on, so a
+    # re-render of an unchanged script gives the same numbers. (The m06.L1 self-check that
+    # failed on ubuntu-latest no longer depends on the C library: course PR 108.)
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
