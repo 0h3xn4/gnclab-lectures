@@ -182,6 +182,67 @@ def update_explorer(token: str, values: dict) -> dict:
     return {"outputs": _capture(fn, kwargs)}
 
 
+# ---------------------------------------------------------------- code exercises (graders)
+
+def _root():
+    import os
+    from pathlib import Path
+    return Path(os.environ.get("GNCLAB_ROOT", "."))
+
+
+def _write_workspace(module_id: str, code: str) -> str:
+    """Write the learner's code where the graders import it; return the module name."""
+    import importlib
+    import sys
+
+    rel = content.module(module_id).extra["workspace"]          # workspace/m01_attitude.py
+    path = _root() / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(code, encoding="utf-8")
+    for name in list(sys.modules):                              # fresh code and fresh graders
+        if name == "workspace" or name.startswith(("workspace.", "graders")):
+            del sys.modules[name]
+    importlib.invalidate_caches()
+    return rel.removesuffix(".py").replace("/", ".")
+
+
+def run_grader(lesson_id: str, code: str) -> dict:
+    """Run the lesson's grader (pytest + gnclab.pytest_plugin, as `gnclab check`) on the code.
+
+    Returns {"results": [{title, ok, message, skipped?}], "passed", "total", "load_error"}.
+    """
+    import os
+
+    import pytest
+
+    from gnclab import pytest_plugin as plugin
+
+    lesson = content.lesson(lesson_id)
+    name = _write_workspace(lesson.id.split(".")[0], code)
+    plugin._results.clear()
+    plugin._collected.clear()
+    plugin._titles.clear()
+    root = _root()
+    os.environ["GNCLAB_RESULTS"] = "/tmp/gnclab-results.json"
+    os.environ["GNCLAB_WORKSPACE"] = name
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        pytest.main([str(root / lesson.grader), "-q", "-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider",
+                     "--rootdir", str(root), "-c", os.devnull, "--tb=no", "--no-header", "--capture=sys",
+                     "-W", "ignore::DeprecationWarning"])
+    results = [{k: r[k] for k in ("title", "ok", "message", "skipped") if k in r} for r in plugin._results]
+    load_error = any(r.get("collect_error") for r in plugin._results)
+    scored = [r for r in plugin._results if not r.get("skipped") and not r.get("collect_error")]
+    return {"results": results, "passed": sum(r["ok"] for r in scored), "total": len(scored),
+            "load_error": load_error, "output": "\n".join(out.getvalue().strip().splitlines()[-8:])}
+
+
+def run_own_cell(module_id: str, code: str, cell: str) -> dict:
+    """A "See it — with your own code" cell, run with the learner's code."""
+    _write_workspace(module_id, code)
+    return run_cell(cell)
+
+
 # ---------------------------------------------------------------- self-test (emulator check)
 
 def selftest() -> dict:

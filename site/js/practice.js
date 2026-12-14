@@ -7,6 +7,8 @@ import * as store from "./store.js";
 import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
 import { sections as progressSections } from "./progress.js";
+import * as code from "./code.js";
+import * as exam from "./exam.js";
 
 export const REVIEW_LIMIT = 15;
 
@@ -22,7 +24,7 @@ export function conceptInfo(cid) {
 }
 
 function statusLine() {
-  const line = el("p", { class: "small muted engine-status", role: "status" });
+  const line = el("p", { class: "small muted engine-status pad", role: "status" });
   const off = engine.onStatus((s) => {
     line.textContent = s.state === "ready" || s.state === "idle" ? "" : s.text;
     line.classList.toggle("bad", s.state === "error");
@@ -185,12 +187,12 @@ function liveCells(body) {
   }
 }
 
-function showOutputs(out, outputs) {
+export function showOutputs(out, outputs) {
   out.replaceChildren(...outputs.map((o) => o.type === "image" ? el("img", { src: `data:image/png;base64,${o.png}`, alt: "Figure" })
     : el("pre", { class: `out-text ${o.type === "error" ? "bad" : ""}` }, o.text)));
 }
 
-function buildControls(box, r, out, status) {
+export function buildControls(box, r, out, status) {
   const values = {};
   let busy = false, again = false;
   const update = async () => {
@@ -263,6 +265,8 @@ export function show() {
 // ---------- registration ----------
 export async function register() {
   if (!(await engine.available())) return false;
+  code.register();
+  exam.register();
   hooks.drill = drillHook;
   hooks.derive = deriveHook;
   pageFixups.push((body) => liveCells(body));

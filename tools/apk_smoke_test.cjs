@@ -121,6 +121,32 @@ async function connect() {
   await run(`document.querySelector("figure.cell .controls").scrollIntoView(); return true;`);
   shot("5-explorer");
 
+  // Code exercise: the M01 L1 grader runs on the stub (every check fails: not implemented),
+  // and the result is recorded.
+  await run(`localStorage.removeItem("gnclab:code"); location.hash = "#code/m01/L1"; return true;`);
+  await until(`document.querySelector("textarea.code-editor") && document.querySelector("textarea.code-editor").value.includes("def skew")`);
+  await run(`[...document.querySelectorAll("button")].find((b) => b.textContent === "Check L1").click(); return true;`);
+  await until(`document.querySelector(".results")`, 600000);
+  const graded = await run(`const t = document.querySelector(".results").innerText;
+    const s = JSON.parse(localStorage.getItem("gnclab:state")).lessons["m01.L1"];
+    return { head: t.split("\n")[0], notImplemented: /not implemented yet/.test(t), grader: s && s.grader };`);
+  console.log("grader m01.L1 on the stub:", JSON.stringify(graded));
+  if (!/^0 of \d+ checks pass/.test(graded.head) || !graded.notImplemented) fail(`grader did not run as expected: ${graded.head}`);
+  if (!graded.grader || graded.grader.passed !== 0 || !(graded.grader.total > 0)) fail("grader result not recorded");
+  await run(`document.querySelector(".results").scrollIntoView(); return true;`);
+  shot("6-code");
+
+  // A grader that needs python-control (M07 L1) loads it.
+  const ctl = await run(`const e = await import("./js/engine.js");
+    const c = await (await fetch("course/course.json")).json();
+    const m = c.modules.find((x) => x.id === "m07"); const l = m.lessons[0];
+    const stub = await (await fetch(m.workspace.stub)).text();
+    const r = await e.runGrader(l.id, stub, l.py_needs);
+    return { needs: l.py_needs, total: r.total, load_error: r.load_error, first: r.results[0] && r.results[0].message };`, 600000)
+    .catch((e) => ({ exception: String(e) }));
+  console.log("grader m07.L1 on the stub:", JSON.stringify(ctl));
+  if (ctl.exception || ctl.load_error || !(ctl.total > 0)) fail(`m07.L1 grader did not run: ${JSON.stringify(ctl)}`);
+
   const ids = await run(`const c = await (await fetch("lectures.json")).json();
     return c.modules.flatMap((m) => m.lectures.map((l) => [l.id, l.video]));`);
   console.log(`catalogue: ${ids.length} lectures`);
@@ -176,13 +202,33 @@ async function connect() {
     if (!(r.cues > 0)) fail("subtitles did not load");
   }
   await run(`document.getElementById("video").pause(); return true;`);
-  shot("6-player");
+  shot("7-player");
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
-  shot("7-progress");
+  shot("8-progress");
+  // Written exam: one readable wrong answer, then "I don't know" to the end; the report names
+  // the gaps and the score is recorded.
+  await run(`location.hash = "#exam/m01"; return true;`);
+  await until(`[...document.querySelectorAll("button")].some((b) => b.textContent === "Start the exam")`);
+  await run(`[...document.querySelectorAll("button")].find((b) => b.textContent === "Start the exam").click(); return true;`);
+  await until(`document.querySelector(".drill input.answer")`, 120000);
+  shot("9-exam");
+  for (let k = 0; k < 8; k++) {
+    await until(`document.querySelector(".drill input.answer") || document.querySelector("table.report")`, 120000);
+    if (await run(`return !!document.querySelector("table.report");`)) break;
+    await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "I don't know").click(); return true;`);
+    await sleep(700);
+  }
+  await until(`document.querySelector("table.report")`, 120000);
+  const ex = await run(`const s = JSON.parse(localStorage.getItem("gnclab:state"));
+    return { rows: document.querySelectorAll("table.report tbody tr").length, head: document.querySelector("#view h2").textContent, exams: s.exams };`);
+  console.log("exam m01:", JSON.stringify(ex));
+  if (ex.rows !== 8 || !/Score 0\.0/.test(ex.head) || !(ex.exams.length === 1 && ex.exams[0].kind === "written")) fail("written exam did not finish as expected");
+  shot("10-exam-report");
+
   await run(`location.hash = "#practice"; return true;`);
   await until(`document.querySelector("#view .kicker")`);
-  shot("8-practice");
+  shot("11-practice");
   ws.close();
   if (!process.exitCode) console.log("PASS");
 })().catch((e) => fail(e.stack || String(e)));

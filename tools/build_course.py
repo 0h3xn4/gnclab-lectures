@@ -276,6 +276,25 @@ def copy_katex(site: Path) -> None:
     shutil.copy(dist.parent / "LICENSE", dest / "LICENSE")
 
 
+_NEEDS = re.compile(r"^\s*(?:import|from)\s+(control|sgp4|matplotlib)\b", re.M)
+
+
+def grader_facts(course: Path, lesson, mod) -> dict:
+    """Can the app run this grader (no C compiler), and which extra Python packages it needs."""
+    grader = course / lesson.grader
+    texts = [grader.read_text(encoding="utf-8")] if grader.exists() else []
+    support = grader.parent / "_support.py"
+    if support.exists():
+        texts.append(support.read_text(encoding="utf-8"))
+    stub = course / "gnclab" / "stubs" / Path(mod.extra.get("workspace", "x.py")).name
+    if stub.exists():
+        texts.append(stub.read_text(encoding="utf-8"))
+    joined = "\n".join(texts)
+    c_code = bool(re.search(r"\b(cbuild|ctypes)\b", texts[0] if texts else ""))
+    return {"code_in_app": bool(texts) and not c_code,
+            "py_needs": sorted(set(_NEEDS.findall(joined)))}
+
+
 # ---------------------------------------------------------------- course
 
 def build(course: Path, site: Path, cells: bool = True) -> dict:
@@ -307,6 +326,7 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
                 "work": info["work"], "objectives": lesson.objectives, "concepts": lesson.concepts,
                 "derivations": [d.id for d in mod.derivations.values() if d.lesson == lesson.id],
                 "page": rel, "has_grader": bool(lesson.grader),
+                **grader_facts(course, lesson, mod),
             })
         project = None
         if mod.project and (course / mod.project).exists():
@@ -315,8 +335,15 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
             rel = f"course/{mid}/project.html"
             pages.append((site / rel, md_to_html(ptext.split("\n", 1)[1])))
             project = {"title": ptitle, "page": rel}
+        workspace = None
+        ws_rel = mod.extra.get("workspace", "")
+        stub = course / "gnclab" / "stubs" / Path(ws_rel).name
+        if ws_rel.endswith(".py") and stub.exists():
+            (out / "stubs").mkdir(exist_ok=True)
+            shutil.copy(stub, out / "stubs" / stub.name)
+            workspace = {"file": ws_rel, "stub": f"course/stubs/{stub.name}"}
         data["modules"].append({
-            "id": mid, "title": mod.title, "summary": mod.summary, "weeks": mod.weeks,
+            "id": mid, "title": mod.title, "workspace": workspace, "summary": mod.summary, "weeks": mod.weeks,
             "hardware": mod.hardware, "lessons": lessons, "project": project,
             "concepts": {cid: {"title": c.title} for cid, c in mod.concepts.items()},
             "derivations": {d.id: {"lesson": d.lesson, "prompt": d.prompt, "symbols": d.symbols,

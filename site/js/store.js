@@ -93,3 +93,11 @@ export function recordExam(module, score, kind, notes) {
 }
 
 export const examsOf = (module) => load().exams.filter((e) => e.module === module);
+
+// The learner's code, one file per module: {moduleId: {text, t}}.
+const CODE_KEY = "gnclab:code";
+export const code = {
+  get(mid) { return read(CODE_KEY, {})[mid]?.text ?? null; },
+  set(mid, text) { const all = read(CODE_KEY, {}); all[mid] = { text, t: Date.now() }; write(CODE_KEY, all); },
+  clear(mid) { const all = read(CODE_KEY, {}); delete all[mid]; write(CODE_KEY, all); },
+};

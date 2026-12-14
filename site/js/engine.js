@@ -38,13 +38,38 @@ function start() {
   };
 }
 
-export function call(fn, ...args) {
+export function call(fn, ...args) { return callWith({}, fn, ...args); }
+
+// options.needs: extra packages; options.timeout (ms): stop Python if the call takes longer.
+// Stopping means a restart of the worker (the only way to stop a loop in the learner's code).
+export function callWith({ needs = [], timeout = 0 }, fn, ...args) {
   start();
   return new Promise((ok, no) => {
     const id = ++seq;
-    pending.set(id, { ok, no });
-    worker.postMessage({ id, fn, args });
+    let timer = null;
+    const done = (f) => (v) => { if (timer) clearTimeout(timer); f(v); };
+    pending.set(id, { ok: done(ok), no: done(no) });
+    if (timeout) {
+      timer = setTimeout(() => {
+        pending.delete(id);
+        stop();
+        const err = new Error(`stopped after ${Math.round(timeout / 1000)} s (time limit)`);
+        err.timeout = true;
+        no(err);
+      }, timeout);
+    }
+    worker.postMessage({ id, fn, args, needs });
   });
+}
+
+// Stop Python now. The next call starts it again.
+export function stop() {
+  if (!worker) return;
+  worker.terminate();
+  worker = null;
+  for (const p of pending.values()) p.no(new Error("Python was stopped"));
+  pending.clear();
+  setStatus({ state: "idle", text: "" });
 }
 
 export const warmUp = () => call("ping").catch(() => {});
@@ -55,3 +80,8 @@ export const derive = (id, expr) => call("check_derivation", id, expr);
 export const runCell = (code) => call("run_cell", code);
 export const updateExplorer = (token, values) => call("update_explorer", token, values);
 export const selftest = () => call("selftest");
+export const GRADER_TIMEOUT = 300000;   // as gnclab check (GNCLAB_CHECK_TIMEOUT default)
+export const runGrader = (lessonId, code, needs = []) =>
+  callWith({ needs, timeout: GRADER_TIMEOUT }, "run_grader", lessonId, code);
+export const runOwnCell = (moduleId, code, cell, needs = []) =>
+  callWith({ needs, timeout: 120000 }, "run_own_cell", moduleId, code, cell);

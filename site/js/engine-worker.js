@@ -7,7 +7,6 @@ const BASE = new URL("../", import.meta.url);
 const say = (state, text) => postMessage({ status: { state, text } });
 let py = null;
 let ready = null;
-let plotting = null;
 
 async function init() {
   const t0 = Date.now();
@@ -31,11 +30,33 @@ import gnclab_app
   say("ready", `Python ready (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 
-// Explorer figures need matplotlib: loaded on first use only.
-const NEEDS_PLOTS = new Set(["run_cell", "update_explorer"]);
+// Extra packages, loaded on first use: matplotlib (explorers), pytest (graders), and the pure
+// wheels in pyodide/extra/ (control, sgp4) that some graders need.
+const NEEDS = { run_cell: ["matplotlib"], update_explorer: ["matplotlib"], run_grader: ["pytest"], run_own_cell: ["matplotlib"] };
+const loading = new Map();
+let extraIndex = null;
+
+function need(name) {
+  if (!loading.has(name)) {
+    loading.set(name, (async () => {
+      say("busy", `Loading ${name}…`);
+      if (name === "control") await need("matplotlib");
+      let target = name;
+      if (!["matplotlib", "pytest"].includes(name)) {
+        extraIndex ||= await (await fetch(new URL("pyodide/extra/index.json", BASE))).json();
+        if (!extraIndex[name]) throw new Error(`${name} is not in this app`);
+        target = new URL(`pyodide/${extraIndex[name]}`, BASE).href;
+      }
+      await py.loadPackage([target], { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
+      if (target === name && !(name in py.loadedPackages)) throw new Error(`${name} is missing from the app`);
+      say("ready", "Python ready");
+    })().catch((e) => { loading.delete(name); throw e; }));
+  }
+  return loading.get(name);
+}
 
 onmessage = async (e) => {
-  const { id, fn, args } = e.data;
+  const { id, fn, args, needs = [] } = e.data;
   try {
     ready ||= init();
     try { await ready; } catch (err) {
@@ -43,21 +64,19 @@ onmessage = async (e) => {
       say("error", `Python could not start: ${err.message || err}`);
       throw err;
     }
-    if (NEEDS_PLOTS.has(fn)) {
-      plotting ||= (say("busy", "Loading matplotlib…"), py.loadPackage(["matplotlib"]).then(() => {
-        if (!("matplotlib" in py.loadedPackages)) { plotting = null; throw new Error("matplotlib is missing from the app"); }
-        say("ready", "Python ready");
-      }));
-      await plotting;
-    }
+    for (const n of [...(NEEDS[fn] || []), ...needs]) await need(n);
     if (fn === "ping") { postMessage({ id, ok: true, result: true }); return; }
+    if (fn !== "run_grader" && fn !== "run_own_cell") say("ready", "Python ready");
+    else say("busy", fn === "run_grader" ? "Running the checks…" : "Running your code…");
     py.globals.set("_fn", fn);
     py.globals.set("_args", JSON.stringify(args || []));
     const out = py.runPython(`import json as _json
 _json.dumps(getattr(gnclab_app, _fn)(*_json.loads(_args)))`);
+    say("ready", "Python ready");
     postMessage({ id, ok: true, result: JSON.parse(out) });
   } catch (err) {
     const msg = String(err.message || err);
+    if (py) say("ready", "Python ready");
     postMessage({ id, ok: false, error: msg.split("\n").filter(Boolean).slice(-3).join("\n") });
   }
 };

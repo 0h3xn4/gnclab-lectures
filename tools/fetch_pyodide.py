@@ -27,6 +27,13 @@ ROOT = Path(__file__).resolve().parent / "pyodide" / "node_modules" / "pyodide"
 PACKAGES = ["numpy", "scipy", "sympy", "pytest", "matplotlib"]
 RUNTIME = ["pyodide.js", "pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip",
            "pyodide-lock.json", "package.json"]
+# Pure-Python wheels from PyPI that Pyodide does not ship (graders of M04 L4 and M07).
+EXTRA = {
+    "control": ("https://files.pythonhosted.org/packages/f2/0a/9f4c2a811b065c92f2483f26657dca373699388c959193ef27a644af1805/control-0.10.2-py3-none-any.whl",
+                "8f7b5c58f5ccd761a6c070e3dedceca4c53c7a9cf105fcc22caba7a67f99025a"),
+    "sgp4": ("https://files.pythonhosted.org/packages/78/cd/06dc91b31f2b919e788396c2cb5ad313d5ce0754321165343fd585c4be53/sgp4-2.27-py3-none-any.whl",
+             "5f3f5716649988b638fbe7fcda592830e0956f548ca273b93cfa5f75917b9087"),
+}
 CACHE = Path(os.environ.get("PYODIDE_CACHE", Path(tempfile.gettempdir()) / "pyodide-cache"))
 
 
@@ -76,7 +83,20 @@ def main() -> int:
             raise SystemExit(f"{entry['file_name']}: SHA-256 does not match pyodide-lock.json")
         shutil.copy(cached, out / entry["file_name"])
         size += cached.stat().st_size
-    print(f"Pyodide {version}: {len(names)} packages ({', '.join(names)}), {size / 1e6:.0f} MB")
+    (out / "extra").mkdir(exist_ok=True)
+    index = {}
+    for name, (url, digest) in EXTRA.items():
+        fname = url.rsplit("/", 1)[1]
+        cached = CACHE / fname
+        if not cached.exists() or sha256(cached) != digest:
+            urllib.request.urlretrieve(url, cached)
+        if sha256(cached) != digest:
+            raise SystemExit(f"{fname}: SHA-256 does not match the pinned value")
+        shutil.copy(cached, out / "extra" / fname)
+        index[name] = f"extra/{fname}"
+        size += cached.stat().st_size
+    (out / "extra" / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    print(f"Pyodide {version}: {len(names)} packages ({', '.join(names)}) + {', '.join(EXTRA)}, {size / 1e6:.0f} MB")
     return 0
 
 

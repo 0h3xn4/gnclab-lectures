@@ -126,3 +126,22 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 .ctl .val { color: var(--accent); font-variant-numeric: tabular-nums; }
 .small-btn { margin-top: .4rem; padding: .35rem .7rem; font-size: .85rem; }
 .engine-status:empty { display: none; }
+
+/* code exercises */
+.code-editor { width: 100%; height: 58vh; min-height: 18rem; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre; overflow: auto; tab-size: 4; resize: vertical; }
+.keys { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0; position: sticky; top: calc(3rem + env(safe-area-inset-top)); background: var(--bg); z-index: 1; }
+.key { flex: none; min-width: 2.4rem; height: 2.2rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--card);
+  font-family: ui-monospace, Menlo, Consolas, monospace; }
+.results { margin-top: .6rem; }
+.checks { list-style: none; padding: 0; margin: .4rem 0; }
+.checks li { display: flex; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.checks li .mark { flex: none; width: 1.1rem; font-weight: 700; }
+.checks li.ok .mark { color: var(--done); }
+.checks li.bad .mark { color: var(--bad); }
+.checks .msg { margin: .3rem 0 0; white-space: pre-wrap; color: var(--warn); background: none; border: 0; padding: 0; font-size: .8rem; }
+
+/* exams */
+table.report { border-collapse: collapse; width: 100%; font-size: .88rem; margin: .6rem 0; }
+table.report th, table.report td { border-bottom: 1px solid var(--line); padding: .35rem .3rem; text-align: left; vertical-align: top; }
+table.report th { color: var(--muted); font-weight: 600; }
