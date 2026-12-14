@@ -27,6 +27,10 @@ os.environ["MPLBACKEND"] = "Agg"
 os.environ["GNCLAB_ROOT"] = "/home/pyodide/course"
 import gnclab_app
 `);
+  extraIndex = await (await fetch(new URL("pyodide/extra/index.json", BASE))).json();
+  loadable = ["matplotlib", "pytest", ...Object.keys(extraIndex)];
+  py.globals.set("_loadable", JSON.stringify(loadable));
+  py.runPython(`gnclab_app.LOADABLE = set(__import__("json").loads(_loadable))`);
   say("ready", `Python ready (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 
@@ -35,6 +39,7 @@ import gnclab_app
 const NEEDS = { run_cell: ["matplotlib"], update_explorer: ["matplotlib"], run_grader: ["pytest"], run_own_cell: ["matplotlib"] };
 const loading = new Map();
 let extraIndex = null;
+let loadable = [];
 
 function need(name) {
   if (!loading.has(name)) {
@@ -43,7 +48,6 @@ function need(name) {
       if (name === "control") await need("matplotlib");
       let target = name;
       if (!["matplotlib", "pytest"].includes(name)) {
-        extraIndex ||= await (await fetch(new URL("pyodide/extra/index.json", BASE))).json();
         if (!extraIndex[name]) throw new Error(`${name} is not in this app`);
         target = new URL(`pyodide/${extraIndex[name]}`, BASE).href;
       }
@@ -70,8 +74,21 @@ onmessage = async (e) => {
     else say("busy", fn === "run_grader" ? "Running the checks…" : "Running your code…");
     py.globals.set("_fn", fn);
     py.globals.set("_args", JSON.stringify(args || []));
-    const out = py.runPython(`import json as _json
+    let out;
+    for (let tries = 0; ; tries++) {
+      try {
+        out = py.runPython(`import json as _json
 _json.dumps(getattr(gnclab_app, _fn)(*_json.loads(_args)))`);
+        break;
+      } catch (err) {
+        // Code that imports a package the app loads on first use (e.g. sgp4 in an M04 drill):
+        // load it and run the call again.
+        const m = /ModuleNotFoundError: No module named '(\w+)/.exec(String(err.message || err));
+        if (!m || tries >= 3 || loading.has(m[1]) || !loadable.includes(m[1])) throw err;
+        await need(m[1]);
+        if (fn === "run_grader" || fn === "run_own_cell") say("busy", fn === "run_grader" ? "Running the checks…" : "Running your code…");
+      }
+    }
     say("ready", "Python ready");
     postMessage({ id, ok: true, result: JSON.parse(out) });
   } catch (err) {

@@ -25,6 +25,15 @@ from gnclab import safeparse
 _problems: dict[str, object] = {}
 _count = itertools.count()
 
+# Packages the app can load on first use (set by engine-worker.js). A missing one is raised,
+# not reported, so that the worker loads it and runs the call again.
+LOADABLE: set[str] = set()
+
+
+def _reraise_if_loadable(exc: Exception) -> None:
+    if isinstance(exc, ModuleNotFoundError) and (exc.name or "").split(".")[0] in LOADABLE:
+        raise exc
+
 
 # ---------------------------------------------------------------- drills
 
@@ -144,6 +153,7 @@ def _capture(fn, kwargs: dict) -> list[dict]:
             fn(**kwargs)
         show()
     except Exception as exc:  # noqa: BLE001 - shown to the learner
+        _reraise_if_loadable(exc)
         flush()
         plt.close("all")
         outs.append({"type": "error", "text": f"{type(exc).__name__}: {exc}"})
@@ -260,6 +270,7 @@ def selftest() -> dict:
                         failures.append(f"{concept.id}#{k}: printed answer not accepted")
                     problems += 1
                 except Exception as exc:  # noqa: BLE001
+                    _reraise_if_loadable(exc)
                     failures.append(f"{concept.id}#{k}: {type(exc).__name__}: {exc}")
         for d in mod.derivations.values():
             try:
@@ -269,5 +280,6 @@ def selftest() -> dict:
                     failures.append(f"{d.id}: a wrong expression was accepted")
                 derivs += 1
             except Exception as exc:  # noqa: BLE001
+                _reraise_if_loadable(exc)
                 failures.append(f"{d.id}: {type(exc).__name__}: {exc}")
     return {"generators": problems, "derivations": derivs, "failures": failures}
