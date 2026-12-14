@@ -1,0 +1,8 @@
+{
+  "name": "gnclab-app-build",
+  "private": true,
+  "description": "Build-time maths rendering for the app's lesson pages.",
+  "dependencies": {
+    "katex": "0.19.1"
+  }
+}

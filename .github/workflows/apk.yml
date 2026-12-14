@@ -1,11 +1,23 @@
 name: apk
-# Builds the Android app with every rendered lecture inside (offline .apk),
-# tests it on an emulator, and attaches it to the "app" release.
+# Builds the Android app with every rendered lecture and the whole course inside
+# (offline .apk), tests it on an emulator, and attaches it to the "app" release.
+# The course (lessons, drills, graders) comes from 0h3xn4/adcs-gnc-self-study.
 # Standard runners are free in a public repository.
 on:
   workflow_dispatch:
+    inputs:
+      course_ref:
+        description: "Course repository ref (branch, tag or SHA) to build the lessons from"
+        default: main
   workflow_call:
+    inputs:
+      course_ref:
+        type: string
+        default: main
   pull_request:
+  push:
+    branches: [main]
+    paths: [site/**, android/**, tools/**, .github/workflows/apk.yml]
 
 permissions:
   contents: write   # the "app" release
@@ -26,12 +38,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Check out the course
+        uses: actions/checkout@v5
+        with:
+          repository: 0h3xn4/adcs-gnc-self-study
+          ref: ${{ inputs.course_ref || 'main' }}
+          path: course
+          fetch-depth: 0     # tags, for the course version shown in the app
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install the course and the page tools
+        run: |
+          pip install -e ./course -c course/constraints.txt "markdown==3.11.4"
+          npm ci --prefix tools/katex --no-audit --no-fund
       - name: Download the rendered lectures
         run: |
           mkdir -p media
           gh release download media -D media || echo "no media release yet"
-      - name: Put the app and the lectures into the APK assets
-        run: tools/assemble_site.sh media android/app/src/main/assets/www
+      - name: Put the app, the lectures and the course into the APK assets
+        run: tools/assemble_site.sh media android/app/src/main/assets/www course
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

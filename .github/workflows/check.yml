@@ -14,10 +14,12 @@ jobs:
         with:
           node-version: 22
       - name: JavaScript syntax
-        run: node --check site/app.js && node --check site/sw.js
+        run: for f in site/js/*.js tools/*.cjs tools/katex/*.cjs; do node --check "$f" || exit 1; done
       - name: JSON files parse
         run: for f in site/*.json site/*.webmanifest; do python3 -m json.tool "$f" >/dev/null || exit 1; done
       - name: Tool tests
-        run: python3 -m unittest discover -s tests -v
+        run: |
+          pip install "markdown==3.11.4"
+          python3 -m unittest discover -s tests -v
       - name: Workflows parse
         run: for f in .github/workflows/*.yml; do python3 -c "import sys,yaml; yaml.safe_load(open(sys.argv[1]))" "$f" || exit 1; done
