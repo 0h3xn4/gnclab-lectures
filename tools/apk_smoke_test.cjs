@@ -129,7 +129,7 @@ async function connect() {
   await until(`document.querySelector(".results")`, 600000);
   const graded = await run(`const t = document.querySelector(".results").innerText;
     const s = JSON.parse(localStorage.getItem("gnclab:state")).lessons["m01.L1"];
-    return { head: t.split("\n")[0], notImplemented: /not implemented yet/.test(t), grader: s && s.grader };`);
+    return { head: t.split("\\n")[0], notImplemented: /not implemented yet/.test(t), grader: s && s.grader };`);
   console.log("grader m01.L1 on the stub:", JSON.stringify(graded));
   if (!/^0 of \d+ checks pass/.test(graded.head) || !graded.notImplemented) fail(`grader did not run as expected: ${graded.head}`);
   if (!graded.grader || graded.grader.passed !== 0 || !(graded.grader.total > 0)) fail("grader result not recorded");
@@ -231,4 +231,4 @@ async function connect() {
   shot("11-practice");
   ws.close();
   if (!process.exitCode) console.log("PASS");
-})().catch((e) => fail(e.stack || String(e)));
+})().catch((e) => { fail(e.stack || String(e)); process.exit(1); });
