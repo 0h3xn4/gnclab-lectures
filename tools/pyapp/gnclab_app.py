@@ -1,0 +1,212 @@
+"""The app's bridge to the course's Python code (runs in Pyodide, in a Web Worker).
+
+The app calls these functions through site/js/engine-worker.js. Every check
+uses the course's own code (gnclab.answers, gnclab.derive, the drill
+generators), so the app and `gnclab` on a computer accept the same answers.
+Progress is not written here: the app records results itself.
+
+Answers stay on the Python side until the learner has answered: new_problem
+returns a token, not the answer.
+"""
+from __future__ import annotations
+
+import base64
+import contextlib
+import io
+import itertools
+import secrets
+
+import numpy as np
+
+from gnclab import answers, content
+from gnclab import derive as _derive
+from gnclab import safeparse
+
+_problems: dict[str, object] = {}
+_count = itertools.count()
+
+
+# ---------------------------------------------------------------- drills
+
+def new_problem(concept_id: str, seed: int | None = None) -> dict:
+    """A fresh problem of a concept. Returns what the learner sees and a token."""
+    concept = content.concept(concept_id)
+    rng = np.random.default_rng(seed)
+    gen = concept.generators[int(rng.integers(0, len(concept.generators)))]
+    p = gen(rng)
+    size = int(np.atleast_1d(p.answer).size)
+    token = f"p{next(_count)}-{secrets.token_hex(4)}"
+    _problems[token] = p
+    if len(_problems) > 200:
+        _problems.pop(next(iter(_problems)))
+    each = " for each component" if size > 1 else ""
+    return {"token": token, "concept": concept.id, "title": concept.title, "prompt": p.prompt,
+            "size": size, "unit": p.unit, "accepted": answers.tolerance_text(p.atol, p.rtol, p.unit) + each}
+
+
+def _reveal(p) -> dict:
+    unit = f" {p.unit}" if p.unit else ""
+    extra = "  (or its negative)" if p.sign_ambiguous else ""
+    return {"expected": answers.fmt(p.answer, p.atol, p.rtol) + unit + extra, "why": p.why}
+
+
+def check_answer(token: str, text: str) -> dict:
+    """{"error": ...} if the text cannot be read (not scored), else {"ok": bool, "expected", "why"}."""
+    p = _problems.get(token)
+    if p is None:
+        return {"error": "This problem has expired. Take a new one."}
+    try:
+        given = answers.parse(text)
+    except answers.AnswerError as exc:
+        return {"error": f"{exc}. Type a number or a vector like 0.1, 0.2, 0.3."}
+    size = int(np.atleast_1d(p.answer).size)
+    if given.size != size:
+        return {"error": f"Give {size} number{'s' if size > 1 else ''}; you gave {given.size}."}
+    ok = answers.matches(given, p.answer, p.atol, p.rtol, p.sign_ambiguous, p.period)
+    _problems.pop(token, None)
+    return {"ok": bool(ok), **_reveal(p)}
+
+
+def skip_problem(token: str) -> dict:
+    p = _problems.pop(token, None)
+    return _reveal(p) if p is not None else {"expected": "", "why": ""}
+
+
+# ---------------------------------------------------------------- derivations
+
+def check_derivation(item_id: str, expr: str) -> dict:
+    """{"ok": bool, "message": str, "recorded": bool}. Never shows the target.
+
+    The same rules as gnclab.derive.derive: a try that cannot be read, or
+    that uses decimals in an exact item, is not recorded.
+    """
+    item = content.derivation(item_id)
+    if not expr.strip() or expr.strip() == "...":
+        return {"ok": False, "recorded": False, "message": "Type your final expression."}
+    if item.mode == "exact":
+        try:
+            if _derive._has_decimals(_derive._parse(expr, item.symbols)):
+                return {"ok": False, "recorded": False,
+                        "message": "This item is checked exactly. Use exact fractions such as z/24, "
+                                   "not decimals such as 0.0417*z. This try is not recorded."}
+        except safeparse.ParseError:
+            pass
+    try:
+        ok = _derive.is_correct(item.id, expr)
+    except safeparse.ParseError as exc:
+        return {"ok": False, "recorded": False,
+                "message": f"Could not read the expression: {exc}. This try is not recorded."}
+    except (ValueError, TypeError, AttributeError, KeyError, OverflowError, ZeroDivisionError,
+            Exception) as exc:  # noqa: BLE001 - sympy raises many types; none may stop the app
+        return {"ok": False, "recorded": False,
+                "message": f"Could not evaluate the expression ({type(exc).__name__}). Check the "
+                           "brackets and the function names. This try is not recorded."}
+    if ok:
+        return {"ok": True, "recorded": True, "message": "Correct."}
+    hint = " (Exact mode: give the truncated polynomial, not the closed form.)" if item.mode == "exact" else ""
+    return {"ok": False, "recorded": True,
+            "message": f"Not equal to the expected result. Check signs, factors of 2 and the convention.{hint}"}
+
+
+# ---------------------------------------------------------------- explorers ("See it" cells)
+
+_explorers: dict[str, tuple] = {}
+
+
+def _capture(fn, kwargs: dict) -> list[dict]:
+    """Run fn and return its printed text and figures, in order."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    outs: list[dict] = []
+    buf = io.StringIO()
+
+    def flush():
+        text = buf.getvalue()
+        if text.strip():
+            outs.append({"type": "text", "text": text.rstrip()})
+        buf.seek(0)
+        buf.truncate()
+
+    def show(*_a, **_k):
+        flush()
+        for num in plt.get_fignums():
+            img = io.BytesIO()
+            plt.figure(num).savefig(img, format="png", dpi=90, bbox_inches="tight")
+            outs.append({"type": "image", "png": base64.b64encode(img.getvalue()).decode()})
+        plt.close("all")
+
+    old_show = plt.show
+    plt.show = show
+    try:
+        with contextlib.redirect_stdout(buf):
+            fn(**kwargs)
+        show()
+    except Exception as exc:  # noqa: BLE001 - shown to the learner
+        flush()
+        plt.close("all")
+        outs.append({"type": "error", "text": f"{type(exc).__name__}: {exc}"})
+    finally:
+        plt.show = old_show
+    return outs
+
+
+def run_cell(code: str, namespace_key: str = "cell") -> dict:
+    """Run a "See it" cell. An explorer (interact) returns its controls and a token."""
+    import ipywidgets
+
+    found: list = []
+    ipywidgets.host = lambda fn, controls: found.append((fn, controls))
+    ns = {"__name__": "__main__"}
+    try:
+        outs = _capture(lambda: exec(compile(code, "<cell>", "exec"), ns), {})
+    finally:
+        ipywidgets.host = None
+    if not found:
+        return {"outputs": outs, "controls": []}
+    fn, controls = found[0]
+    token = f"x{next(_count)}"
+    _explorers[token] = (fn, controls)
+    values = {name: c.value for name, c in controls.items()}
+    return {"token": token, "controls": [c.spec(name) for name, c in controls.items()],
+            "outputs": outs + _capture(fn, values)}
+
+
+def update_explorer(token: str, values: dict) -> dict:
+    fn, controls = _explorers[token]
+    kwargs = {}
+    for name, c in controls.items():
+        v = values.get(name, c.value)
+        kwargs[name] = bool(v) if c.kind == "bool" else int(v) if c.kind == "int" else float(v)
+    return {"outputs": _capture(fn, kwargs)}
+
+
+# ---------------------------------------------------------------- self-test (emulator check)
+
+def selftest() -> dict:
+    """Every drill generator makes a problem whose own answer is accepted, every derivation
+    target is accepted by the checker. Returns counts and failures, never answers."""
+    failures, problems, derivs = [], 0, 0
+    for mod in content.MODULES.values():
+        for concept in mod.concepts.values():
+            for k, gen in enumerate(concept.generators):
+                try:
+                    p = gen(np.random.default_rng(k))
+                    text = answers.fmt(p.answer, p.atol, p.rtol).strip("[]")
+                    if not answers.matches(answers.parse(text), p.answer, p.atol, p.rtol,
+                                           p.sign_ambiguous, p.period):
+                        failures.append(f"{concept.id}#{k}: printed answer not accepted")
+                    problems += 1
+                except Exception as exc:  # noqa: BLE001
+                    failures.append(f"{concept.id}#{k}: {type(exc).__name__}: {exc}")
+        for d in mod.derivations.values():
+            try:
+                if not check_derivation(d.id, d.target)["ok"]:
+                    failures.append(f"{d.id}: target not accepted")
+                if check_derivation(d.id, "1 + 12345*" + d.symbols[0])["ok"]:
+                    failures.append(f"{d.id}: a wrong expression was accepted")
+                derivs += 1
+            except Exception as exc:  # noqa: BLE001
+                failures.append(f"{d.id}: {type(exc).__name__}: {exc}")
+    return {"generators": problems, "derivations": derivs, "failures": failures}

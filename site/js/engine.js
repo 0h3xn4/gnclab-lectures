@@ -1,0 +1,57 @@
+// The Python engine: Pyodide in a Web Worker (engine-worker.js) running the course's own code.
+// Started on first use. Every call returns a promise.
+let worker = null;
+let seq = 0;
+const pending = new Map();
+const listeners = new Set();
+let status = { state: "idle", text: "" };
+let availability = null;
+
+// True if this build has Python inside (pyodide/ and course/python.zip).
+export function available() {
+  availability ||= Promise.all(["pyodide/pyodide-lock.json", "course/python.zip"].map((u) =>
+    fetch(u, { method: "HEAD" }).then((r) => r.ok).catch(() => false))).then((oks) => oks.every(Boolean));
+  return availability;
+}
+
+export function onStatus(fn) { listeners.add(fn); fn(status); return () => listeners.delete(fn); }
+const setStatus = (s) => { status = s; for (const fn of listeners) fn(s); };
+export const getStatus = () => status;
+
+function start() {
+  if (worker) return;
+  setStatus({ state: "starting", text: "Starting Python…" });
+  worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.status) { setStatus(m.status); return; }
+    const p = pending.get(m.id);
+    if (!p) return;
+    pending.delete(m.id);
+    m.ok ? p.ok(m.result) : p.no(new Error(m.error));
+  };
+  worker.onerror = (e) => {
+    setStatus({ state: "error", text: `Python could not start: ${e.message || "worker error"}` });
+    for (const p of pending.values()) p.no(new Error("Python stopped"));
+    pending.clear();
+    worker = null;
+  };
+}
+
+export function call(fn, ...args) {
+  start();
+  return new Promise((ok, no) => {
+    const id = ++seq;
+    pending.set(id, { ok, no });
+    worker.postMessage({ id, fn, args });
+  });
+}
+
+export const warmUp = () => call("ping").catch(() => {});
+export const problem = (conceptId, seed = null) => call("new_problem", conceptId, seed);
+export const answer = (token, text) => call("check_answer", token, text);
+export const skip = (token) => call("skip_problem", token);
+export const derive = (id, expr) => call("check_derivation", id, expr);
+export const runCell = (code) => call("run_cell", code);
+export const updateExplorer = (token, values) => call("update_explorer", token, values);
+export const selftest = () => call("selftest");

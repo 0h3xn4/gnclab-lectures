@@ -55,6 +55,7 @@ jobs:
         run: |
           pip install -e ./course -c course/constraints.txt "markdown==3.11.4"
           npm ci --prefix tools/katex --no-audit --no-fund
+          npm ci --prefix tools/pyodide --no-audit --no-fund --ignore-scripts
       - name: Download the rendered lectures
         run: |
           mkdir -p media

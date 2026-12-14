@@ -234,6 +234,37 @@ def make_cell_runner(course: Path, out_dir: Path, prefix: str, enabled: bool):
     return run
 
 
+# Course modules the app does not need in Python (lecture rendering, the desktop app).
+PY_SKIP = {"lecture_anim.py", "audio_audit.py", "visual_audit.py", "tts_worker_qwen.py", "cbuild.py"}
+
+
+def python_zip(course: Path, dest: Path) -> int:
+    """course/python.zip: the gnclab package, graders, workspace stubs and the app's Python
+    (tools/pyshim, tools/pyapp), unpacked by the app's Python engine. Returns the file count."""
+    import zipfile
+    n = 0
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        def add(path: Path, arc: str):
+            nonlocal n
+            z.write(path, arc)
+            n += 1
+        for sub in ("gnclab", "graders", "workspace"):
+            for f in sorted((course / sub).rglob("*")):
+                rel = f.relative_to(course)
+                if not f.is_file() or "__pycache__" in rel.parts or f.suffix in (".pyc",):
+                    continue
+                if sub == "gnclab" and (rel.parts[1] == "app" or f.name in PY_SKIP):
+                    continue
+                if f.suffix not in (".py", ".c", ".h", ".json", ".txt", ".csv"):
+                    continue
+                add(f, rel.as_posix())
+        for f in sorted(SHIM.glob("*.py")):
+            add(f, f"pyshim/{f.name}")
+        for f in sorted((TOOLS / "pyapp").glob("*.py")):
+            add(f, f"pyapp/{f.name}")
+    return n
+
+
 def copy_katex(site: Path) -> None:
     """KaTeX's stylesheet and woff2 fonts (the HTML is rendered at build time)."""
     dist = KATEX / "node_modules" / "katex" / "dist"
@@ -298,6 +329,8 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
     for path, page in pages:
         page = re.sub(r"\ue000M(\d+)\ue001", lambda m: rendered[int(m.group(1))], page)
         path.write_text(page, encoding="utf-8")
+    nfiles = python_zip(course, out / "python.zip")
+    print(f"python.zip: {nfiles} files, {(out / 'python.zip').stat().st_size / 1e6:.1f} MB")
     (out / "course.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"course {data['course_version']} ({rev}): {len(pages)} pages, {len(math)} formulas")
     if problems:

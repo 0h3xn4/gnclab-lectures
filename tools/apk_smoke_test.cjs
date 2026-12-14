@@ -75,6 +75,52 @@ async function connect() {
   if (lessonCheck.broken) fail("lesson figures do not load");
   shot("2-lesson");
 
+  // Python in the app: the course's own drill generators and derivation checker.
+  const py = await run(`const e = await import("./js/engine.js");
+    if (!(await e.available())) return { available: false };
+    const t0 = Date.now();
+    await e.warmUp();
+    const start = (Date.now() - t0) / 1000;
+    const st = await e.selftest();
+    return { available: true, start, seconds: (Date.now() - t0) / 1000, ...st };`, 900000).catch((e) => ({ exception: String(e) }));
+  console.log("python:", JSON.stringify(py));
+  if (py.exception || !py.available) fail(`python engine: ${py.exception || "not in the build"}`);
+  else {
+    if (py.failures.length) fail(`python self-test: ${py.failures.slice(0, 10).join("; ")}`);
+    if (!(py.generators > 100 && py.derivations > 50)) fail("python self-test ran too few items");
+  }
+
+  // Drill UI: a problem appears; a skip shows the answer and the reason.
+  await run(`location.hash = "#m01.L2"; return true;`);
+  await until(`[...document.querySelectorAll(".hook[data-hook=drill] button")].length`);
+  await run(`document.querySelector(".hook[data-hook=drill] button.primary").click(); return true;`);
+  await until(`document.querySelector(".drill .prompt")`, 60000);
+  await run(`const i = document.querySelector(".drill input.answer"); i.value = "abc"; document.querySelector(".drill .btn.primary").click(); return true;`);
+  await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
+  await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "Skip").click(); return true;`);
+  await until(`/Skipped, not scored/.test(document.querySelector(".drill").innerText) && /Why:/.test(document.querySelector(".drill").innerText)`);
+  await run(`document.querySelector(".hook[data-hook=drill]").scrollIntoView(); return true;`);
+  shot("3-drill");
+
+  // Derivation UI: a wrong result is refused and recorded as a try.
+  await run(`const box = document.querySelector(".derive-item"); box.scrollIntoView();
+    box.querySelector("input").value = "phi + 12345"; box.querySelector("button").click(); return true;`);
+  await until(`/Not equal|Could not read/.test(document.querySelector(".derive-item").innerText)`, 60000);
+  const tries = await run(`const s = JSON.parse(localStorage.getItem("gnclab:state")); return Object.values(s.derivations).reduce((a, d) => a + d.tries, 0);`);
+  if (tries !== 1) fail(`derivation try not recorded (${tries})`);
+  shot("4-derive");
+
+  // Live explorer: sliders appear and a change draws a new figure.
+  await run(`location.hash = "#m01.L1"; return true;`);
+  await until(`document.querySelector("figure.cell button")`);
+  await run(`const b = document.querySelector("figure.cell button"); b.scrollIntoView(); b.click(); return true;`);
+  await until(`document.querySelector("figure.cell .controls input[type=range]") && document.querySelector("figure.cell .out img[src^='data:']")`, 300000);
+  const before = await run(`return document.querySelector("figure.cell .out img").src.length;`);
+  await run(`const r = document.querySelectorAll("figure.cell .controls input[type=range]")[2]; r.value = 150; r.dispatchEvent(new Event("change")); return true;`);
+  await until(`document.querySelector("figure.cell .out img").src.length !== ${before}`, 120000);
+  await run(`document.querySelector("figure.cell .controls").scrollIntoView(); return true;`);
+  shot("5-explorer");
+
   const ids = await run(`const c = await (await fetch("lectures.json")).json();
     return c.modules.flatMap((m) => m.lectures.map((l) => [l.id, l.video]));`);
   console.log(`catalogue: ${ids.length} lectures`);
@@ -130,10 +176,13 @@ async function connect() {
     if (!(r.cues > 0)) fail("subtitles did not load");
   }
   await run(`document.getElementById("video").pause(); return true;`);
-  shot("3-player");
+  shot("6-player");
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
-  shot("4-progress");
+  shot("7-progress");
+  await run(`location.hash = "#practice"; return true;`);
+  await until(`document.querySelector("#view .kicker")`);
+  shot("8-practice");
   ws.close();
   if (!process.exitCode) console.log("PASS");
 })().catch((e) => fail(e.stack || String(e)));

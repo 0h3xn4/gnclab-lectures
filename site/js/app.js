@@ -5,6 +5,7 @@ import { $, el, getJSON } from "./util.js";
 import * as learn from "./learn.js";
 import * as lectures from "./lectures.js";
 import * as progressView from "./progress.js";
+import * as practice from "./practice.js";
 
 export const ctx = {
   course: { modules: [] },
@@ -25,6 +26,7 @@ const routes = [
   [/^lectures$/, "lectures", () => lectures.list()],
   [/^watch\/(m\d\d\.L\d+)$/, "lectures", (m) => lectures.player(m[1])],
   [/^progress$/, "progress", () => progressView.show()],
+  [/^practice$/, "practice", () => practice.show()],
 ];
 
 let navigated = false;    // true once the app changed the hash itself, so "back" stays in the app
@@ -84,6 +86,7 @@ async function loadData() {
     $("view").replaceChildren(el("p", { class: "pad muted" }, "The app could not load its course data."));
     return;
   }
+  await practice.register().catch((e) => console.warn("practice:", e));
   window.addEventListener("hashchange", route);
   route();
 })();

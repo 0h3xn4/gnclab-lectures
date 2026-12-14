@@ -1,0 +1,8 @@
+{
+  "name": "gnclab-app-pyodide",
+  "private": true,
+  "description": "Pyodide runtime for the app. Its pyodide-lock.json pins the SHA-256 of every package that tools/fetch_pyodide.py downloads.",
+  "dependencies": {
+    "pyodide": "0.29.5"
+  }
+}
