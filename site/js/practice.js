@@ -1,0 +1,287 @@
+// Practice: drills with answer checking, the daily review queue, derivation checks and live
+// explorers. All checks run the course's own Python code (engine.js). Results are recorded in
+// the course progress (store.js) with the same rules as `gnclab drill` and `gnclab derive`.
+import { ctx, go, screen } from "./app.js";
+import { el, modNo } from "./util.js";
+import * as store from "./store.js";
+import * as engine from "./engine.js";
+import { hooks, stepKinds, pageFixups } from "./learn.js";
+import { sections as progressSections } from "./progress.js";
+import * as code from "./code.js";
+import * as exam from "./exam.js";
+
+export const REVIEW_LIMIT = 15;
+
+// ---------- helpers ----------
+export function conceptInfo(cid) {
+  for (const mod of ctx.course.modules) {
+    if (mod.concepts[cid]) {
+      const lesson = mod.lessons.find((l) => l.concepts.includes(cid));
+      return { id: cid, title: mod.concepts[cid].title, module: mod, lesson };
+    }
+  }
+  return null;
+}
+
+function statusLine() {
+  const line = el("p", { class: "small muted engine-status pad", role: "status" });
+  const off = engine.onStatus((s) => {
+    line.textContent = s.state === "ready" || s.state === "idle" ? "" : s.text;
+    line.classList.toggle("bad", s.state === "error");
+  });
+  const prev = ctx.cleanup;
+  ctx.cleanup = () => { off(); prev?.(); };
+  return line;
+}
+
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- one drill session ----------
+// Asks one problem per concept id, in order. options.record: write the Leitner result.
+// options.feedback false (exams): no result between questions; onDone gets every answer.
+export function drillSession(box, conceptIds, { record = true, feedback = true, title = "", onDone = null } = {}) {
+  let i = 0, right = 0, scored = 0;
+  const results = [];
+  const status = statusLine();
+  const card = el("div", { class: "drill" });
+  box.replaceChildren(card, status);
+
+  async function ask() {
+    if (i >= conceptIds.length) return finish();
+    const cid = conceptIds[i];
+    card.replaceChildren(el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length}`),
+      el("p", { class: "muted" }, "Making a problem…"));
+    let p;
+    try { p = await engine.problem(cid); }
+    catch (e) { card.replaceChildren(el("p", { class: "bad" }, `The problem could not be made: ${e.message}`)); return; }
+    const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+      "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "a number, e.g. 0.25 or sqrt(2)/2" });
+    const msg = el("p", { class: "small", role: "status" });
+    const result = el("div", { class: "result" });
+    const checkBtn = el("button", { class: "btn primary" }, "Check");
+    const skipBtn = el("button", { class: "btn" }, "Skip");
+    const nextBtn = el("button", { class: "btn primary", hidden: true }, i + 1 < conceptIds.length ? "Next ›" : "Finish");
+    const done = (ok, r) => {
+      input.disabled = true; checkBtn.hidden = true; skipBtn.hidden = true; nextBtn.hidden = false;
+      results.push({ concept: cid, ok, given: input.value });
+      if (ok !== null && record) store.recordConcept(cid, ok);
+      if (ok !== null) { scored++; right += ok; }
+      if (feedback) {
+        result.replaceChildren(
+          ok === true ? el("p", { class: "ok" }, "✓ Correct") : ok === false ? el("p", { class: "bad" }, `✗ Expected ${r.expected}`)
+            : el("p", { class: "muted" }, `Skipped, not scored. The answer was ${r.expected}`),
+          el("p", { class: "small muted why" }, `Why: ${r.why}`));
+      } else {
+        nextBtn.click();
+        return;
+      }
+      nextBtn.focus();
+    };
+    checkBtn.onclick = async () => {
+      if (!input.value.trim()) { msg.textContent = "Type an answer, or skip."; return; }
+      checkBtn.disabled = true;
+      try {
+        const r = await engine.answer(p.token, input.value);
+        if (r.error) { msg.textContent = r.error; msg.className = "small bad"; checkBtn.disabled = false; return; }
+        msg.textContent = "";
+        done(r.ok, r);
+      } catch (e) { msg.textContent = e.message; checkBtn.disabled = false; }
+    };
+    skipBtn.onclick = async () => { done(null, await engine.skip(p.token)); };
+    nextBtn.onclick = () => { i++; ask(); };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkBtn.click(); });
+    card.replaceChildren(
+      el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length} · ${p.title}`),
+      el("p", { class: "prompt" }, p.prompt),
+      el("p", { class: "small muted" }, `Accepted: ${p.accepted}.`),
+      input, msg, el("div", { class: "row buttons" }, checkBtn, skipBtn, nextBtn), result);
+    input.focus({ preventScroll: true });
+  }
+
+  function finish() {
+    if (onDone) { onDone(results); return; }
+    const skipped = results.filter((r) => r.ok === null).length;
+    card.replaceChildren(el("p", { class: "t" }, `Score: ${right}/${scored}`),
+      skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : null,
+      el("p", { class: "small muted" }, "Missed concepts come back tomorrow in the review queue."),
+      el("div", { class: "row buttons" },
+        el("button", { class: "btn", onclick: () => drillSession(box, conceptIds, { record, feedback, title, onDone }) }, "Drill again"),
+        el("button", { class: "btn", onclick: () => go("practice") }, "Review queue")));
+  }
+  ask();
+}
+
+// ---------- lesson hooks ----------
+function drillHook(node, l) {
+  const box = el("div");
+  const concepts = l.concepts.map(conceptInfo).filter(Boolean);
+  node.append(el("div", { class: "callout" },
+    el("p", {}, "New numbers every time. Paper and a calculator are fine; your workspace code is not."),
+    el("ul", { class: "small" }, concepts.map((c) => {
+      const e = store.load().concepts[c.id];
+      return el("li", {}, c.title, e ? el("span", { class: "muted" }, ` · box ${e.box}, ${e.right} right, ${e.wrong} wrong`) : null);
+    })),
+    box,
+    el("button", { class: "btn primary", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Drill" }); } },
+      `Start the drill (${concepts.length} problems)`)));
+  engine.warmUp();
+}
+
+function deriveHook(node, l, mod) {
+  const items = l.derivations.map((id) => ({ id, ...mod.derivations[id] }));
+  if (!items.length) return;
+  const wrap = el("div", { class: "derive" });
+  for (const d of items) {
+    const st = () => store.load().derivations[d.id] || {};
+    const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+      "aria-label": `Your result for ${d.id}`, placeholder: `e.g. 2*sin(${d.symbols[0]})**2` });
+    const msg = el("p", { class: "small", role: "status" });
+    const head = el("p", {}, el("strong", {}, `${d.id.split(".")[1]} `), d.prompt);
+    const badge = el("span", { class: "small" });
+    const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` · ${s.tries} tries` : ""; badge.className = s.done ? "small ok" : "small muted"; };
+    paint();
+    const btn = el("button", { class: "btn primary" }, "Check");
+    btn.onclick = async () => {
+      btn.disabled = true; msg.textContent = "Checking…"; msg.className = "small muted";
+      try {
+        const r = await engine.derive(d.id, input.value);
+        if (r.recorded) store.recordDerivation(d.id, r.ok);
+        msg.textContent = (r.ok ? "✓ " : "✗ ") + r.message;
+        msg.className = `small ${r.ok ? "ok" : "bad"}`;
+        paint();
+      } catch (e) { msg.textContent = e.message; msg.className = "small bad"; }
+      btn.disabled = false;
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
+    wrap.append(el("div", { class: "derive-item" }, head, badge,
+      el("p", { class: "small muted" }, `Symbols: ${d.symbols.join(", ")}. Python syntax: 2*sin(phi)**2, sqrt(x), pi.${d.mode === "exact" ? " Checked exactly: use fractions, not decimals." : ""}`),
+      el("div", { class: "row" }, input, btn), msg));
+  }
+  node.append(el("div", { class: "callout" }, el("p", { class: "small" }, "Derive on paper. Type only your final result. The check says right or wrong; it never shows the result."), wrap));
+  engine.warmUp();
+}
+
+// "See it" cells: run the explorer live, with sliders, in Python.
+function liveCells(body) {
+  for (const fig of body.querySelectorAll("figure.cell:not(.own)")) {
+    const code = fig.querySelector("pre code")?.textContent;
+    if (!code) continue;
+    const btn = el("button", { class: "btn small-btn" }, "Run it live");
+    fig.append(btn);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const out = fig.querySelector(".out");
+      const controls = el("div", { class: "controls" });
+      const status = el("p", { class: "small muted", role: "status" }, "Running…");
+      const off = engine.onStatus((s) => { if (s.state !== "ready" && s.state !== "idle") status.textContent = s.text; });
+      fig.insertBefore(controls, out); fig.insertBefore(status, out);
+      try {
+        const r = await engine.runCell(code);
+        showOutputs(out, r.outputs);
+        status.textContent = "";
+        btn.remove();
+        if (r.token) buildControls(controls, r, out, status);
+      } catch (e) { status.textContent = `Could not run: ${e.message}`; btn.disabled = false; }
+      off();
+    };
+  }
+}
+
+export function showOutputs(out, outputs) {
+  out.replaceChildren(...outputs.map((o) => o.type === "image" ? el("img", { src: `data:image/png;base64,${o.png}`, alt: "Figure" })
+    : el("pre", { class: `out-text ${o.type === "error" ? "bad" : ""}` }, o.text)));
+}
+
+export function buildControls(box, r, out, status) {
+  const values = {};
+  let busy = false, again = false;
+  const update = async () => {
+    if (busy) { again = true; return; }
+    busy = true; status.textContent = "Updating…";
+    try { showOutputs(out, (await engine.updateExplorer(r.token, values)).outputs); status.textContent = ""; }
+    catch (e) { status.textContent = e.message; }
+    busy = false;
+    if (again) { again = false; update(); }
+  };
+  for (const c of r.controls) {
+    values[c.name] = c.value;
+    if (c.kind === "bool") {
+      const cb = el("input", { type: "checkbox", checked: !!c.value, onchange: () => { values[c.name] = cb.checked; update(); } });
+      box.append(el("label", { class: "ctl row" }, cb, el("span", { class: "small" }, c.label)));
+      continue;
+    }
+    const log = c.kind === "log";
+    const toSlider = (v) => (log ? Math.log(v) / Math.log(c.base || 10) : v);
+    const fromSlider = (x) => (log ? (c.base || 10) ** x : x);
+    const show = el("span", { class: "small val" });
+    const fmtV = (v) => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? (+v).toExponential(2) : String(+(+v).toFixed(4)));
+    show.textContent = fmtV(c.value);
+    const range = el("input", { type: "range", min: c.min, max: c.max, step: c.step, value: toSlider(c.value), "aria-label": c.label });
+    range.oninput = () => { show.textContent = fmtV(fromSlider(+range.value)); };
+    range.onchange = () => { values[c.name] = fromSlider(+range.value); update(); };
+    box.append(el("label", { class: "ctl" }, el("span", { class: "small" }, c.label, " = ", show), range));
+  }
+}
+
+// ---------- the Practice tab ----------
+export function show() {
+  const v = screen({ title: "Practice" });
+  const state = store.load();
+  const due = store.dueConcepts().filter((c) => conceptInfo(c));
+  const box = el("div");
+  const review = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review queue"));
+  if (due.length) {
+    const now = due.slice(0, REVIEW_LIMIT);
+    review.append(el("p", {}, `${due.length} concept${due.length > 1 ? "s" : ""} due today${due.length > REVIEW_LIMIT ? ` (${REVIEW_LIMIT} now)` : ""}.`),
+      box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review" }); } }, "Start the review"));
+  } else {
+    const any = Object.keys(state.concepts).length;
+    review.append(el("p", { class: "muted" }, any ? "Nothing is due today. Good." : "Drill a lesson first (open a lesson, then \"Drill it\"). Concepts you drill come back here on review days."));
+  }
+  v.append(review, statusLine());
+
+  // Lessons read but not drilled yet.
+  const todo = [];
+  for (const mod of ctx.course.modules) for (const l of mod.lessons) {
+    if (store.lesson(l.id).read && l.concepts.some((c) => !state.concepts[c])) todo.push({ l, mod });
+  }
+  if (todo.length) {
+    v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Read, not drilled yet"),
+      todo.slice(0, 8).map(({ l, mod }) => el("button", { class: "card", onclick: () => go(l.id) },
+        el("div", { class: "muted small" }, `Module ${modNo(mod.id)} · Lesson ${l.n}`), el("div", { class: "t" }, l.title)))));
+  }
+  const mixed = el("div");
+  v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Mixed practice"),
+    el("p", { class: "small muted" }, "Ten problems from the lessons you have read, in random order."), mixed,
+    el("button", { class: "btn", onclick: (e) => {
+      const pool = ctx.course.modules.flatMap((m) => m.lessons.filter((l) => store.lesson(l.id).read).flatMap((l) => l.concepts));
+      if (!pool.length) { mixed.replaceChildren(el("p", { class: "small muted" }, "Mark a lesson as read first.")); return; }
+      e.target.remove();
+      drillSession(mixed, shuffle([...pool, ...pool]).slice(0, 10), { title: "Mixed" });
+    } }, "Start mixed practice")));
+  engine.warmUp();
+}
+
+// ---------- registration ----------
+export async function register() {
+  if (!(await engine.available())) return false;
+  code.register();
+  exam.register();
+  hooks.drill = drillHook;
+  hooks.derive = deriveHook;
+  pageFixups.push((body) => liveCells(body));
+  stepKinds.push((l, state) => l.concepts.length
+    ? { key: "drill", label: "Drills", done: l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0) } : null);
+  stepKinds.push((l, state) => l.derivations.length
+    ? { key: "derive", label: "Derivations", done: l.derivations.every((d) => state.derivations[d]?.done) } : null);
+  progressSections.push((state) => {
+    const due = store.dueConcepts().length;
+    const c = Object.values(state.concepts);
+    const right = c.reduce((a, e) => a + e.right, 0), wrong = c.reduce((a, e) => a + e.wrong, 0);
+    return el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Drills"),
+      el("p", {}, `${c.length} concepts practised · ${right} right, ${wrong} wrong · ${due} due today`),
+      due ? el("button", { class: "btn", onclick: () => go("practice") }, "Review now") : null);
+  });
+  for (const a of document.querySelectorAll('#tabs a[data-tab="practice"]')) a.hidden = false;
+  return true;
+}

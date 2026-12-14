@@ -1,0 +1,151 @@
+// Code exercises: the module workspace (the course's stub file) in an editor, and the lesson
+// graders run on it in the app's Python, as `gnclab check` does. The code stays on the phone.
+import { ctx, go, screen } from "./app.js";
+import { el, modNo } from "./util.js";
+import * as store from "./store.js";
+import * as engine from "./engine.js";
+import { hooks, stepKinds, pageFixups } from "./learn.js";
+import { showOutputs, buildControls } from "./practice.js";
+
+const stubCache = new Map();
+async function stub(mod) {
+  if (!stubCache.has(mod.id)) stubCache.set(mod.id, fetch(mod.workspace.stub).then((r) => r.text()));
+  return stubCache.get(mod.id);
+}
+export async function codeOf(mod) { return store.code.get(mod.id) ?? (await stub(mod)); }
+
+const needsOf = (l) => l.py_needs || [];
+
+// ---------- results ----------
+function resultView(r) {
+  if (r.error) return el("div", { class: "results" }, el("p", { class: "bad" }, r.error));
+  const head = r.load_error
+    ? el("p", { class: "bad" }, "The checks did not run.")
+    : el("p", { class: r.passed === r.total && r.total ? "ok" : "" },
+      `${r.passed} of ${r.total} checks pass${r.passed === r.total && r.total ? ". Lesson done." : "."}`);
+  return el("div", { class: "results" }, head,
+    el("ul", { class: "checks" }, r.results.map((c) => el("li", { class: c.ok ? "ok" : c.skipped ? "muted" : "bad" },
+      el("span", { class: "mark" }, c.ok ? "✓" : c.skipped ? "–" : "✗"),
+      el("span", {}, c.title, c.message ? el("pre", { class: "msg" }, c.message) : null)))),
+    el("p", { class: "small muted" }, "The checks say what is wrong, not how to fix it."));
+}
+
+export async function runChecks(l, mod, box, button) {
+  const code = await codeOf(mod);
+  if (button) button.disabled = true;
+  const status = el("p", { class: "small muted", role: "status" }, "Starting Python…");
+  box.replaceChildren(status);
+  const off = engine.onStatus((s) => { if (s.text) status.textContent = s.text; });
+  try {
+    const r = await engine.runGrader(l.id, code, needsOf(l));
+    if (!r.load_error) store.recordGrader(l.id, r.passed, r.total, `app ${ctx.course.course_version}`);
+    box.replaceChildren(resultView(r));
+  } catch (e) {
+    box.replaceChildren(resultView({ error: e.timeout
+      ? `The checks ${e.message}. Look for a loop that never ends. Python was restarted.`
+      : `The checks could not run: ${e.message}` }));
+  }
+  off();
+  if (button) button.disabled = false;
+}
+
+// ---------- the editor screen: #code/m01 or #code/m01/L3 ----------
+export async function editor(mid, ln) {
+  const mod = ctx.moduleById.get(mid);
+  if (!mod?.workspace) return go(mid || "");
+  const v = screen({ title: `M${modNo(mid)} code`, back: ln ? `${mid}.${ln}` : mid });
+  const ta = el("textarea", { class: "code-editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off",
+    autocorrect: "off", wrap: "off", "aria-label": `Your code: ${mod.workspace.file}` });
+  ta.value = await codeOf(mod);
+  const saved = el("span", { class: "small muted" });
+  let timer = null;
+  const save = () => { clearTimeout(timer); timer = null; store.code.set(mid, ta.value); saved.textContent = "Saved on this phone."; };
+  ta.addEventListener("input", () => { clearTimeout(timer); saved.textContent = ""; timer = setTimeout(save, 400); });
+  ctx.cleanup = () => { if (timer) save(); };
+  const insert = (text) => {
+    ta.focus();
+    if (!document.execCommand("insertText", false, text)) {       // keeps undo where it works
+      const { selectionStart: a, selectionEnd: b } = ta;
+      ta.setRangeText(text, a, b, "end");
+      ta.dispatchEvent(new Event("input"));
+    }
+  };
+  ta.addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); insert("    "); } });
+  const keys = el("div", { class: "keys", role: "toolbar", "aria-label": "Extra keys" },
+    [["⇥", "    "], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], [":", ":"], ["=", "="], ["*", "*"], ["_", "_"], [",", ","], ["#", "#"]]
+      .map(([label, text]) => el("button", { class: "key", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => insert(text) }, label)));
+  const box = el("div");
+  const lessonBtns = mod.lessons.filter((l) => l.code_in_app).map((l) => {
+    const b = el("button", { class: `btn ${`L${l.n}` === ln ? "primary" : ""}` }, `Check L${l.n}`);
+    b.onclick = () => { if (timer || store.code.get(mid) === null) save(); runChecks(l, mod, box, b); };
+    return b;
+  });
+  const reset = el("button", { class: "btn" }, "Start again from the stub");
+  reset.onclick = () => {
+    reset.replaceWith(el("span", { class: "row" }, el("span", { class: "small" }, "Delete your code for this module?"),
+      el("button", { class: "btn", onclick: () => { clearTimeout(timer); timer = null; store.code.clear(mid); editor(mid, ln); } }, "Yes, delete"),
+      el("button", { class: "btn", onclick: () => editor(mid, ln) }, "No")));
+  };
+  v.append(el("section", { class: "pad" },
+    el("p", { class: "small muted" }, `Module ${modNo(mid)}: ${mod.title} · `, el("code", {}, mod.workspace.file)),
+    el("p", { class: "small muted" }, "Write the functions of each lesson here. Follow the lesson on which libraries you may use. Your code is saved on this phone and in the progress file."),
+    keys, ta, el("div", { class: "row" }, saved),
+    el("div", { class: "row buttons" }, lessonBtns), box,
+    el("div", { class: "row buttons end" }, reset,
+      el("button", { class: "btn", onclick: async () => { try { await navigator.clipboard.writeText(ta.value); saved.textContent = "Copied."; } catch { saved.textContent = "Copy is not allowed here."; } } }, "Copy all"))));
+  engine.warmUp();
+}
+
+// ---------- lesson hooks ----------
+function checkHook(node, l, mod) {
+  if (!l.code_in_app || !mod.workspace) {
+    node.append(el("div", { class: "callout" }, el("strong", {}, "On a computer. "),
+      "This exercise builds C code, which needs a C compiler. Run ", el("code", {}, `gnclab check ${l.id}`), " there."));
+    return;
+  }
+  const g = store.lesson(l.id).grader;
+  const box = el("div");
+  const run = el("button", { class: "btn" }, "Run the checks");
+  run.onclick = () => runChecks(l, mod, box, run);
+  node.append(el("div", { class: "callout" },
+    el("p", {}, el("strong", {}, "Code exercise. "), `Write the Lesson ${l.n} functions in your Module ${modNo(mod.id)} code, then run the checks.`),
+    g ? el("p", { class: `small ${g.passed === g.total ? "ok" : "muted"}` }, `Last run ${g.date}: ${g.passed} of ${g.total} checks pass.`) : null,
+    el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => go(`code/${mod.id}/L${l.n}`) }, "Open the code editor"), run),
+    box));
+}
+
+function ownCells(body, l, mod) {
+  if (!mod.workspace) return;
+  for (const fig of body.querySelectorAll("figure.cell.own")) {
+    const cell = fig.querySelector("pre code")?.textContent;
+    if (!cell) continue;
+    const note = fig.querySelector(".note");
+    if (note) note.textContent = "This cell runs your own code from the exercise.";
+    const btn = el("button", { class: "btn small-btn" }, "Run it with your code");
+    fig.append(btn);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const out = fig.querySelector(".out");
+      const controls = el("div", { class: "controls" });
+      const status = el("p", { class: "small muted", role: "status" }, "Running…");
+      fig.insertBefore(controls, out); fig.insertBefore(status, out);
+      const off = engine.onStatus((s) => { if (s.text) status.textContent = s.text; });
+      try {
+        const r = await engine.runOwnCell(mod.id, await codeOf(mod), cell, needsOf(l));
+        showOutputs(out, r.outputs);
+        status.textContent = "";
+        if (r.token) buildControls(controls, r, out, status);
+      } catch (e) { status.textContent = e.timeout ? `Stopped: ${e.message}. Python was restarted.` : `Could not run: ${e.message}`; }
+      off();
+      btn.disabled = false;
+      btn.textContent = "Run it again";
+    };
+  }
+}
+
+export function register() {
+  hooks.check = checkHook;
+  pageFixups.push(ownCells);
+  stepKinds.push((l, state) => l.code_in_app
+    ? { key: "code", label: "Code", done: !!state.lessons[l.id]?.grader_done } : null);
+}

@@ -16,5 +16,9 @@ done
 python3 tools/build_catalog.py "$OUT"
 if [ -n "$COURSE" ]; then
   python3 tools/build_course.py "$COURSE" "$OUT"
+  # Python in the app (drills, derivations, explorers): needs npm ci --prefix tools/pyodide.
+  if [ -z "${NO_PYODIDE:-}" ]; then
+    python3 tools/fetch_pyodide.py "$OUT/pyodide"
+  fi
 fi
 du -sh "$OUT"

@@ -37,7 +37,7 @@ android {
     // Videos and posters are already compressed. Stored uncompressed, they can be
     // read at any byte offset, which video seeking needs.
     androidResources {
-        noCompress += ['mp4', 'jpg', 'png']
+        noCompress += ['mp4', 'jpg', 'png', 'whl', 'zip']
     }
 
     compileOptions {

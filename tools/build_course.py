@@ -234,6 +234,37 @@ def make_cell_runner(course: Path, out_dir: Path, prefix: str, enabled: bool):
     return run
 
 
+# Course modules the app does not need in Python (lecture rendering, the desktop app).
+PY_SKIP = {"lecture_anim.py", "audio_audit.py", "visual_audit.py", "tts_worker_qwen.py", "cbuild.py"}
+
+
+def python_zip(course: Path, dest: Path) -> int:
+    """course/python.zip: the gnclab package, graders, workspace stubs and the app's Python
+    (tools/pyshim, tools/pyapp), unpacked by the app's Python engine. Returns the file count."""
+    import zipfile
+    n = 0
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        def add(path: Path, arc: str):
+            nonlocal n
+            z.write(path, arc)
+            n += 1
+        for sub in ("gnclab", "graders", "workspace"):
+            for f in sorted((course / sub).rglob("*")):
+                rel = f.relative_to(course)
+                if not f.is_file() or "__pycache__" in rel.parts or f.suffix in (".pyc",):
+                    continue
+                if sub == "gnclab" and (rel.parts[1] == "app" or f.name in PY_SKIP):
+                    continue
+                if f.suffix not in (".py", ".c", ".h", ".json", ".txt", ".csv"):
+                    continue
+                add(f, rel.as_posix())
+        for f in sorted(SHIM.glob("*.py")):
+            add(f, f"pyshim/{f.name}")
+        for f in sorted((TOOLS / "pyapp").glob("*.py")):
+            add(f, f"pyapp/{f.name}")
+    return n
+
+
 def copy_katex(site: Path) -> None:
     """KaTeX's stylesheet and woff2 fonts (the HTML is rendered at build time)."""
     dist = KATEX / "node_modules" / "katex" / "dist"
@@ -243,6 +274,25 @@ def copy_katex(site: Path) -> None:
     for f in (dist / "fonts").glob("*.woff2"):
         shutil.copy(f, dest / "fonts" / f.name)
     shutil.copy(dist.parent / "LICENSE", dest / "LICENSE")
+
+
+_NEEDS = re.compile(r"^\s*(?:import|from)\s+(control|sgp4|matplotlib)\b", re.M)
+
+
+def grader_facts(course: Path, lesson, mod) -> dict:
+    """Can the app run this grader (no C compiler), and which extra Python packages it needs."""
+    grader = course / lesson.grader
+    texts = [grader.read_text(encoding="utf-8")] if grader.exists() else []
+    support = grader.parent / "_support.py"
+    if support.exists():
+        texts.append(support.read_text(encoding="utf-8"))
+    stub = course / "gnclab" / "stubs" / Path(mod.extra.get("workspace", "x.py")).name
+    if stub.exists():
+        texts.append(stub.read_text(encoding="utf-8"))
+    joined = "\n".join(texts)
+    c_code = bool(re.search(r"\b(cbuild|ctypes)\b", texts[0] if texts else ""))
+    return {"code_in_app": bool(texts) and not c_code,
+            "py_needs": sorted(set(_NEEDS.findall(joined)))}
 
 
 # ---------------------------------------------------------------- course
@@ -276,6 +326,7 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
                 "work": info["work"], "objectives": lesson.objectives, "concepts": lesson.concepts,
                 "derivations": [d.id for d in mod.derivations.values() if d.lesson == lesson.id],
                 "page": rel, "has_grader": bool(lesson.grader),
+                **grader_facts(course, lesson, mod),
             })
         project = None
         if mod.project and (course / mod.project).exists():
@@ -284,8 +335,15 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
             rel = f"course/{mid}/project.html"
             pages.append((site / rel, md_to_html(ptext.split("\n", 1)[1])))
             project = {"title": ptitle, "page": rel}
+        workspace = None
+        ws_rel = mod.extra.get("workspace", "")
+        stub = course / "gnclab" / "stubs" / Path(ws_rel).name
+        if ws_rel.endswith(".py") and stub.exists():
+            (out / "stubs").mkdir(exist_ok=True)
+            shutil.copy(stub, out / "stubs" / stub.name)
+            workspace = {"file": ws_rel, "stub": f"course/stubs/{stub.name}"}
         data["modules"].append({
-            "id": mid, "title": mod.title, "summary": mod.summary, "weeks": mod.weeks,
+            "id": mid, "title": mod.title, "workspace": workspace, "summary": mod.summary, "weeks": mod.weeks,
             "hardware": mod.hardware, "lessons": lessons, "project": project,
             "concepts": {cid: {"title": c.title} for cid, c in mod.concepts.items()},
             "derivations": {d.id: {"lesson": d.lesson, "prompt": d.prompt, "symbols": d.symbols,
@@ -298,6 +356,8 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
     for path, page in pages:
         page = re.sub(r"\ue000M(\d+)\ue001", lambda m: rendered[int(m.group(1))], page)
         path.write_text(page, encoding="utf-8")
+    nfiles = python_zip(course, out / "python.zip")
+    print(f"python.zip: {nfiles} files, {(out / 'python.zip').stat().st_size / 1e6:.1f} MB")
     (out / "course.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"course {data['course_version']} ({rev}): {len(pages)} pages, {len(math)} formulas")
     if problems:
