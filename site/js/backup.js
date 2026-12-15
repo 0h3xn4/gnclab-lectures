@@ -31,7 +31,7 @@ export function restore(text) {
     localStorage.setItem("gnclab:state", JSON.stringify({ ...cur, ...data, version: store.STATE_VERSION }));
     return "state.json";
   }
-  throw new Error("The file is not a gnclab progress file.");
+  throw new Error("The file is not an ADCS Academy or gnclab progress file.");
 }
 
 const native = () => typeof window.GnclabFiles !== "undefined";
@@ -69,7 +69,7 @@ export function card(onRestored) {
   const save = el("button", { class: "btn" }, "Save progress to a file");
   const load = el("button", { class: "btn" }, "Load progress from a file");
   save.onclick = async () => {
-    try { await saveFile(`gnclab-progress-${today()}.json`, JSON.stringify(snapshot(), null, 1)); msg.textContent = "Saved."; }
+    try { await saveFile(`adcs-academy-progress-${today()}.json`, JSON.stringify(snapshot(), null, 1)); msg.textContent = "Saved."; }
     catch (e) { msg.textContent = e.message === "cancelled" ? "" : `Not saved: ${e.message}`; }
   };
   load.onclick = () => { confirmRow.hidden = false; msg.textContent = "Loading replaces the progress on this phone."; };

@@ -1,12 +1,19 @@
-# gnclab app
+# ADCS Academy
 
-An Android app for the gnclab course on ADCS, GNC and flight dynamics. The
-whole course and every lecture are inside the .apk, so it works fully offline
-and needs no website.
+ADCS Academy is the Android app of the gnclab course on ADCS, GNC and flight
+dynamics. The whole course and every lecture are inside the .apk, so it works
+fully offline and needs no website.
 
-Install: download `gnclab-lectures.apk` from the
+Install: download `ADCS-Academy.apk` from the
 [app release](../../releases/tag/app) on the phone, open it, and allow
-installs from that source when Android asks.
+installs from that source when Android asks. Each release of the
+[course](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest) has
+the same file attached.
+
+The app was called "gnclab" (file `gnclab-lectures.apk`) until 2026-12-15.
+The package name and the progress format did not change. As for every new
+build, uninstall the old app first (see "Signing" below): save your progress
+to a file before, and load it again in the new app.
 
 What it does:
 
@@ -37,6 +44,7 @@ The lecture scripts live in the public course repository
 | Rendered files (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.json`) | assets of the release `media` |
 | Catalogue `lectures.json` | built into the .apk by `tools/build_catalog.py` |
 | Android wrapper (WebView, in-app file server with byte ranges for seeking) | `android/` |
+| Logo and app icons (adaptive Android icon, web icons, header logo) | drawn by `tools/make_icons.py --png` (edit the script, not the files) |
 
 Videos are kept as release assets, not in git, so the repository stays small
 when lectures are rendered again.
@@ -58,7 +66,12 @@ Workflows (standard GitHub runners are free in a public repository):
   assets, builds a release and a debug
   .apk, installs the debug one on an Android emulator and checks list,
   playback, seeking and subtitles (screenshots in the run's artifacts), then
-  attaches `gnclab-lectures.apk` to the `app` release (not on pull requests).
+  attaches `ADCS-Academy.apk` and `app-info.json` (app version, course
+  release it was built from) to the `app` release (not on pull requests).
+  Every hour it also checks the course's latest release: when the app was
+  built from an older one, it builds the app from the new release. The
+  course repository copies the .apk to its latest release (its workflow
+  `android-app.yml`, hourly and after each release).
 - **check** (pull requests): syntax, JSON, tool tests.
 
 Signing: without secrets the .apk is signed with the runner's debug key,

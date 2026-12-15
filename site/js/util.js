@@ -1,4 +1,8 @@
 // Small helpers shared by every screen.
+
+// The app's name: header, window title, home-screen label (strings.xml) and media info.
+export const APP_NAME = "ADCS Academy";
+
 export const $ = (id) => document.getElementById(id);
 
 export const fmt = (s) => {

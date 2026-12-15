@@ -37,10 +37,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The gnclab lectures app: a WebView that shows the web app from the APK's
+ * ADCS Academy (the gnclab course app): a WebView that shows the web app from the APK's
  * assets (assets/www). Pages, catalogue, subtitles and videos are all inside the
  * APK. Requests to https://gnclab.local/ are answered from the assets. Video
  * seeking works because WebView skips into the returned stream itself (see serve()).
+ * Keep HOST and the package name: the progress in localStorage belongs to the
+ * https://gnclab.local origin, and a new package name would be a different app.
  */
 public class MainActivity extends Activity {
     static final String HOST = "gnclab.local";
