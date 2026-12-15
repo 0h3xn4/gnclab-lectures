@@ -10,6 +10,10 @@ const WATCH_KEY = "gnclab:progress";
 const STATE_KEY = "gnclab:state";
 export const INTERVALS = [0, 1, 3, 7, 16, 35, 80];   // days per Leitner box, as gnclab/state.py
 export const PASS_MARK = 7.0;
+// Exam kinds that open the next module, as gnclab/state.py GATE_KINDS: "exam" (the offline
+// module exam, here and `gnclab exam`), "oral" (optional /examine in Claude Code on a
+// computer), "written" (this app's exam before version 0.15 of the course; passes stay).
+export const GATE_KINDS = ["exam", "oral", "written"];
 export const STATE_VERSION = 2;
 
 const read = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
@@ -88,11 +92,14 @@ export function recordGrader(id, passed, total, version) {
   });
 }
 
-export function recordExam(module, score, kind, notes) {
-  change((s) => { s.exams.push({ module, kind, score, notes, date: today() }); });
+export function recordExam(module, score, kind, notes, extra = {}) {
+  change((s) => { s.exams.push({ module, kind, score, notes, date: today(), ...extra }); });
 }
 
-export const examsOf = (module) => load().exams.filter((e) => e.module === module);
+export const examsOf = (module, state = load()) => state.exams.filter((e) => e.module === module);
+export const gateExams = (module, state = load()) =>
+  examsOf(module, state).filter((e) => GATE_KINDS.includes(e.kind ?? "oral"));
+export const examPassed = (module, state = load()) => gateExams(module, state).some((e) => e.score >= PASS_MARK);
 
 // The learner's code, one file per module: {moduleId: {text, t}}.
 const CODE_KEY = "gnclab:code";
