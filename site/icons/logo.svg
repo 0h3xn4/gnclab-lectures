@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="64" height="64">
+<title>ADCS Academy</title>
+<g transform="translate(54 54) rotate(-22)">
+    <path d="M-25.89,7.05 A32,12 0 1,1 31.61,-1.88" fill="none" stroke="#7FD1FF" stroke-width="3.6" stroke-linecap="round" stroke-opacity="0.5"/>
+</g>
+<g transform="translate(54 54) rotate(14)">
+    <path d="M-24,-5.5 h12 v11 h-12 Z" fill="#3D8BFF"/>
+    <path d="M-18.5,-5.5 h1 v11 h-1 Z" fill="#0D1B2E"/>
+    <path d="M-24,-0.5 h12 v1 h-12 Z" fill="#0D1B2E"/>
+    <path d="M12,-5.5 h12 v11 h-12 Z" fill="#3D8BFF"/>
+    <path d="M17.5,-5.5 h1 v11 h-1 Z" fill="#0D1B2E"/>
+    <path d="M12,-0.5 h12 v1 h-12 Z" fill="#0D1B2E"/>
+    <path d="M-12.5,-0.9 h25 v1.8 h-25 Z" fill="#C98A1C"/>
+    <path d="M-9,-9 h18 v18 h-18 Z" fill="#F5B942"/>
+    <path d="M-9,3.6 h18 v5.4 h-18 Z" fill="#C98A1C"/>
+    <path d="M-3,-1.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" fill="#0D1B2E"/>
+</g>
+<g transform="translate(54 54) rotate(-22)">
+    <path d="M31.61,-1.88 A32,12 0 0,1 -13.87,10.81" fill="none" stroke="#7FD1FF" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M-18.81,9.71 L-9.29,7.12 L-11.92,16.77 Z" fill="#7FD1FF"/>
+</g>
+</svg>

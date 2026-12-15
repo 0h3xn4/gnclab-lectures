@@ -44,6 +44,7 @@ The lecture scripts live in the public course repository
 | Rendered files (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.json`) | assets of the release `media` |
 | Catalogue `lectures.json` | built into the .apk by `tools/build_catalog.py` |
 | Android wrapper (WebView, in-app file server with byte ranges for seeking) | `android/` |
+| Logo and app icons (adaptive Android icon, web icons, header logo) | drawn by `tools/make_icons.py --png` (edit the script, not the files) |
 
 Videos are kept as release assets, not in git, so the repository stays small
 when lectures are rendered again.

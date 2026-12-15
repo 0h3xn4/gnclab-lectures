@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/make_icons.py: edit that, not this. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54" android:rotation="-22">
+        <path android:pathData="M-25.89,7.05 A32,12 0 1,1 31.61,-1.88" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
+    </group>
+    <group android:translateX="54" android:translateY="54" android:rotation="14">
+        <path android:pathData="M-9,-9 h18 v18 h-18 Z M-3,-1.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" android:fillColor="#FFFFFF" android:fillType="evenOdd"/>
+        <path android:pathData="M-24,-5.5 h12 v11 h-12 Z M-18.5,-5.5 h1 v11 h-1 Z" android:fillColor="#FFFFFF" android:fillType="evenOdd"/>
+        <path android:pathData="M12,-5.5 h12 v11 h-12 Z M17.5,-5.5 h1 v11 h-1 Z" android:fillColor="#FFFFFF" android:fillType="evenOdd"/>
+        <path android:pathData="M-12.5,-0.9 h25 v1.8 h-25 Z" android:fillColor="#FFFFFF"/>
+    </group>
+    <group android:translateX="54" android:translateY="54" android:rotation="-22">
+        <path android:pathData="M31.61,-1.88 A32,12 0 0,1 -13.87,10.81" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"/>
+        <path android:pathData="M-18.81,9.71 L-9.29,7.12 L-11.92,16.77 Z" android:fillColor="#FFFFFF"/>
+    </group>
+</vector>
