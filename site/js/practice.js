@@ -55,7 +55,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     try { p = await engine.problem(cid); }
     catch (e) { card.replaceChildren(el("p", { class: "bad" }, `The problem could not be made: ${e.message}`)); return; }
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "a number, e.g. 0.25 or sqrt(2)/2" });
+      "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "e.g. 0.25 or sqrt(2)/2" });
     const msg = el("p", { class: "small", role: "status" });
     const result = el("div", { class: "result" });
     const checkBtn = el("button", { class: "btn primary" }, "Check");
@@ -134,11 +134,11 @@ function deriveHook(node, l, mod) {
   for (const d of items) {
     const st = () => store.load().derivations[d.id] || {};
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      "aria-label": `Your result for ${d.id}`, placeholder: `e.g. 2*sin(${d.symbols[0]})**2` });
+      "aria-label": `Your result for ${d.id}`, placeholder: "your result" });
     const msg = el("p", { class: "small", role: "status" });
     const head = el("p", {}, el("strong", {}, `${d.id.split(".")[1]} `), d.prompt);
     const badge = el("span", { class: "small" });
-    const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` · ${s.tries} tries` : ""; badge.className = s.done ? "small ok" : "small muted"; };
+    const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` ${s.tries} ${s.tries === 1 ? "try" : "tries"} so far` : ""; badge.className = s.done ? "small ok" : "small muted"; };
     paint();
     const btn = el("button", { class: "btn primary" }, "Check");
     btn.onclick = async () => {
