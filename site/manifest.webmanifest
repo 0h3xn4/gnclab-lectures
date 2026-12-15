@@ -1,6 +1,6 @@
 {
-  "name": "gnclab",
-  "short_name": "gnclab",
+  "name": "ADCS Academy",
+  "short_name": "ADCS Academy",
   "description": "Learn ADCS, GNC and flight dynamics: lessons, lectures, practice and exams.",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,6 @@
 // Learn tab: course home, module page, lesson page, project brief.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, fmt, modNo } from "./util.js";
+import { el, bar, fmt, modNo, APP_NAME } from "./util.js";
 import * as store from "./store.js";
 
 // ---------- what "done" means for a lesson ----------
@@ -37,7 +37,7 @@ function nextLesson(state) {
 
 // ---------- screens ----------
 export function home() {
-  const v = screen({ title: "gnclab" });
+  const v = screen({ title: APP_NAME });
   const state = store.load();
   if (!ctx.course.modules.length) {
     v.append(el("p", { class: "pad muted" }, "No course content in this build."));

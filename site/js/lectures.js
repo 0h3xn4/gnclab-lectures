@@ -1,6 +1,6 @@
 // Lectures tab: the list of video lectures and the player.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, fmt, mb, modNo } from "./util.js";
+import { el, bar, fmt, mb, modNo, APP_NAME } from "./util.js";
 import { watch } from "./store.js";
 
 function lectureRow(lec, { showModule = false } = {}) {
@@ -115,7 +115,7 @@ export function player(id) {
   window.addEventListener("pagehide", savePos);
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: lec.title, artist: "gnclab", album: `Module ${modNo(lec.module)}: ${lec.moduleTitle}`,
+      title: lec.title, artist: APP_NAME, album: `Module ${modNo(lec.module)}: ${lec.moduleTitle}`,
       artwork: [{ src: lec.poster, sizes: "640x360", type: "image/jpeg" }],
     });
   }

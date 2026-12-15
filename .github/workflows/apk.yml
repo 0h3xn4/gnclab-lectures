@@ -1,7 +1,13 @@
 name: apk
-# Builds the Android app with every rendered lecture and the whole course inside
-# (offline .apk), tests it on an emulator, and attaches it to the "app" release.
+# Builds the Android app "ADCS Academy" with every rendered lecture and the whole
+# course inside (offline .apk), tests it on an emulator, and attaches it to the
+# "app" release as ADCS-Academy.apk, with app-info.json (app version, and the
+# course release it was built from).
 # The course (lessons, drills, graders) comes from 0h3xn4/adcs-gnc-self-study.
+# The course repository attaches the same .apk to its own releases (its workflow
+# android-app.yml copies it from here; no token needed, this repository is public).
+# Hourly (schedule), this workflow checks whether the course has a newer release
+# than the app was built from, and if so builds the app from that release.
 # Standard runners are free in a public repository.
 on:
   workflow_dispatch:
@@ -18,12 +24,16 @@ on:
   push:
     branches: [main]
     paths: [site/**, android/**, tools/**, .github/workflows/apk.yml]
+  schedule:
+    - cron: "17 * * * *"   # builds only when the course has a new release (job plan)
 
 permissions:
   contents: write   # the "app" release
 
 concurrency:
-  group: apk-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  # Scheduled runs have their own group: a pending run in a group replaces an older
+  # pending one, and an hourly check must never replace a waiting build of main.
+  group: apk-${{ github.event_name == 'pull_request' && github.ref || github.event_name == 'schedule' && 'schedule' || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -32,17 +42,45 @@ defaults:
 
 env:
   GH_TOKEN: ${{ github.token }}
+  COURSE_REPO: 0h3xn4/adcs-gnc-self-study
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.p.outputs.build }}
+      course_ref: ${{ steps.p.outputs.course_ref }}
+    steps:
+      - id: p
+        name: Which course ref, and does a scheduled run need a build?
+        env:
+          INPUT_REF: ${{ inputs.course_ref }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            { echo "build=true"; echo "course_ref=${INPUT_REF:-main}"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          latest=$(gh api "repos/$COURSE_REPO/releases/latest" --jq .tag_name)
+          built=$(gh release download app --repo "$GITHUB_REPOSITORY" -p app-info.json -O - 2>/dev/null \
+                    | jq -r '.course_tag // empty' || true)
+          echo "latest course release: $latest; app built from: ${built:-unknown}"
+          if [ "$latest" = "$built" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            { echo "build=true"; echo "course_ref=$latest"; } >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - name: Check out the course
         uses: actions/checkout@v5
         with:
-          repository: 0h3xn4/adcs-gnc-self-study
-          ref: ${{ inputs.course_ref || 'main' }}
+          repository: ${{ env.COURSE_REPO }}
+          ref: ${{ needs.plan.outputs.course_ref }}
           path: course
           fetch-depth: 0     # tags, for the course version shown in the app
       - uses: actions/setup-python@v6
@@ -77,6 +115,7 @@ jobs:
           APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
           APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
           APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          COURSE_REF: ${{ needs.plan.outputs.course_ref }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -87,12 +126,24 @@ jobs:
           fi
           gradle -p android --no-daemon assembleRelease assembleDebug
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/gnclab-lectures.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/gnclab-lectures-debug.apk
-          ls -la dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/ADCS-Academy.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/ADCS-Academy-debug.apk
           n=$(python3 -c "import json; print(sum(len(m['lectures']) for m in json.load(open('android/app/src/main/assets/www/lectures.json'))['modules']))")
           echo "LECTURES=$n" >> "$GITHUB_ENV"
-          echo "### APK: $n lectures, $(du -h dist/gnclab-lectures.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          # course_tag: the newest course release in the built commit. The scheduled
+          # run (job plan) and the course repository read it.
+          jq -n --arg name "ADCS Academy" --arg apk ADCS-Academy.apk \
+            --arg version_name "$APK_VERSION_NAME" --argjson version_code "$APK_VERSION_CODE" \
+            --arg course_ref "$COURSE_REF" \
+            --arg course_tag "$(git -C course describe --tags --abbrev=0 2>/dev/null || true)" \
+            --arg course_rev "$(git -C course describe --tags --always)" \
+            --arg course_sha "$(git -C course rev-parse HEAD)" \
+            --argjson lectures "$n" --arg built_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '$ARGS.named' > dist/app-info.json
+          cat dist/app-info.json
+          ls -la dist
+          echo "### APK: $n lectures, $(du -h dist/ADCS-Academy.apk | cut -f1), course $(jq -r .course_rev dist/app-info.json)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -125,7 +176,7 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disk-size: 6G
-          script: tools/apk_emulator_test.sh dist/gnclab-lectures-debug.apk apk-test
+          script: tools/apk_emulator_test.sh dist/ADCS-Academy-debug.apk apk-test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -144,7 +195,21 @@ jobs:
           name: apk
           path: dist
       - name: Attach the .apk to the "app" release
+        env:
+          TITLE: ADCS Academy (Android)
+          NOTES: >-
+            ADCS Academy: the gnclab course on ADCS, GNC and flight dynamics as an offline
+            Android app (lessons, lectures, practice, code exercises, written exams).
+            Install ADCS-Academy.apk (allow installs from this source). To update, uninstall
+            the old app first (save your progress to a file in Progress before).
+            app-info.json names the course release it was built from. Built by the apk workflow.
         run: |
-          gh release view app >/dev/null 2>&1 || gh release create app --title "gnclab lectures app (Android)" \
-            --notes "Offline Android app with all rendered lectures inside. Install gnclab-lectures.apk (allow installs from this source). Built by the apk workflow."
-          gh release upload app dist/gnclab-lectures.apk --clobber
+          gh release view app >/dev/null 2>&1 || gh release create app --title "$TITLE" --notes "$NOTES"
+          gh release edit app --title "$TITLE" --notes "$NOTES"
+          # The .apk first: app-info.json must never describe an older .apk.
+          gh release upload app dist/ADCS-Academy.apk --clobber
+          gh release upload app dist/app-info.json --clobber
+          # Until 2026-12-15 the file was gnclab-lectures.apk: remove the stale copy.
+          if gh release view app --json assets --jq '.assets[].name' | grep -qx gnclab-lectures.apk; then
+            gh release delete-asset app gnclab-lectures.apk --yes
+          fi

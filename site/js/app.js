@@ -1,7 +1,7 @@
-// gnclab app: router and shared data. Screens live in learn.js, lectures.js and progress.js.
+// ADCS Academy app: router and shared data. Screens live in learn.js, lectures.js and progress.js.
 // Data: course/course.json (built from the course repository by tools/build_course.py) and
 // lectures.json (built from the rendered lectures by tools/build_catalog.py).
-import { $, el, getJSON } from "./util.js";
+import { $, el, getJSON, APP_NAME } from "./util.js";
 import * as learn from "./learn.js";
 import * as lectures from "./lectures.js";
 import * as progressView from "./progress.js";
@@ -40,7 +40,7 @@ export function go(hash) { navigated = true; location.hash = hash ? `#${hash}` :
 // Each screen calls this first: sets the header and the back target, returns the cleared view.
 export function screen({ title, back = null }) {
   $("heading").textContent = title;
-  document.title = title === "gnclab" ? "gnclab" : `${title} · gnclab`;
+  document.title = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
   const b = $("back");
   b.hidden = back == null;
   b.onclick = () => (navigated && history.length > 1 ? history.back() : go(back));
