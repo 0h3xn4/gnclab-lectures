@@ -2,6 +2,7 @@
   --bg: #10151f; --card: #19202d; --line: #2a3344; --text: #e8ecf3; --muted: #9aa6b8;
   --accent: #5fb3ff; --done: #4cc38a; --bad: #ff7b7b; --warn: #ffd18a;
   --tabs-h: 3.6rem;
+  --bar-h: 3.4rem;   /* header height without the status bar; sticky parts start below it */
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -16,12 +17,15 @@ pre { background: #0b0f16; border: 1px solid var(--line); border-radius: .5rem; 
 pre code { background: none; padding: 0; font-size: inherit; }
 
 .bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: .5rem;
-  padding: calc(.6rem + env(safe-area-inset-top)) 1rem .6rem; background: var(--bg);
-  border-bottom: 1px solid var(--line); }
+  height: calc(var(--bar-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 1rem 0;
+  background: var(--bg); border-bottom: 1px solid var(--line); }
 .bar h1 { font-size: 1.1rem; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .logo { width: 30px; height: 30px; flex: none; }
 #back:not([hidden]) + .logo { display: none; }   /* the back button takes its place */
-.icon-btn { background: none; border: 0; font-size: 2rem; line-height: 1; padding: 0 .4rem 0 0; cursor: pointer; }
+/* 44 x 44 px tap target (Android asks for 48 dp; the glyph stays where it was) */
+.icon-btn { background: none; border: 0; font-size: 2rem; line-height: 1; cursor: pointer;
+  min-width: 44px; min-height: 44px; padding: 0 .4rem .2rem 0; margin-left: -.4rem;
+  display: flex; align-items: center; justify-content: center; }
 .net { font-size: .75rem; background: #5a3b12; color: var(--warn); padding: .1rem .5rem; border-radius: 1rem; }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; background: #0c1119;
@@ -83,6 +87,7 @@ select, input[type=text], textarea { background: #0b0f16; border: 1px solid var(
 .lesson th, .lesson td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; }
 .lesson .katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; margin: .6rem 0; }
 .lesson .katex { font-size: 1.05em; }
+@media (max-width: 400px) { .lesson .katex { font-size: 1em; } }   /* most formulas then fit a phone */
 .lesson img { max-width: 100%; height: auto; background: #fff; border-radius: .4rem; display: block; margin: .4rem auto; }
 .cell { margin: .8rem 0; }
 .cell details.code summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
@@ -102,8 +107,15 @@ select, input[type=text], textarea { background: #0b0f16; border: 1px solid var(
 .lecture .t { font-weight: 500; }
 .lecture .s { color: var(--muted); font-size: .8rem; }
 #continue .lecture { border: 1px solid var(--accent); border-radius: .8rem; background: var(--card); }
-.video-wrap { background: #000; position: sticky; top: calc(3rem + env(safe-area-inset-top)); z-index: 2; }
+.video-wrap { background: #000; position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top)); z-index: 2; }
 video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+/* Landscape phone: a full-width video is taller than the screen and its controls would sit
+   under the tab bar. Fit it between the header and the tabs; it scrolls with the page. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .video-wrap { position: static; }
+  video { width: auto; max-width: 100%; margin: 0 auto;
+    height: calc(100vh - var(--bar-h) - var(--tabs-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
 .chapters { padding: 0; margin: 0; list-style: none; }
 .chapters button { display: flex; gap: .8rem; width: 100%; text-align: left; background: none; border: 0;
   padding: .45rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -114,6 +126,7 @@ h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
 .sources-box summary { cursor: pointer; font-weight: 600; }
 .sources { padding-left: 1.1rem; }
 .sources li { margin: .3rem 0; }
+.sources a { display: inline-block; padding: .55rem .3rem; margin: -.55rem 0; }   /* bigger tap target, same line height */
 
 /* practice */
 .drill .prompt { white-space: pre-wrap; font-size: 1.02rem; margin: .4rem 0; }
@@ -135,7 +148,7 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 /* code exercises */
 .code-editor { width: 100%; height: 58vh; min-height: 18rem; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
   white-space: pre; overflow: auto; tab-size: 4; resize: vertical; }
-.keys { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0; position: sticky; top: calc(3rem + env(safe-area-inset-top)); background: var(--bg); z-index: 1; }
+.keys { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0; position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top)); background: var(--bg); z-index: 1; }
 .key { flex: none; min-width: 2.4rem; height: 2.2rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--card);
   font-family: ui-monospace, Menlo, Consolas, monospace; }
 .results { margin-top: .6rem; }
@@ -150,3 +163,12 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 table.report { border-collapse: collapse; width: 100%; font-size: .88rem; margin: .6rem 0; }
 table.report th, table.report td { border-bottom: 1px solid var(--line); padding: .35rem .3rem; text-align: left; vertical-align: top; }
 table.report th { color: var(--muted); font-weight: 600; }
+
+/* figures at full size (zoom.js) */
+.lesson img.zoomable { cursor: zoom-in; box-shadow: inset 0 0 0 1px var(--line); }
+.zoom { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem 1rem;
+  border-bottom: 1px solid var(--line); }
+.zoom-area { flex: 1; overflow: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+.zoom-area img { display: block; max-width: none; height: auto; background: #fff; border-radius: .4rem; }

@@ -8,6 +8,7 @@ import * as progressView from "./progress.js";
 import * as practice from "./practice.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
+import * as zoom from "./zoom.js";
 
 export const ctx = {
   course: { modules: [] },
@@ -92,6 +93,7 @@ async function loadData() {
     return;
   }
   await practice.register().catch((e) => console.warn("practice:", e));
+  zoom.install();
   window.addEventListener("hashchange", route);
   route();
 })();

@@ -207,6 +207,61 @@ async function connect() {
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
   shot("8-progress");
+
+  // Layout (visual audit 2026-12-15): on each screen nothing leaves the screen to the right
+  // (except inside scroll boxes), the back button is a 44 px tap target, and sticky parts
+  // start below the header.
+  const LAYOUT = `const vw = document.documentElement.clientWidth, out = [];
+    const scrolls = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
+      if (/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX)) return true; return false; };
+    for (const e of document.querySelectorAll("#view *, .bar *")) {
+      const r = e.getBoundingClientRect();
+      if (r.width && r.right > vw + 1 && !scrolls(e)) out.push(e.tagName + "." + e.className + " " + (e.textContent || "").trim().slice(0, 30));
+    }
+    const back = document.getElementById("back").getBoundingClientRect();
+    if (!document.getElementById("back").hidden && (back.width < 43.5 || back.height < 43.5)) out.push("back button " + back.width + "x" + back.height);
+    const barBottom = document.querySelector(".bar").getBoundingClientRect().bottom;
+    for (const e of document.querySelectorAll(".video-wrap, .keys")) {
+      const top = parseFloat(getComputedStyle(e).top);
+      if (getComputedStyle(e).position === "sticky" && top < barBottom - 1) out.push(e.className + " sticks under the header");
+    }
+    return out;`;
+  for (const h of ["", "m01", "m01.L1", "m03.L2", `watch/${lec}`, "lectures", "progress", "exams", "exam/m01", "code/m01/L1", "practice"]) {
+    await run(`location.hash = "#${h}"; return true;`);
+    await sleep(1500);
+    const bad = await run(LAYOUT);
+    if (bad.length) fail(`layout of #${h}: ${bad.slice(0, 5).join("; ")}`);
+  }
+  console.log("layout: checked 11 screens");
+
+  // Landscape: the player fits between the header and the tab bar (its controls stay visible).
+  execSync("adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1");
+  await sleep(3000);
+  await run(`location.hash = "#watch/${lec}"; return true;`);
+  await until(`document.getElementById("video") && innerWidth > innerHeight`, 20000);
+  await sleep(1000);
+  const land = await run(`const v = document.getElementById("video").getBoundingClientRect();
+    return { bottom: v.bottom, tabs: document.getElementById("tabs").getBoundingClientRect().top, w: innerWidth, h: innerHeight };`);
+  console.log("landscape player:", JSON.stringify(land));
+  if (land.bottom > land.tabs + 1) fail("landscape: the video reaches under the tab bar");
+  shot("8b-player-landscape");
+  execSync("adb shell settings put system user_rotation 0");
+  await sleep(3000);
+
+  // A wide figure opens at full size when tapped (explorer of m05.L3: two plots side by side).
+  await run(`location.hash = "#m05.L3"; return true;`);
+  await until(`document.querySelector("figure.cell button")`);
+  await run(`const b = document.querySelector("figure.cell button"); b.scrollIntoView(); b.click(); return true;`);
+  await until(`document.querySelector("figure.cell .out img[src^='data:']") && document.querySelector("figure.cell .out img").complete`, 300000);
+  await sleep(500);
+  const zoomed = await run(`const i = document.querySelector("figure.cell .out img"); i.scrollIntoView(); i.click();
+    await new Promise((ok) => setTimeout(ok, 300));
+    const z = document.querySelector(".zoom img");
+    const r = z ? z.getBoundingClientRect().width : 0;
+    if (z) document.querySelector(".zoom button").click();
+    return { opened: !!z, width: r, screen: innerWidth };`);
+  console.log("figure zoom:", JSON.stringify(zoomed));
+  if (!zoomed.opened || !(zoomed.width > zoomed.screen)) fail("a wide figure does not open at full size");
   // Module exam (the course's gnclab.exam): mark the first statement set all true, then
   // "I don't know" to the end; the report names the gaps and the score is recorded.
   await run(`location.hash = "#exam/m01"; return true;`);
