@@ -118,6 +118,9 @@ h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
 /* practice */
 .drill .prompt { white-space: pre-wrap; font-size: 1.02rem; margin: .4rem 0; }
 .drill .why { margin-top: .2rem; }
+.drill .tf { gap: .5rem; align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.drill .tf .btn { min-width: 2.6rem; }
+.drill .tf .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
 input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; flex: 1; min-width: 10rem; }
 .derive-item { border-top: 1px solid var(--line); padding: .6rem 0; }
 .derive-item:first-child { border-top: 0; }

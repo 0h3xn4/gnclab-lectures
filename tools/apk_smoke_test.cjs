@@ -88,6 +88,7 @@ async function connect() {
   else {
     if (py.failures.length) fail(`python self-test: ${py.failures.slice(0, 10).join("; ")}`);
     if (!(py.generators > 100 && py.derivations > 50)) fail("python self-test ran too few items");
+    if (!(py.exams >= 10)) fail("python self-test: the module exams did not run");
   }
 
   // Drill UI: a problem appears; a skip shows the answer and the reason.
@@ -206,24 +207,33 @@ async function connect() {
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
   shot("8-progress");
-  // Written exam: one readable wrong answer, then "I don't know" to the end; the report names
-  // the gaps and the score is recorded.
+  // Module exam (the course's gnclab.exam): mark the first statement set all true, then
+  // "I don't know" to the end; the report names the gaps and the score is recorded.
   await run(`location.hash = "#exam/m01"; return true;`);
   await until(`[...document.querySelectorAll("button")].some((b) => b.textContent === "Start the exam")`);
   await run(`[...document.querySelectorAll("button")].find((b) => b.textContent === "Start the exam").click(); return true;`);
-  await until(`document.querySelector(".drill input.answer")`, 120000);
+  await until(`document.querySelector(".drill .prompt")`, 120000);
   shot("9-exam");
-  for (let k = 0; k < 8; k++) {
-    await until(`document.querySelector(".drill input.answer") || document.querySelector("table.report")`, 120000);
+  let marked = false;
+  for (let k = 0; k < 12; k++) {
+    await until(`document.querySelector(".drill .prompt") || document.querySelector("table.report")`, 120000);
     if (await run(`return !!document.querySelector("table.report");`)) break;
-    await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "I don't know").click(); return true;`);
+    if (!marked && await run(`return document.querySelectorAll(".drill .tf").length === 4;`)) {
+      await run(`for (const row of document.querySelectorAll(".drill .tf")) row.querySelector("button").click();
+        document.querySelector(".drill .btn.primary").click(); return true;`);
+      marked = true;
+    } else {
+      await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "I don't know").click(); return true;`);
+    }
     await sleep(700);
   }
   await until(`document.querySelector("table.report")`, 120000);
   const ex = await run(`const s = JSON.parse(localStorage.getItem("gnclab:state"));
     return { rows: document.querySelectorAll("table.report tbody tr").length, head: document.querySelector("#view h2").textContent, exams: s.exams };`);
-  console.log("exam m01:", JSON.stringify(ex));
-  if (ex.rows !== 8 || !/Score 0\.0/.test(ex.head) || !(ex.exams.length === 1 && ex.exams[0].kind === "written")) fail("written exam did not finish as expected");
+  console.log("exam m01:", JSON.stringify(ex), "statement set marked:", marked);
+  const score = Number((/Score ([0-9.]+)/.exec(ex.head) || [])[1]);
+  if (ex.rows !== 10 || !marked || !(score >= 0 && score <= 1) || !(ex.exams.length === 1 && ex.exams[0].kind === "exam" && ex.exams[0].format === 1))
+    fail("module exam did not finish as expected");
   shot("10-exam-report");
 
   await run(`location.hash = "#practice"; return true;`);

@@ -54,13 +54,20 @@ export function home() {
         stepIcons(steps))));
   }
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
+  // As `gnclab next`: a module opens when the exam of the module before it is passed.
+  let closedBy = null;
   for (const mod of ctx.course.modules) {
     const p = moduleProgress(mod, state);
+    const passed = store.examPassed(mod.id, state);
     list.append(el("button", { class: "card", onclick: () => go(mod.id) },
       el("div", { class: "row" }, el("span", { class: "m-no" }, `M${modNo(mod.id)}`),
-        el("span", { class: "t grow" }, mod.title)),
-      el("div", { class: "muted small" }, `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${Math.round(p.frac * 100)} % done`),
+        el("span", { class: "t grow" }, mod.title),
+        passed ? el("span", { class: "small ok" }, "exam passed") : null),
+      el("div", { class: "muted small" }, closedBy
+        ? `Opens after the Module ${modNo(closedBy.id)} exam · ${mod.lessons.length} lessons`
+        : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${Math.round(p.frac * 100)} % done`),
       bar(p.frac)));
+    if (!passed && !closedBy) closedBy = mod;
   }
   v.append(list, el("p", { class: "foot muted small" }, `Course ${ctx.course.course_version || ""} · everything stays on this phone.`));
 }
@@ -93,7 +100,7 @@ export function module(id) {
     more.append(el("button", { class: "card", onclick: () => go(`${id}/project`) },
       el("div", { class: "kicker" }, "Module project"),
       el("div", { class: "t" }, mod.project.title.replace(/^M\d+ project\s*[—-]\s*/, "")),
-      el("div", { class: "muted small" }, "Read the brief here. The project is built and reviewed on a computer.")));
+      el("div", { class: "muted small" }, "Read the brief here. You build the project on a computer.")));
   }
   if (mod.hardware) more.append(el("p", { class: "muted small" }, `Hardware: ${mod.hardware}`));
   v.append(more);
@@ -185,6 +192,6 @@ export async function project(id) {
   v.append(el("section", { class: "pad" }, el("h2", {}, mod.project.title)), body);
   try { body.innerHTML = await pageHTML(mod.project.page); }
   catch { body.textContent = "The project brief is missing from the app."; }
-  body.prepend(el("div", { class: "callout" }, "You build the project on a computer. A project review runs in Claude Code: ",
-    el("code", {}, `/examine ${id} project`), "."));
+  body.prepend(el("div", { class: "callout" }, "You build the project on a computer and review it yourself against the acceptance criteria. ",
+    "The project does not gate the next module; the module exam does."));
 }

@@ -253,6 +253,72 @@ def run_own_cell(module_id: str, code: str, cell: str) -> dict:
     return run_cell(cell)
 
 
+# ---------------------------------------------------------------- module exams
+
+# The offline module exam is the course's own gnclab.exam: the same questions, rules and
+# scoring as `gnclab exam` on a computer. Answers stay here until the end; the page sees
+# only the public questions, "noted" or an error, and at the end the report (gaps and
+# lessons, never answers). The app records the result itself (kind "exam").
+_exams: dict[str, dict] = {}
+
+
+def exam_start(module_id: str, state_json: str | None = None, seed: int | None = None) -> dict:
+    """A new exam. ``state_json`` is the app's progress (to aim at weak concepts)."""
+    import json
+    import time
+
+    from gnclab import exam, state
+    mod = content.module(module_id)
+    st = json.loads(state_json) if state_json else {}
+    questions = exam.build(mod.id, st=st, seed=seed)
+    token = f"e{next(_count)}-{secrets.token_hex(4)}"
+    _exams[token] = {"module": mod.id, "questions": questions, "points": {},
+                     "t0": time.monotonic()}
+    while len(_exams) > 5:
+        _exams.pop(next(iter(_exams)))
+    kinds = [q.kind for q in questions]
+    return {"token": token, "module": mod.id, "title": mod.title,
+            "questions": [q.public() for q in questions], "pass_mark": state.PASS_MARK,
+            "counts": {k: kinds.count(k) for k in ("drill", "derive", "check")},
+            "points_each": exam.POINTS, "kind": exam.KIND, "format": exam.FORMAT}
+
+
+def exam_answer(token: str, n: int, text: str) -> dict:
+    """{"error": ...} if the answer cannot be read (ask again), else {"noted": True}."""
+    from gnclab import exam
+    e = _exams.get(token)
+    if e is None:
+        return {"error": "This exam has expired. Start it again."}
+    q = next((q for q in e["questions"] if q.n == int(n)), None)
+    if q is None:
+        return {"error": f"No question {n} in this exam."}
+    try:
+        e["points"][q.n] = exam.grade(q, text)
+    except exam.Unreadable as exc:
+        return {"error": f"{exc}. Not scored; try again."}
+    except Exception as exc:  # noqa: BLE001 - never let one answer stop the exam
+        _reraise_if_loadable(exc)
+        return {"error": f"Could not check this answer ({type(exc).__name__}). Try again."}
+    return {"noted": True}
+
+
+def exam_finish(token: str) -> dict:
+    """The result: score, verdict, rows (topic, points, lesson), gaps, notes."""
+    import time
+
+    from gnclab import exam
+    e = _exams.get(token)
+    if e is None:
+        return {"error": "This exam has expired. Start it again."}
+    missing = [q.n for q in e["questions"] if q.n not in e["points"]]
+    if missing:
+        return {"error": f"Questions not answered yet: {', '.join(map(str, missing))}."}
+    _exams.pop(token, None)
+    res = exam.result(e["module"], e["questions"], [e["points"][q.n] for q in e["questions"]])
+    res["seconds"] = round(time.monotonic() - e["t0"])
+    return res
+
+
 # ---------------------------------------------------------------- self-test (emulator check)
 
 def selftest() -> dict:
@@ -282,4 +348,18 @@ def selftest() -> dict:
             except Exception as exc:  # noqa: BLE001
                 _reraise_if_loadable(exc)
                 failures.append(f"{d.id}: {type(exc).__name__}: {exc}")
-    return {"generators": problems, "derivations": derivs, "failures": failures}
+    exams = 0
+    for mod in content.MODULES.values():
+        try:
+            started = exam_start(mod.id, None, 1)
+            for q in started["questions"]:
+                if "error" in exam_answer(started["token"], q["n"], "?"):
+                    failures.append(f"exam {mod.id}: question {q['n']} refused '?'")
+            res = exam_finish(started["token"])
+            if res.get("score") != 0.0 or len(res.get("rows", [])) != len(started["questions"]):
+                failures.append(f"exam {mod.id}: unexpected result")
+            exams += 1
+        except Exception as exc:  # noqa: BLE001
+            _reraise_if_loadable(exc)
+            failures.append(f"exam {mod.id}: {type(exc).__name__}: {exc}")
+    return {"generators": problems, "derivations": derivs, "exams": exams, "failures": failures}

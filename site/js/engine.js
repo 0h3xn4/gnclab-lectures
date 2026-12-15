@@ -77,6 +77,10 @@ export const problem = (conceptId, seed = null) => call("new_problem", conceptId
 export const answer = (token, text) => call("check_answer", token, text);
 export const skip = (token) => call("skip_problem", token);
 export const derive = (id, expr) => call("check_derivation", id, expr);
+// Module exams (gnclab.exam): the answers stay in Python until examFinish.
+export const examStart = (moduleId, state, seed = null) => call("exam_start", moduleId, JSON.stringify(state), seed);
+export const examAnswer = (token, n, text) => call("exam_answer", token, n, text);
+export const examFinish = (token) => call("exam_finish", token);
 export const runCell = (code) => call("run_cell", code);
 export const updateExplorer = (token, values) => call("update_explorer", token, values);
 export const selftest = () => call("selftest");

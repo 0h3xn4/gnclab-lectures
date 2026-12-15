@@ -161,3 +161,58 @@ class CourseBundleTest(unittest.TestCase):
         self.assertNotIn("**Read:**", page)
         self.assertEqual([m["tex"] for m in math], ["q", "A(q)"])
         self.assertEqual(info["cells"], 2)
+
+
+class ExamBridgeTest(unittest.TestCase):
+    """tools/pyapp/gnclab_app.py exam_*: the app's bridge to gnclab.exam (needs the course
+    installed, e.g. `pip install -e <course>`; skipped otherwise)."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import gnclab.exam  # noqa: F401
+        except ImportError as e:
+            raise unittest.SkipTest(f"course with gnclab.exam not installed: {e}")
+        sys.path.insert(0, str(ROOT / "tools" / "pyapp"))
+        import gnclab_app
+        cls.app = gnclab_app
+
+    def test_questions_hold_no_answers_and_scoring_matches_gnclab(self):
+        from gnclab import exam
+        app = self.app
+        started = app.exam_start("m01", json.dumps({"concepts": {}}), 7)
+        self.assertEqual(len(started["questions"]), 10)
+        self.assertEqual(started["counts"], {"drill": exam.DRILLS, "derive": exam.DERIVATIONS,
+                                             "check": exam.CHECKS})
+        text = json.dumps(started)
+        self.assertNotIn("_secret", text)
+        mirror = exam.build("m01", st={"concepts": {}}, seed=7)   # same seed, same exam
+        self.assertEqual([q.public() for q in mirror], started["questions"])
+        for q in mirror:
+            if q.kind == "derive":
+                from gnclab import content
+                self.assertNotIn(content.derivation(q.id).target, text)
+        tok = started["token"]
+        self.assertIn("error", app.exam_answer(tok, 1, ""))            # unreadable: asked again
+        self.assertIn("error", app.exam_finish(tok))                   # not all answered
+        for i, q in enumerate(mirror):
+            if q.kind == "check":
+                good = "".join("T" if t else "F" for t in q._secret)
+            elif q.kind == "derive":
+                from gnclab import content
+                good = content.derivation(q.id).target
+            else:
+                import numpy as np
+                good = ", ".join(repr(float(x)) for x in np.atleast_1d(q._secret.answer))
+            self.assertEqual(app.exam_answer(tok, q.n, good if i < 7 else "?"), {"noted": True})
+        res = app.exam_finish(tok)
+        self.assertEqual(res["score"], 7.0)
+        self.assertTrue(res["passed"])
+        self.assertEqual(res["kind"], "exam")
+        self.assertEqual(len(res["rows"]), 10)
+        self.assertIn("error", app.exam_finish(tok))                   # used up
+
+    def test_selftest_runs_every_module_exam(self):
+        out = self.app.selftest()
+        self.assertEqual(out["failures"], [])
+        self.assertGreaterEqual(out["exams"], 10)
