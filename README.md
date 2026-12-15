@@ -19,17 +19,33 @@ What it does:
 
 - **Learn**: every module and lesson of the course, with the lesson text,
   maths, figures, objectives, "Check yourself" questions and the module
-  project brief. A lesson links to its lecture.
+  project brief. A lesson links to its lecture. The "See it" explorers run
+  live in the app.
 - **Lectures**: plays a lecture with English subtitles, chapters (tap to
   jump), speed control, and a "Next lecture" button. Remembers where you
-  stopped.
-- **Progress**: lessons read, lectures watched, per module. Save the
-  progress to a file and load it again (needed after an uninstall, see
-  "Signing" below).
-- Progress stays on the phone. Nothing is sent anywhere.
+  stopped. Works in landscape too.
+- **Practice**: numeric drills with fresh numbers, the daily review queue
+  and derivation checks. The app runs the course's own Python (Pyodide), so
+  the answers are checked with the same rules as `gnclab drill` and
+  `gnclab derive`.
+- **Code**: the module's workspace file in an editor, graded by the lesson's
+  checks, as `gnclab check` does. The code stays on the phone.
+- **Exams**: the offline module exam, the same as `gnclab exam` on a
+  computer: 10 questions, no feedback until the end, 7 out of 10 opens the
+  next module.
+- **Progress**: lessons read, lectures watched, code, drills and derivations
+  per module. Save the progress to a file and load it again (needed after an
+  uninstall, see "Signing" below).
+- Progress stays on the phone. Nothing is sent anywhere. It does not sync
+  with the course on a computer.
 
-Plan for the next versions (drills, derivations, code exercises and exams in
-the app): see the project notes `phone-app-platform/plan.md`.
+<p>
+<img src="docs/img/learn.png" alt="Learn tab: next step and the module list" width="160">
+<img src="docs/img/lesson.png" alt="A lesson with its maths" width="160">
+<img src="docs/img/player.png" alt="Lecture player with chapters" width="160">
+<img src="docs/img/drill.png" alt="A numeric drill" width="160">
+<img src="docs/img/exam.png" alt="The module exam, first question" width="160">
+</p>
 
 ## How it is built
 
@@ -65,7 +81,8 @@ Workflows (standard GitHub runners are free in a public repository):
   matplotlib), puts `site/`, the course and the `media` release into the APK
   assets, builds a release and a debug
   .apk, installs the debug one on an Android emulator and checks list,
-  playback, seeking and subtitles (screenshots in the run's artifacts), then
+  playback, seeking, subtitles, the page layout, the landscape player and
+  figure zoom (screenshots in the run's artifacts), then
   attaches `ADCS-Academy.apk` and `app-info.json` (app version, course
   release it was built from) to the `app` release (not on pull requests).
   Every hour it also checks the course's latest release: when the app was
