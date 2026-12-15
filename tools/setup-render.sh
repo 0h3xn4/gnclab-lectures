@@ -8,7 +8,14 @@ B="$COURSE/lectures/build"
 mkdir -p "$B"
 SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
 
-$SUDO apt-get update -qq
+# Runner images also list packages.microsoft.com, which this script does not need.
+# It answered 403 at times (2026-12-15: renders of m07.L3 and m06.L4 failed), and
+# one failed list makes apt-get update fail. Then drop that list and try again.
+if ! $SUDO apt-get update -qq; then
+  echo "::warning::apt-get update failed; trying again without packages.microsoft.com"
+  $SUDO grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r $SUDO rm -f
+  $SUDO apt-get update -qq
+fi
 $SUDO apt-get install -y -qq --no-install-recommends ffmpeg texlive-latex-base texlive-latex-extra \
   texlive-fonts-recommended texlive-science dvisvgm libcairo2-dev libpango1.0-dev pkg-config >/dev/null
 
