@@ -187,19 +187,31 @@ function liveCells(body) {
   }
 }
 
-export function showOutputs(out, outputs) {
-  out.replaceChildren(...outputs.map((o) => o.type === "image" ? el("img", { src: `data:image/png;base64,${o.png}`, alt: "Figure" })
-    : el("pre", { class: `out-text ${o.type === "error" ? "bad" : ""}` }, o.text)));
+// Swap in the new outputs only once their pictures are decoded: an <img> that is not
+// decoded yet has no height, and the page would jump while a slider moves.
+export async function showOutputs(out, outputs) {
+  const nodes = outputs.map((o) => o.type === "image" ? el("img", { src: `data:image/png;base64,${o.png}`, alt: "Figure" })
+    : el("pre", { class: `out-text ${o.type === "error" ? "bad" : ""}` }, o.text));
+  await Promise.all(nodes.filter((n) => n.tagName === "IMG").map((img) => img.decode().catch(() => {})));
+  out.replaceChildren(...nodes);
 }
 
+// Live controls: the picture follows a slider while it moves, not only when the finger
+// lifts. One redraw runs at a time; moves made meanwhile are merged, and the newest values
+// are drawn next. So a slow redraw never builds a queue, and the last picture always shows
+// where the slider stopped.
 export function buildControls(box, r, out, status) {
   const values = {};
   let busy = false, again = false;
+  status.classList.add("live-status");       // keeps its height: the figure does not jump
   const update = async () => {
     if (busy) { again = true; return; }
-    busy = true; status.textContent = "Updating…";
-    try { showOutputs(out, (await engine.updateExplorer(r.token, values)).outputs); status.textContent = ""; }
+    busy = true;
+    // say "Updating" only when a redraw is slow; a fast one would only make it flicker
+    const slow = setTimeout(() => { status.textContent = "Updating…"; }, 700);
+    try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); status.textContent = ""; }
     catch (e) { status.textContent = e.message; }
+    clearTimeout(slow);
     busy = false;
     if (again) { again = false; update(); }
   };
@@ -217,8 +229,15 @@ export function buildControls(box, r, out, status) {
     const fmtV = (v) => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? (+v).toExponential(2) : String(+(+v).toFixed(4)));
     show.textContent = fmtV(c.value);
     const range = el("input", { type: "range", min: c.min, max: c.max, step: c.step, value: toSlider(c.value), "aria-label": c.label });
-    range.oninput = () => { show.textContent = fmtV(fromSlider(+range.value)); };
-    range.onchange = () => { values[c.name] = fromSlider(+range.value); update(); };
+    const moved = () => {
+      const v = fromSlider(+range.value);
+      show.textContent = fmtV(v);
+      if (v === values[c.name]) return;
+      values[c.name] = v;
+      update();
+    };
+    range.oninput = moved;      // while it moves
+    range.onchange = moved;     // keyboard and screen readers may send only this
     box.append(el("label", { class: "ctl" }, el("span", { class: "small" }, c.label, " = ", show), range));
   }
 }
