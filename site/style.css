@@ -142,6 +142,7 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 .ctl.row { display: flex; }
 .ctl input[type=range] { width: 100%; accent-color: var(--accent); }
 .ctl .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+.live-status { min-height: 1.4em; margin: .2rem 0; }
 .small-btn { margin-top: .4rem; padding: .35rem .7rem; font-size: .85rem; }
 .engine-status:empty { display: none; }
 

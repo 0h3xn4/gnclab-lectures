@@ -111,13 +111,14 @@ async function connect() {
   if (tries !== 1) fail(`derivation try not recorded (${tries})`);
   shot("4-derive");
 
-  // Live explorer: sliders appear and a change draws a new figure.
+  // Live explorer: sliders appear, and moving one draws a new figure while it moves
+  // ("input" events only, no "change": the finger has not lifted yet).
   await run(`location.hash = "#m01.L1"; return true;`);
   await until(`document.querySelector("figure.cell button")`);
   await run(`const b = document.querySelector("figure.cell button"); b.scrollIntoView(); b.click(); return true;`);
   await until(`document.querySelector("figure.cell .controls input[type=range]") && document.querySelector("figure.cell .out img[src^='data:']")`, 300000);
   const before = await run(`return document.querySelector("figure.cell .out img").src.length;`);
-  await run(`const r = document.querySelectorAll("figure.cell .controls input[type=range]")[2]; r.value = 150; r.dispatchEvent(new Event("change")); return true;`);
+  await run(`const r = document.querySelectorAll("figure.cell .controls input[type=range]")[2]; r.value = 150; r.dispatchEvent(new Event("input")); return true;`);
   await until(`document.querySelector("figure.cell .out img").src.length !== ${before}`, 120000);
   await run(`document.querySelector("figure.cell .controls").scrollIntoView(); return true;`);
   shot("5-explorer");
