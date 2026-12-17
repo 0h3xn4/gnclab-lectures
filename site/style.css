@@ -4,6 +4,7 @@
   --bg: #10151f; --card: #19202d; --line: #2a3344; --text: #e8ecf3; --muted: #9aa6b8;
   --accent: #5fb3ff; --on-accent: #06121f; --done: #4cc38a; --bad: #ff7b7b; --warn: #ffd18a;
   --field: #0b0f16;          /* inputs, code, empty pictures */
+  --field-line: #637089;     /* input borders: 3:1 against the field and the card */
   --nav: #0c1119;            /* tab bar */
   --callout: #142033; --callout-line: #24406a;
   --chip-warn: #5a3b12;
@@ -25,6 +26,22 @@
   --tabs-total: calc(var(--tabs-h) + env(safe-area-inset-bottom));
   --sticky-top: var(--bar-total);
   color-scheme: dark;
+}
+
+/* Light colour roles: used when the phone uses the light theme (scheme.js sets data-scheme
+   from Android, or from prefers-color-scheme in a browser). Text pairs meet WCAG AA 4.5:1,
+   input borders 3:1. Only colours change; sizes and spacing stay as above. */
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fa; --card: #ffffff; --line: #c9d1dd; --text: #151b26; --muted: #4f5b6d;
+  --accent: #0a5fb4; --on-accent: #ffffff; --done: #17784a; --bad: #b3261e; --warn: #7a4f00;
+  --field: #eaeef4; --field-line: #7a8597;
+  --nav: #ffffff;
+  --callout: #e6f0fb; --callout-line: #a9c6ea;
+  --chip-warn: #fbe7c4;
+  --figure: #fff;
+  --video: #000;
+  --scrim: rgb(0 0 0 / .45);
 }
 * { box-sizing: border-box; }
 /* scrollIntoView keeps things clear of the sticky header and the tab bar */
@@ -112,7 +129,7 @@ h2 { font-size: var(--fs-title); margin: .2rem 0 .4rem; }
 .buttons { margin-top: .8rem; }
 .buttons.end { padding-bottom: 1.5rem; }
 select, input[type=text] { min-height: var(--target); }
-select, input[type=text], textarea { background: var(--field); border: 1px solid var(--line); border-radius: .5rem; padding: .45rem .55rem; }
+select, input[type=text], textarea { background: var(--field); border: 1px solid var(--field-line); border-radius: .5rem; padding: .45rem .55rem; }
 .callout { background: var(--callout); border: 1px solid var(--callout-line); border-radius: var(--radius-m); padding: .7rem .9rem; margin: .6rem 0; }
 .ok { color: var(--done); }
 .bad { color: var(--bad); }

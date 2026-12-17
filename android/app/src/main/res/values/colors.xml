@@ -2,4 +2,6 @@
 <resources>
     <!-- The page background behind the WebView (site/style.css :root, colour "bg"). -->
     <color name="app_bg">#10151F</color>
+    <!-- the light theme: the same value as the light bg in style.css -->
+    <color name="app_bg_light">#F4F6FA</color>
 </resources>
