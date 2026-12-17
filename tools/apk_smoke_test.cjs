@@ -190,7 +190,8 @@ async function connect() {
   await until(`!document.querySelector(".busy button").hidden`, 30000);
   shot("6b-check-stop");
   await run(`document.querySelector(".busy button").click(); return true;`);
-  await until(`/stopped/i.test(document.querySelector(".results")?.innerText || "")`, 30000);
+  // the error says what happened and offers Try again (UX audit AUX-14)
+  await until(`/stopped/i.test(document.querySelector(".results .error-box")?.innerText || "") && document.querySelector(".results .error-box button")`, 30000);
   console.log("check run: busy line and Stop ok");
   // Undo (UX audit AUX-13): "Start again from the stub" keeps the old code; Undo brings it back.
   const byText = (t) => `[...document.querySelectorAll("button")].find((b) => b.textContent === ${JSON.stringify(t)})`;

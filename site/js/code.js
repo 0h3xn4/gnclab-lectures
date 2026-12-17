@@ -9,6 +9,7 @@ import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
 import { showOutputs, buildControls } from "./practice.js";
 import { busyLine } from "./busy.js";
+import { errorBox } from "./errors.js";
 
 const stubCache = new Map();
 async function stub(mod) {
@@ -68,9 +69,8 @@ export async function runChecks(l, mod, box, button) {
     box.replaceChildren(resultView(r));
     box.scrollIntoView({ block: "start", behavior: "smooth" });   // the result in the upper part, away from the hand
   } catch (e) {
-    box.replaceChildren(resultView({ error: e.timeout
-      ? `The checks ${e.message}. Look for a loop that never ends. Python was restarted.`
-      : `The checks could not run: ${e.message}` }));
+    box.replaceChildren(el("div", { class: "results" }, errorBox({ what: "The checks did not finish.", error: e,
+      retry: () => runChecks(l, mod, box, button) })));
   }
   off();
   if (button) button.disabled = false;
@@ -186,7 +186,7 @@ function ownCells(body, l, mod) {
         showOutputs(out, r.outputs);
         status.textContent = "";
         if (r.token) buildControls(controls, r, out, status);
-      } catch (e) { status.textContent = e.timeout ? `Stopped: ${e.message}. Python was restarted.` : `Could not run: ${e.message}`; }
+      } catch (e) { status.replaceChildren(errorBox({ what: "Your code did not finish.", error: e, next: e.timeout ? undefined : "Tap Run it again." })); }
       off();
       btn.disabled = false;
       btn.textContent = "Run it again";

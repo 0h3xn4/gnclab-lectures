@@ -66,8 +66,10 @@ onmessage = async (e) => {
     ready ||= init();
     try { await ready; } catch (err) {
       ready = null; py = null;
-      say("error", `Python could not start: ${err.message || err}`);
-      throw err;
+      say("error", "Python could not start.");
+      const e2 = new Error(String(err.message || err));
+      e2.startup = true;
+      throw e2;
     }
     for (const n of [...(NEEDS[fn] || []), ...needs]) await need(n);
     if (fn === "ping") { postMessage({ id, ok: true, result: true }); return; }
@@ -95,6 +97,7 @@ _json.dumps(getattr(gnclab_app, _fn)(*_json.loads(_args)))`);
   } catch (err) {
     const msg = String(err.message || err);
     if (py) say("ready", "Python ready");
-    postMessage({ id, ok: false, error: msg.split("\n").filter(Boolean).slice(-3).join("\n") });
+    const last = msg.split("\n").filter(Boolean).slice(-3).join("\n");
+    postMessage({ id, ok: false, error: err.startup ? `Python could not start: ${last}` : last });
   }
 };

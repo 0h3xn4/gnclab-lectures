@@ -3,6 +3,7 @@ import { ctx, go, screen } from "./app.js";
 import { $, el, bar, srOnly, fmt, modNo, APP_NAME } from "./util.js";
 import * as store from "./store.js";
 import { TIMING } from "./theme.js";
+import { errorBox } from "./errors.js";
 
 // ---------- what "done" means for a lesson ----------
 // Each lesson has steps. A step that the app cannot offer yet is left out.
@@ -162,8 +163,10 @@ export async function lesson(id) {
   v.append(body);
   try {
     body.innerHTML = await pageHTML(l.page);
-  } catch {
-    body.replaceChildren(el("p", { class: "muted" }, "This lesson page is missing from the app."));
+  } catch (e) {
+    body.replaceChildren(errorBox({ what: "This lesson page could not be opened.", error: e,
+      cause: "The page file is missing from this version of the app, or it could not be read.",
+      next: "Try again. If it is still missing, install the newest version of the app.", retry: () => lesson(id) }));
     return;
   }
   for (const node of body.querySelectorAll(".hook")) {
@@ -264,7 +267,11 @@ export async function project(id) {
   const body = el("article", { class: "lesson pad" });
   v.append(el("section", { class: "pad" }, el("h2", {}, mod.project.title)), body);
   try { body.innerHTML = await pageHTML(mod.project.page); }
-  catch { body.textContent = "The project brief is missing from the app."; }
+  catch (e) {
+    body.replaceChildren(errorBox({ what: "The project brief could not be opened.", error: e,
+      cause: "The page file is missing from this version of the app, or it could not be read.",
+      next: "Try again. If it is still missing, install the newest version of the app.", retry: () => project(id) }));
+  }
   body.prepend(el("div", { class: "callout" }, "You build the project on a computer and review it yourself against the acceptance criteria. ",
     "The project does not gate the next module; the module exam does."));
 }

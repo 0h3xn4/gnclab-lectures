@@ -33,8 +33,10 @@ function start() {
     m.ok ? p.ok(m.result) : p.no(new Error(m.error));
   };
   worker.onerror = (e) => {
-    setStatus({ state: "error", text: `Python could not start: ${e.message || "worker error"}` });
-    for (const p of pending.values()) p.no(new Error("Python stopped"));
+    setStatus({ state: "error", text: "Python stopped working." });
+    const err = new Error(`Python stopped: ${e.message || "worker error"}`);
+    err.crashed = true;
+    for (const p of pending.values()) p.no(err);
     pending.clear();
     worker = null;
   };
@@ -56,7 +58,7 @@ export function callWith({ needs = [], timeout = 0 }, fn, ...args) {
         pending.delete(id);
         stop();
         const err = new Error(`stopped after ${Math.round(timeout / 1000)} s (time limit)`);
-        err.timeout = true;
+        err.timeout = true; err.limit = timeout;
         no(err);
       }, timeout);
     }
@@ -69,7 +71,9 @@ export function stop() {
   if (!worker) return;
   worker.terminate();
   worker = null;
-  for (const p of pending.values()) p.no(new Error("Python was stopped"));
+  const err = new Error("Python was stopped");
+  err.stopped = true;
+  for (const p of pending.values()) p.no(err);
   pending.clear();
   setStatus({ state: "idle", text: "" });
 }
