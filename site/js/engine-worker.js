@@ -4,20 +4,21 @@
 import { loadPyodide } from "../pyodide/pyodide.mjs";
 
 const BASE = new URL("../", import.meta.url);
-const say = (state, text) => postMessage({ status: { state, text } });
+const say = (state, text, frac = null) => postMessage({ status: { state, text, frac } });
 let py = null;
 let ready = null;
 
 async function init() {
   const t0 = Date.now();
-  say("starting", "Starting Python…");
+  // frac: share of the start time done (measured: Python 15 %, packages 27 %, course 58 %)
+  say("starting", "Starting Python (step 1 of 3)…", 0);
   py = await loadPyodide({ indexURL: new URL("pyodide/", BASE).href });
-  say("starting", "Loading numpy, scipy and sympy…");
+  say("starting", "Loading numpy, scipy and sympy (step 2 of 3)…", 0.15);
   const want = ["numpy", "scipy", "sympy"];
   await py.loadPackage(want, { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
   const missing = want.filter((n) => !(n in py.loadedPackages));
   if (missing.length) throw new Error(`these Python packages are missing from the app: ${missing.join(", ")}`);
-  say("starting", "Loading the course…");
+  say("starting", "Loading the course (step 3 of 3)…", 0.42);
   const zip = await (await fetch(new URL("course/python.zip", BASE))).arrayBuffer();
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide/course" });
   py.runPython(`

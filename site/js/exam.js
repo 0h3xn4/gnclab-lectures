@@ -5,6 +5,7 @@
 // to re-read, never the answers. Score 0..10; a pass (7.0) opens the next module.
 import { ctx, go, screen, guardLeave, releaseGuard } from "./app.js";
 import { confirmDialog } from "./dialog.js";
+import { busyLine } from "./busy.js";
 import { el, fmt, modNo } from "./util.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -69,8 +70,9 @@ export function exam(mid) {
   const v = screen({ title: `M${modNo(mid)} exam`, back: "exams" });
   const state = store.load();
   const past = store.gateExams(mid, state);
-  const status = el("p", { class: "small muted engine-status pad", role: "status" });
-  const off = engine.onStatus((s) => { status.textContent = s.state === "ready" || s.state === "idle" ? "" : s.text; });
+  const busy = busyLine();
+  const status = el("div", { class: "pad" }, busy.node);
+  const off = busy.off;
   let clock = null;
   ctx.cleanup = () => { off(); clearInterval(clock); };
   const body = el("section", { class: "pad" });

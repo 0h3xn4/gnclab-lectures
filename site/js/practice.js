@@ -10,6 +10,7 @@ import { hooks, stepKinds, pageFixups } from "./learn.js";
 import { sections as progressSections } from "./progress.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
+import { busyLine } from "./busy.js";
 
 export const REVIEW_LIMIT = 15;
 
@@ -24,15 +25,12 @@ export function conceptInfo(cid) {
   return null;
 }
 
-function statusLine() {
-  const line = el("p", { class: "small muted engine-status pad", role: "status" });
-  const off = engine.onStatus((s) => {
-    line.textContent = s.state === "ready" || s.state === "idle" ? "" : s.text;
-    line.classList.toggle("bad", s.state === "error");
-  });
+// The engine's busy line for this screen (busy.js), removed with the screen.
+export function statusLine() {
+  const { node, off } = busyLine();
   const prev = ctx.cleanup;
   ctx.cleanup = () => { off(); prev?.(); };
-  return line;
+  return node;
 }
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -178,12 +176,14 @@ function liveCells(body) {
       const out = fig.querySelector(".out");
       const controls = el("div", { class: "controls" });
       const status = el("p", { class: "small muted", role: "status" }, "Running…");
-      const off = engine.onStatus((s) => { if (s.state !== "ready" && s.state !== "idle") status.textContent = s.text; });
-      out.after(status, controls);   // sliders below the figure: the finger does not cover it
+      const busy = busyLine({ replaces: status });
+      out.after(busy.node, status, controls);   // sliders below the figure: the finger does not cover it
+      const off = busy.off;
       try {
         const r = await engine.runCell(code);
         showOutputs(out, r.outputs);
         status.textContent = "";
+        busy.node.remove();
         btn.remove();
         if (r.token) buildControls(controls, r, out, status);
       } catch (e) { status.textContent = `Could not run: ${e.message}`; btn.disabled = false; }
@@ -262,7 +262,7 @@ export function show() {
     const any = Object.keys(state.concepts).length;
     review.append(el("p", { class: "muted" }, any ? "Nothing is due today. Good." : "Drill a lesson first (open a lesson, then \"Drill it\"). Concepts you drill come back here on review days."));
   }
-  v.append(review, statusLine());
+  v.append(review);
 
   // Lessons read but not drilled yet.
   const todo = [];

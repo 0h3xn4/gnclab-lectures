@@ -151,6 +151,22 @@ async function connect() {
   await run(`document.querySelector(".results").scrollIntoView(); return true;`);
   shot("6-code");
 
+  // A check run that never ends (UX audit AUX-07): from 1 s a busy line with the time so
+  // far, from 10 s a Stop button that ends it.
+  await run(`localStorage.setItem("gnclab:code", JSON.stringify({ m01: { text: "while True:\\n    pass\\n", t: 1 } }));
+    location.hash = "#m01"; return true;`);
+  await sleep(500);
+  await run(`location.hash = "#code/m01/L1"; return true;`);
+  await until(`document.querySelector("textarea.code-editor") && /while True/.test(document.querySelector("textarea.code-editor").value)`);
+  await run(`[...document.querySelectorAll("button")].find((b) => b.textContent === "Check L1").click(); return true;`);
+  await until(`document.querySelector(".busy") && !document.querySelector(".busy").hidden && /\\d:\\d\\d/.test(document.querySelector(".busy-meta").textContent)`, 30000);
+  await until(`!document.querySelector(".busy button").hidden`, 30000);
+  shot("6b-check-stop");
+  await run(`document.querySelector(".busy button").click(); return true;`);
+  await until(`/stopped/i.test(document.querySelector(".results")?.innerText || "")`, 30000);
+  await run(`localStorage.removeItem("gnclab:code"); return true;`);
+  console.log("check run: busy line and Stop ok");
+
   // A grader that needs python-control (M07 L1) loads it.
   const ctl = await run(`const e = await import("./js/engine.js");
     const c = await (await fetch("course/course.json")).json();

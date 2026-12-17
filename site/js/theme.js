@@ -6,4 +6,6 @@ export const TIMING = {
   restoredRefresh: 800,    // ms: Progress redraws this long after a backup was loaded
   graderTimeout: 300000,   // ms: a check run stops after this (as gnclab check, GNCLAB_CHECK_TIMEOUT)
   ownCellTimeout: 120000,  // ms: a lesson cell that runs the learner's code stops after this
+  busyIndicator: 1000,     // ms: a wait longer than this shows a busy line with a bar
+  cancelAfter: 10000,      // ms: a wait longer than this offers Stop
 };
