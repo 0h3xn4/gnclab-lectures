@@ -2,6 +2,7 @@
 import { ctx, go, screen } from "./app.js";
 import { el, bar, fmt, mb, modNo, APP_NAME } from "./util.js";
 import { watch } from "./store.js";
+import { TIMING } from "./theme.js";
 
 function lectureRow(lec, { showModule = false } = {}) {
   const p = watch.get(lec.id);
@@ -102,7 +103,7 @@ export function player(id) {
   video.src = lec.video;
   let last = 0;
   video.addEventListener("timeupdate", () => {
-    if (Date.now() - last > 5000) { last = Date.now(); savePos(); }
+    if (Date.now() - last > TIMING.watchSaveEvery) { last = Date.now(); savePos(); }
     const t = video.currentTime;
     let now = -1;
     lec.chapters.forEach((ch, k) => { if (ch.start <= t + 0.5) now = k; });

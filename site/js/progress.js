@@ -4,6 +4,7 @@ import { el, bar, modNo } from "./util.js";
 import * as store from "./store.js";
 import { lessonSteps, moduleProgress } from "./learn.js";
 import * as backup from "./backup.js";
+import { TIMING } from "./theme.js";
 
 export const sections = [];   // (state) => node | null, added by other screens (review queue, exams)
 
@@ -33,6 +34,6 @@ export function show() {
         el("span", { class: "muted small" }, `${Math.round(p.frac * 100)} %`)),
       bar(p.frac)));
   }
-  v.append(mods, backup.card(() => setTimeout(show, 800)),
+  v.append(mods, backup.card(() => setTimeout(show, TIMING.restoredRefresh)),
     el("p", { class: "foot muted small" }, "Progress stays on this phone. Nothing is sent anywhere."));
 }
