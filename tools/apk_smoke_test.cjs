@@ -38,7 +38,9 @@ async function connect() {
       ok(d.result.result.value);
     });
     ws.send(JSON.stringify({ id, method: "Runtime.evaluate",
-      params: { expression: `(async () => { ${body} })()`, awaitPromise: true, returnByValue: true } }));
+      // userGesture: a click made here counts as the learner's tap. Without it, Chromium
+      // skips history entries that a page added without a tap, and Back would leave the app.
+      params: { expression: `(async () => { ${body} })()`, awaitPromise: true, returnByValue: true, userGesture: true } }));
   });
   const until = async (cond, timeout = 30000) => {
     const end = Date.now() + timeout;
