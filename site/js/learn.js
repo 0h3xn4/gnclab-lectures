@@ -259,7 +259,7 @@ function trackPlace(id, l, body, head) {
     head.append(el("div", { class: "callout recap", role: "note" },
       el("p", {}, el("strong", {}, "Last time "), `you stopped at part ${saved.k + 1} of ${parts.length}: ${saved.title}.`),
       stepIcons(steps),
-      el("button", { class: "btn primary", onclick: () => jump(saved) }, "Continue there")));
+      el("button", { class: "btn tonal", onclick: () => jump(saved) }, "Continue there")));
   }
 
   let timer = null;
