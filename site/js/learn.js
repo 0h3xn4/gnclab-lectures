@@ -1,6 +1,6 @@
 // Learn tab: course home, module page, lesson page, project brief.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, fmt, modNo, APP_NAME } from "./util.js";
+import { el, bar, srOnly, fmt, modNo, APP_NAME } from "./util.js";
 import * as store from "./store.js";
 
 // ---------- what "done" means for a lesson ----------
@@ -20,7 +20,7 @@ export function lessonSteps(l, state = store.load()) {
 }
 
 const stepIcons = (steps) => el("span", { class: "steps" },
-  steps.map((s) => el("span", { class: `step ${s.done ? "done" : ""}`, title: `${s.label}${s.done ? ": done" : ""}` }, s.label)));
+  steps.map((s) => el("span", { class: `step ${s.done ? "done" : ""}`, title: `${s.label}${s.done ? ": done" : ""}` }, s.label, s.done ? srOnly(" done") : null)));
 
 export function moduleProgress(mod, state = store.load()) {
   let done = 0, total = 0;
@@ -66,7 +66,7 @@ export function home() {
       el("div", { class: "muted small" }, closedBy
         ? `Opens after the Module ${modNo(closedBy.id)} exam · ${mod.lessons.length} lessons`
         : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${Math.round(p.frac * 100)} % done`),
-      bar(p.frac)));
+      bar(p.frac, `Module ${modNo(mod.id)} progress`)));
     if (!passed && !closedBy) closedBy = mod;
   }
   v.append(list, el("p", { class: "foot muted small" }, `Course ${ctx.course.course_version || ""} · everything stays on this phone.`));
@@ -82,7 +82,7 @@ export function module(id) {
     el("h2", {}, mod.title),
     el("p", { class: "muted" }, mod.summary),
     el("div", { class: "muted small" }, `About ${mod.weeks} weeks · ${p.done}/${p.total} steps done`),
-    bar(p.frac)));
+    bar(p.frac, "Module progress")));
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Lessons"));
   for (const l of mod.lessons) {
     list.append(el("button", { class: "card", onclick: () => go(l.id) },
@@ -150,9 +150,9 @@ export async function lesson(id) {
     head.append(el("button", { class: "card lecture-card", onclick: () => go(`watch/${id}`) },
       el("img", { src: lec.poster, alt: "", width: 112, height: 63 }),
       el("span", { class: "info" },
-        el("div", { class: "t" }, "Watch the lecture ", w.done ? el("span", { class: "tick" }, "✓") : null),
+        el("div", { class: "t" }, "Watch the lecture ", w.done ? el("span", { class: "tick", "aria-hidden": "true" }, "✓") : null, w.done ? srOnly("(watched)") : null),
         el("div", { class: "muted small" }, fmt(lec.duration)),
-        !w.done && w.pos ? bar(w.pos / lec.duration) : null)));
+        !w.done && w.pos ? bar(w.pos / lec.duration, "Watched so far") : null)));
   }
   v.append(head);
   const body = el("article", { class: "lesson pad" }, el("p", { class: "muted" }, "Loading…"));

@@ -108,6 +108,8 @@ export function screen({ title, back = null }) {
   const v = $("view");
   v.replaceChildren();
   window.scrollTo(0, 0);
+  // the new screen's title gets the focus: TalkBack reads it, and Tab starts from the top
+  $("heading").focus({ preventScroll: true });
   return v;
 }
 
@@ -118,7 +120,10 @@ function route() {
   for (const [re, tab, fn] of routes) {
     const m = hash.match(re);
     if (!m) continue;
-    for (const a of document.querySelectorAll("#tabs a")) a.classList.toggle("on", a.dataset.tab === tab);
+    for (const a of document.querySelectorAll("#tabs a")) {
+      a.classList.toggle("on", a.dataset.tab === tab);
+      if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
     fn(m);
     return;
   }

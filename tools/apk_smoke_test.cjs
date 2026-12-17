@@ -259,6 +259,11 @@ async function connect() {
       const r = e.getBoundingClientRect();
       if (r.width < 47.5 || r.height < 47.5) out.push("target " + e.tagName + " " + (e.getAttribute("aria-label") || e.textContent).trim().slice(0, 20) + " " + Math.round(r.width) + "x" + Math.round(r.height));
     }
+    // screen readers (UX audit AUX-11): the title has the focus, one tab is "current",
+    // progress bars are progress bars
+    if (document.activeElement.id !== "heading") out.push("focus is not on the screen title but on " + document.activeElement.tagName);
+    if (document.querySelectorAll('#tabs a[aria-current="page"]').length !== 1) out.push("no selected tab for screen readers");
+    if ([...document.querySelectorAll(".bar-prog")].some((b) => b.getAttribute("role") !== "progressbar" || b.getAttribute("aria-valuenow") === null)) out.push("progress bar without role or value");
     const keys = [...document.querySelectorAll(".keys .key")].map((k) => k.getBoundingClientRect());
     for (let i = 1; i < keys.length; i++) if (keys[i].left - keys[i - 1].right < 7.5) { out.push("extra keys closer than 8 dp"); break; }
     const barBottom = document.querySelector(".bar").getBoundingClientRect().bottom;

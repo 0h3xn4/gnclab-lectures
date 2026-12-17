@@ -26,9 +26,15 @@ export function el(tag, attrs = {}, ...kids) {
   return e;
 }
 
-// A thin progress bar (0..1).
-export const bar = (frac, cls = "") =>
-  el("div", { class: `bar-prog ${cls}` }, el("i", { style: `width:${(Math.min(1, Math.max(0, frac)) * 100).toFixed(1)}%` }));
+// A thin progress bar (0..1). Screen readers hear it as a progress bar with its percent.
+export function bar(frac, label = "Progress") {
+  const pc = Math.round(Math.min(1, Math.max(0, frac)) * 100);
+  return el("div", { class: "bar-prog", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pc },
+    el("i", { style: `width:${(Math.min(1, Math.max(0, frac)) * 100).toFixed(1)}%` }));
+}
+
+// Text only for screen readers (e.g. "done" next to a ✓).
+export const srOnly = (text) => el("span", { class: "vh" }, text);
 
 // Local calendar date as YYYY-MM-DD (the course's progress files use local dates).
 export function today(d = new Date()) {
