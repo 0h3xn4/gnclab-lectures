@@ -18,13 +18,8 @@ export function busyLine({ stop = true, replaces = null } = {}) {
   stopBtn.onclick = () => engine.stop();
   const paint = () => {
     const s = last;
-    if (s.state === "error") {
-      node.hidden = false; node.classList.add("bad"); bar.hidden = true; stopBtn.hidden = true;
-      text.textContent = s.text; meta.textContent = "";
-      return;
-    }
+    // an error: the caller shows it with its cause and next step (errors.js)
     const busy = s.state === "starting" || s.state === "busy";
-    node.classList.remove("bad"); bar.hidden = false;
     if (!busy) { node.hidden = true; if (replaces) replaces.hidden = false; clearInterval(tick); tick = null; t0 = 0; return; }
     if (!t0) { t0 = Date.now(); tick = setInterval(paint, 500); }
     const dt = Date.now() - t0;

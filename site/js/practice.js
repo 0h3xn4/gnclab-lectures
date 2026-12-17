@@ -11,6 +11,7 @@ import { sections as progressSections } from "./progress.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
 import { busyLine } from "./busy.js";
+import { errorBox } from "./errors.js";
 
 export const REVIEW_LIMIT = 15;
 
@@ -52,7 +53,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
       el("p", { class: "muted" }, "Making a problem…"));
     let p;
     try { p = await engine.problem(cid); }
-    catch (e) { card.replaceChildren(el("p", { class: "bad" }, `The problem could not be made: ${e.message}`)); return; }
+    catch (e) { card.replaceChildren(errorBox({ what: "The problem could not be made.", error: e, retry: ask })); return; }
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
       "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "e.g. 0.25 or sqrt(2)/2" });
     const msg = el("p", { class: "small", role: "status" });
@@ -88,7 +89,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
         if (r.error) { msg.textContent = r.error; msg.className = "small bad"; checkBtn.disabled = false; return; }
         msg.textContent = "";
         done(r.ok, r);
-      } catch (e) { msg.textContent = e.message; checkBtn.disabled = false; }
+      } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not checked.", error: e, next: "Tap Check to try again." })); checkBtn.disabled = false; }
     };
     skipBtn.onclick = async () => { done(null, await engine.skip(p.token)); };
     nextBtn.onclick = () => { i++; ask(); };
@@ -152,7 +153,7 @@ function deriveHook(node, l, mod) {
         msg.textContent = (r.ok ? "✓ " : "✗ ") + r.message;
         msg.className = `small feedback ${r.ok ? "ok" : "bad"}`;
         paint();
-      } catch (e) { msg.textContent = e.message; msg.className = "small feedback bad"; }
+      } catch (e) { msg.replaceChildren(errorBox({ what: "Your result was not checked.", error: e, next: "Tap Check to try again." })); msg.className = "small feedback"; }
       btn.disabled = false;
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
@@ -186,7 +187,7 @@ function liveCells(body) {
         busy.node.remove();
         btn.remove();
         if (r.token) buildControls(controls, r, out, status);
-      } catch (e) { status.textContent = `Could not run: ${e.message}`; btn.disabled = false; }
+      } catch (e) { status.replaceChildren(errorBox({ what: "The figure could not be made.", error: e, next: "Tap Run it live to try again." })); btn.disabled = false; }
       off();
     };
   }
@@ -215,7 +216,7 @@ export function buildControls(box, r, out, status) {
     // say "Updating" only when a redraw is slow; a fast one would only make it flicker
     const slow = setTimeout(() => { status.textContent = "Updating…"; }, TIMING.slowRedraw);
     try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); status.textContent = ""; }
-    catch (e) { status.textContent = e.message; }
+    catch (e) { status.replaceChildren(errorBox({ what: "The figure was not updated.", error: e, next: "Move a slider to try again. If it happens again, open the page again." })); }
     clearTimeout(slow);
     busy = false;
     if (again) { again = false; update(); }

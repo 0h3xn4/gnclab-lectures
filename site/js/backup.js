@@ -4,6 +4,7 @@
 // download and a file input.
 import { el, today, clock } from "./util.js";
 import * as store from "./store.js";
+import { errorBox } from "./errors.js";
 
 export const FORMAT = "gnclab-app-progress";
 const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open", "gnclab:pos"];   // other things worth keeping
@@ -94,7 +95,11 @@ export function card(onRestored) {
   const load = el("button", { class: "btn" }, "Load progress from a file");
   save.onclick = async () => {
     try { await saveFile(`adcs-academy-progress-${today()}.json`, JSON.stringify(snapshot(), null, 1)); msg.textContent = "Saved."; }
-    catch (e) { msg.textContent = e.message === "cancelled" ? "" : `Not saved: ${e.message}`; }
+    catch (e) {
+      if (e.message === "cancelled") { msg.textContent = ""; return; }
+      msg.replaceChildren(errorBox({ what: "Your progress was not saved.", error: e,
+        cause: "The file could not be written.", next: "Try again, or choose another folder.", retry: () => save.onclick() }));
+    }
   };
   load.onclick = () => { confirmRow.hidden = false; msg.textContent = "Loading replaces the progress on this phone. You can undo it."; };
   confirmRow.append(
@@ -104,7 +109,11 @@ export function card(onRestored) {
         const kind = loadWithUndo(await openFile());
         note = msg.textContent = kind === "app" ? "Progress loaded." : "Course progress loaded from state.json.";
         onRestored?.();
-      } catch (e) { msg.textContent = e.message === "cancelled" ? "" : e.message; }
+      } catch (e) {
+        if (e.message === "cancelled") { msg.textContent = ""; return; }
+        msg.replaceChildren(errorBox({ what: "Nothing was loaded. Your progress on this phone did not change.", error: e,
+          cause: e.message, next: "Choose a file that this app saved (adcs-academy-progress-….json), or progress/state.json from gnclab." }));
+      }
     } }, "Choose the file"),
     el("button", { class: "btn", onclick: () => { confirmRow.hidden = true; msg.textContent = ""; } }, "Cancel"));
   const u = undoInfo();

@@ -10,6 +10,7 @@ import * as code from "./code.js";
 import * as exam from "./exam.js";
 import * as zoom from "./zoom.js";
 import { dismissDialog } from "./dialog.js";
+import { errorBox } from "./errors.js";
 
 export const ctx = {
   course: { modules: [] },
@@ -179,7 +180,10 @@ async function loadData() {
   try {
     await loadData();
   } catch (e) {
-    $("view").replaceChildren(el("p", { class: "pad muted" }, "The app could not load its course data."));
+    $("view").replaceChildren(el("div", { class: "pad" }, errorBox({ what: "The app could not load its course data.", error: e,
+      cause: "Files inside the app could not be read.",
+      next: "Try again. If it happens again, close the app and open it again.",
+      retry: () => location.reload() })));
     return;
   }
   await practice.register().catch((e) => console.warn("practice:", e));

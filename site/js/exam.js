@@ -6,6 +6,7 @@
 import { ctx, go, screen, guardLeave, releaseGuard } from "./app.js";
 import { confirmDialog } from "./dialog.js";
 import { busyLine } from "./busy.js";
+import { errorBox } from "./errors.js";
 import { el, fmt, modNo } from "./util.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -127,7 +128,7 @@ export function exam(mid) {
       }
     } catch (e) {
       if (resume) return cannotResume(e.message);
-      body.replaceChildren(el("p", { class: "bad" }, `The exam could not start: ${e.message}`));
+      body.replaceChildren(errorBox({ what: "The exam could not start.", error: e, retry: () => start() }));
       return;
     }
     run.total = ex.questions.length;
@@ -151,10 +152,12 @@ export function exam(mid) {
     clearInterval(clock);
     card.replaceChildren(el("p", { class: "muted" }, "Scoring…"));
     let res;
-    try { res = await engine.examFinish(ex.token); } catch (e) { res = { error: e.message }; }
+    let err = null;
+    try { res = await engine.examFinish(ex.token); } catch (e) { err = e; res = { error: e.message }; }
     if (res.error) {
       releaseGuard();
-      card.replaceChildren(el("p", { class: "bad" }, `The exam stopped: ${res.error}`));
+      card.replaceChildren(errorBox({ what: "The exam could not be scored. Nothing was recorded.", error: err,
+        cause: err ? undefined : res.error, next: "Start the exam again.", retry: () => exam(mid), retryLabel: "Back to the exam page" }));
       return;
     }
     dropRun();
@@ -198,7 +201,7 @@ export function exam(mid) {
             msg.textContent = r.error; next.disabled = idk.disabled = false; return;   // unreadable: ask again
           }
           resolve(text);
-        } catch (e) { msg.textContent = e.message; next.disabled = idk.disabled = false; }
+        } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not saved.", error: e, next: "Tap the button again to send it." })); next.disabled = idk.disabled = false; }
       };
       const submit = () => {
         if (marks) return send(marks.join(""));
