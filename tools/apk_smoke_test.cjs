@@ -263,6 +263,41 @@ async function connect() {
     return { opened: !!z, width: r, screen: innerWidth };`);
   console.log("figure zoom:", JSON.stringify(zoomed));
   if (!zoomed.opened || !(zoomed.width > zoomed.screen)) fail("a wide figure does not open at full size");
+  // A running exam (UX audit AUX-01): a tab, the phone's Back and the header back ask before
+  // they end it (the safe choice has the focus; Back with the question open keeps the exam);
+  // after a restart it resumes on the same question.
+  const btn = (t, scope = "") => `[...document.querySelectorAll("${scope} button")].find((b) => b.textContent === ${JSON.stringify(t)})`;
+  await run(`localStorage.removeItem("gnclab:exam-run"); location.hash = "#exam/m01"; return true;`);
+  await until(btn("Start the exam"));
+  await run(`${btn("Start the exam")}.click(); return true;`);
+  await until(`document.querySelector(".drill .prompt")`, 120000);
+  await run(`${btn("I don't know", ".drill")}.click(); return true;`);
+  await until(`/Question 2 of/.test(document.querySelector(".drill").innerText)`);
+  const q2 = await run(`return document.querySelector(".drill .prompt").textContent;`);
+  await run(`document.querySelector('#tabs a[data-tab="lectures"]').click(); return true;`);
+  await until(`document.querySelector("dialog.confirm[open]")`);
+  if (await run(`return document.activeElement.textContent;`) !== "Continue the exam") fail("exam guard: the safe choice does not have the focus");
+  await run(`document.activeElement.click(); return true;`);
+  await until(`!document.querySelector("dialog.confirm") && location.hash === "#exam/m01"`);
+  execSync("adb shell input keyevent 4");
+  await until(`document.querySelector("dialog.confirm[open]")`);
+  shot("9a-exam-leave");
+  execSync("adb shell input keyevent 4");
+  await until(`!document.querySelector("dialog.confirm") && /Question 2 of/.test(document.querySelector(".drill").innerText)`);
+  await run(`setTimeout(() => location.reload(), 100); return true;`);
+  await sleep(1500);
+  await until(btn("Resume the exam"), 60000);
+  await run(`${btn("Resume the exam")}.click(); return true;`);
+  await until(`document.querySelector(".drill .prompt")`, 120000);
+  const resumed = await run(`return { same: document.querySelector(".drill .prompt").textContent === ${JSON.stringify(q2)},
+    q2: /Question 2 of/.test(document.querySelector(".drill").innerText) };`);
+  if (!resumed.same || !resumed.q2) fail(`exam resume: ${JSON.stringify(resumed)}`);
+  await run(`document.getElementById("back").click(); return true;`);
+  await until(`document.querySelector("dialog.confirm[open]")`);
+  await run(`${btn("Stop the exam", "dialog.confirm")}.click(); return true;`);
+  await until(`location.hash === "#exams" && !localStorage.getItem("gnclab:exam-run")`);
+  console.log("exam guard and resume: ok");
+
   // Module exam (the course's gnclab.exam): mark the first statement set all true, then
   // "I don't know" to the end; the report names the gaps and the score is recorded.
   await run(`location.hash = "#exam/m01"; return true;`);

@@ -9,6 +9,7 @@ import * as practice from "./practice.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
 import * as zoom from "./zoom.js";
+import { dismissDialog } from "./dialog.js";
 
 export const ctx = {
   course: { modules: [] },
@@ -36,7 +37,63 @@ const routes = [
 ];
 
 let navigated = false;    // true once the app changed the hash itself, so "back" stays in the app
-export function go(hash) { navigated = true; location.hash = hash ? `#${hash}` : ""; }
+export async function go(hash) {
+  if (!(await mayLeave())) return;
+  navigated = true;
+  location.hash = hash ? `#${hash}` : "";
+}
+
+// ---------- leave guard ----------
+// A screen with work that a screen change would lose (a running exam) asks first.
+// guard.ask() resolves true to leave; guard.onLeave() runs before the screen changes.
+// While a guard is on, an extra history entry with the same address catches the phone's
+// Back button (popstate), so Back asks too instead of leaving.
+let guard = null;
+let ignorePop = 0;
+
+function popOnce() {
+  return new Promise((ok) => { ignorePop++; addEventListener("popstate", ok, { once: true }); history.back(); });
+}
+
+export function guardLeave(g) {
+  guard = g;
+  if (!history.state?.guard) history.pushState({ guard: true }, "");
+}
+
+// The work is done (or stopped): leave freely again, and drop the extra history entry.
+export function releaseGuard() {
+  if (!guard) return;
+  guard = null;
+  if (history.state?.guard) popOnce();
+}
+
+async function mayLeave() {
+  if (!guard) return true;
+  const g = guard;
+  if (!(await g.ask())) return false;
+  if (guard !== g) return true;
+  guard = null;
+  try { g.onLeave?.(); } catch (e) { console.warn(e); }
+  if (history.state?.guard) await popOnce();
+  return true;
+}
+
+addEventListener("popstate", async () => {
+  if (ignorePop) { ignorePop--; return; }
+  if (!guard || history.state?.guard) return;
+  history.pushState({ guard: true }, "");          // stay here while the learner answers
+  if (dismissDialog()) return;                     // Back with the question open: keep
+  if (await mayLeave()) history.back();            // then Back for real
+});
+
+// Links (tab bar, links in the page) ask too while a guard is on.
+document.addEventListener("click", async (e) => {
+  if (!guard) return;
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  e.preventDefault();
+  if (await mayLeave()) go(decodeURIComponent(a.getAttribute("href").slice(1)));
+}, true);
 
 // Each screen calls this first: sets the header and the back target, returns the cleared view.
 export function screen({ title, back = null }) {
@@ -44,7 +101,10 @@ export function screen({ title, back = null }) {
   document.title = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
   const b = $("back");
   b.hidden = back == null;
-  b.onclick = () => (navigated && history.length > 1 ? history.back() : go(back));
+  b.onclick = async () => {
+    if (!(await mayLeave())) return;
+    navigated && history.length > 1 ? history.back() : go(back);
+  };
   const v = $("view");
   v.replaceChildren();
   window.scrollTo(0, 0);
@@ -52,6 +112,7 @@ export function screen({ title, back = null }) {
 }
 
 function route() {
+  guard = null;   // the screen changed by a way that did not ask (it keeps what it saved)
   if (ctx.cleanup) { try { ctx.cleanup(); } catch (e) { console.warn(e); } ctx.cleanup = null; }
   const hash = decodeURIComponent(location.hash.slice(1));
   for (const [re, tab, fn] of routes) {
@@ -94,6 +155,8 @@ async function loadData() {
   }
   await practice.register().catch((e) => console.warn("practice:", e));
   zoom.install();
+  // After a restart, the extra entry of a guard from before may be the current one: step off it.
+  if (history.state?.guard) await popOnce();
   window.addEventListener("hashchange", route);
   route();
 })();
