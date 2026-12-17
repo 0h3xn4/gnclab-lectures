@@ -212,6 +212,8 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 .key { flex: none; min-width: var(--target); height: var(--target); border-radius: .45rem; border: 1px solid var(--line); background: var(--card);
   font-family: ui-monospace, Menlo, Consolas, monospace; }
 .results { margin-top: .6rem; }
+.last-check > p:first-child { margin-bottom: 0; }
+.last-box > summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--accent); }
 .checks { list-style: none; padding: 0; margin: .4rem 0; }
 .checks li { display: flex; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .checks li .mark { flex: none; width: 1.1rem; font-weight: 700; }

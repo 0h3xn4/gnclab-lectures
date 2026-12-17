@@ -18,6 +18,28 @@ export async function codeOf(mod) { return store.code.get(mod.id) ?? (await stub
 
 const needsOf = (l) => l.py_needs || [];
 
+// ---------- the last check result of each lesson ----------
+// Kept on the phone (not in the backup file), so the list of failed checks is still there
+// when the learner goes to the lesson to re-read the task and comes back.
+const LAST_KEY = "gnclab:checks";
+const hashOf = (text) => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h; };
+const lastAll = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY)) || {}; } catch { return {}; } };
+export const lastCheck = (lid) => lastAll()[lid] || null;
+function keepCheck(lid, r, code) {
+  const all = lastAll();
+  all[lid] = { r, at: Date.now(), hash: hashOf(code) };
+  localStorage.setItem(LAST_KEY, JSON.stringify(all));
+}
+const clock = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+// The kept result with a line that says which lesson, when, and if the code changed since.
+function lastView(l, last, code) {
+  const changed = code != null && hashOf(code) !== last.hash;
+  return el("div", { class: "last-check" },
+    el("p", { class: "small muted" }, `Last check of Lesson ${l.n}, ${clock(last.at)}${changed ? ". Your code changed since." : "."}`),
+    resultView(last.r));
+}
+
 // ---------- results ----------
 function resultView(r) {
   if (r.error) return el("div", { class: "results" }, el("p", { class: "bad" }, r.error));
@@ -42,6 +64,7 @@ export async function runChecks(l, mod, box, button) {
   try {
     const r = await engine.runGrader(l.id, code, needsOf(l));
     if (!r.load_error) store.recordGrader(l.id, r.passed, r.total, `app ${ctx.course.course_version}`);
+    keepCheck(l.id, r, code);
     box.replaceChildren(resultView(r));
     box.scrollIntoView({ block: "start", behavior: "smooth" });   // the result in the upper part, away from the hand
   } catch (e) {
@@ -79,6 +102,10 @@ export async function editor(mid, ln) {
     [["⇥", "    "], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], [":", ":"], ["=", "="], ["*", "*"], ["_", "_"], [",", ","], ["#", "#"]]
       .map(([label, text]) => el("button", { class: "key", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => insert(text) }, label)));
   const box = el("div");
+  // the last result: of the lesson the editor was opened for, else the newest of the module
+  const kept = mod.lessons.filter((l) => l.code_in_app && lastCheck(l.id)).map((l) => ({ l, last: lastCheck(l.id) }));
+  const show = kept.find((x) => `L${x.l.n}` === ln) || kept.sort((a, b) => b.last.at - a.last.at)[0];
+  if (show) box.append(lastView(show.l, show.last, ta.value));
   const lessonBtns = mod.lessons.filter((l) => l.code_in_app).map((l) => {
     const b = el("button", { class: `btn ${`L${l.n}` === ln ? "primary" : ""}` }, `Check L${l.n}`);
     b.onclick = () => { if (timer || store.code.get(mid) === null) save(); runChecks(l, mod, box, b); };
@@ -108,7 +135,9 @@ function checkHook(node, l, mod) {
     return;
   }
   const g = store.lesson(l.id).grader;
+  const last = lastCheck(l.id);
   const box = el("div");
+  if (last) box.append(el("details", { class: "last-box" }, el("summary", {}, "Show the last result"), lastView(l, last, null)));
   const run = el("button", { class: "btn" }, "Run the checks");
   run.onclick = () => runChecks(l, mod, box, run);
   node.append(el("div", { class: "callout" },
