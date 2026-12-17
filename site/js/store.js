@@ -101,6 +101,14 @@ export const gateExams = (module, state = load()) =>
   examsOf(module, state).filter((e) => GATE_KINDS.includes(e.kind ?? "oral"));
 export const examPassed = (module, state = load()) => gateExams(module, state).some((e) => e.score >= PASS_MARK);
 
+// Where the learner is in each lesson: {lessonId: {k, n, title, off, t}}: the k-th of n
+// parts (headings) and the scroll offset after its heading.
+const POS_KEY = "gnclab:pos";
+export const pos = {
+  get(id) { return read(POS_KEY, {})[id] || null; },
+  set(id, p) { const all = read(POS_KEY, {}); all[id] = { ...p, t: Date.now() }; write(POS_KEY, all); },
+};
+
 // The learner's code, one file per module: {moduleId: {text, t}}.
 const CODE_KEY = "gnclab:code";
 export const code = {

@@ -19,7 +19,9 @@ export const ctx = {
   lessonById: new Map(), // "m01.L3" -> {lesson, module}
   moduleById: new Map(),
   cleanup: null,         // set by the screen on show: called before the next screen
+  firstScreen: true,     // true for the first screen after the app (re)started
 };
+let routed = false;
 
 // Routes: [pattern, tab, handler]. Handlers get the match and return nothing.
 const routes = [
@@ -101,6 +103,7 @@ export function screen({ title, back = null }) {
   document.title = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
   const b = $("back");
   b.hidden = back == null;
+  $("where").hidden = true;
   b.onclick = async () => {
     if (!(await mayLeave())) return;
     navigated && history.length > 1 ? history.back() : go(back);
@@ -117,6 +120,8 @@ function route() {
   guard = null;   // the screen changed by a way that did not ask (it keeps what it saved)
   if (ctx.cleanup) { try { ctx.cleanup(); } catch (e) { console.warn(e); } ctx.cleanup = null; }
   const hash = decodeURIComponent(location.hash.slice(1));
+  ctx.firstScreen = !routed;
+  routed = true;
   for (const [re, tab, fn] of routes) {
     const m = hash.match(re);
     if (!m) continue;

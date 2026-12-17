@@ -1,7 +1,8 @@
 // Learn tab: course home, module page, lesson page, project brief.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, srOnly, fmt, modNo, APP_NAME } from "./util.js";
+import { $, el, bar, srOnly, fmt, modNo, APP_NAME } from "./util.js";
 import * as store from "./store.js";
+import { TIMING } from "./theme.js";
 
 // ---------- what "done" means for a lesson ----------
 // Each lesson has steps. A step that the app cannot offer yet is left out.
@@ -46,11 +47,13 @@ export function home() {
   const nxt = nextLesson(state);
   if (nxt) {
     const steps = lessonSteps(nxt.l, state);
+    const at = store.pos.get(nxt.l.id);
     v.append(el("section", { class: "pad" },
-      el("h2", { class: "kicker" }, steps.some((s) => s.done) ? "Continue" : "Up next"),
+      el("h2", { class: "kicker" }, steps.some((s) => s.done) || at ? "Continue" : "Up next"),
       el("button", { class: "card big", onclick: () => go(nxt.l.id) },
         el("div", { class: "muted small" }, `Module ${modNo(nxt.mod.id)} · Lesson ${nxt.l.n}`),
         el("div", { class: "t" }, nxt.l.title),
+        at && at.k > 0 ? el("div", { class: "muted small" }, `Last time: part ${at.k + 1} of ${at.n}, ${at.title}`) : null,
         stepIcons(steps))));
   }
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
@@ -168,6 +171,7 @@ export async function lesson(id) {
     if (fn) fn(node, l, mod);
   }
   for (const fix of pageFixups) fix(body, l, mod);
+  trackPlace(id, l, body, head);
 
   const i = mod.lessons.indexOf(l);
   const nextL = mod.lessons[i + 1];
@@ -182,6 +186,75 @@ export async function lesson(id) {
   v.append(el("section", { class: "pad row buttons end" }, readBtn, el("span", { class: "grow" }),
     nextL ? el("button", { class: "btn primary", onclick: () => go(nextL.id) }, "Next lesson ›")
       : el("button", { class: "btn primary", onclick: () => go(mod.id) }, "Module overview ›")));
+}
+
+// ---------- where the learner is in a lesson ----------
+// The parts of a lesson are its headings (about 1-2 minutes of reading each). The current
+// part and the scroll offset after its heading are saved while the learner scrolls. After a
+// restart of the app the lesson opens at the same place; on a normal visit a recap at the top
+// says where the learner stopped and offers to continue there.
+function trackPlace(id, l, body, head) {
+  if (!body.isConnected) return;   // the learner left while the page loaded
+  const parts = [...body.querySelectorAll("h2, h3")].filter((h) => !h.closest(".sec-head"));
+  if (parts.length < 2) return;
+  const where = $("where");
+  const stickyTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || 0;
+  const pageTop = (e) => e.getBoundingClientRect().top + scrollY;
+  const current = () => {
+    const line = scrollY + stickyTop() + 8;
+    let k = -1;
+    parts.forEach((h, i) => { if (pageTop(h) <= line) k = i; });
+    return k;
+  };
+  const show = (k) => {
+    where.hidden = k < 0;
+    where.textContent = `${k + 1}/${parts.length}`;
+    where.setAttribute("aria-label", `Part ${k + 1} of ${parts.length}`);
+  };
+  const jump = (p) => {
+    const h = parts[Math.min(p.k, parts.length - 1)];
+    if (h) scrollTo(0, Math.max(0, pageTop(h) - stickyTop() + (p.off || 0)));
+  };
+
+  const saved = store.pos.get(id);
+  const steps = lessonSteps(l);
+  if (saved && saved.k > 0 && steps.some((s) => !s.done)) {
+    head.append(el("div", { class: "callout recap", role: "note" },
+      el("p", {}, el("strong", {}, "Last time "), `you stopped at part ${saved.k + 1} of ${parts.length}: ${saved.title}.`),
+      stepIcons(steps),
+      el("button", { class: "btn primary", onclick: () => jump(saved) }, "Continue there")));
+  }
+
+  let timer = null;
+  const save = () => {
+    clearTimeout(timer); timer = null;
+    const k = current();
+    if (k < 0) return;
+    const off = Math.round(scrollY - (pageTop(parts[k]) - stickyTop()));
+    store.pos.set(id, { k, n: parts.length, title: parts[k].textContent.trim(), off });
+  };
+  const onScroll = () => {
+    show(current());
+    clearTimeout(timer); timer = setTimeout(save, TIMING.placeSaveDelay);
+  };
+  const onHide = () => { if (document.hidden && timer) save(); };
+  addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("visibilitychange", onHide);
+  const prev = ctx.cleanup;
+  ctx.cleanup = () => {
+    if (timer) save();
+    removeEventListener("scroll", onScroll);
+    document.removeEventListener("visibilitychange", onHide);
+    prev?.();
+  };
+
+  // after a restart: the same place, once the figures have their size
+  if (ctx.firstScreen && saved) {
+    const imgs = [...body.querySelectorAll("img")].filter((i) => !i.complete);
+    Promise.race([Promise.all(imgs.map((i) => new Promise((ok) => { i.onload = i.onerror = ok; }))), new Promise((ok) => setTimeout(ok, 2000))])
+      .then(() => { if (body.isConnected) jump(saved); });
+  }
+  show(current());
 }
 
 export async function project(id) {

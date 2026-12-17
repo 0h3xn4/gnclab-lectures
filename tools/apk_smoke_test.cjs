@@ -81,6 +81,28 @@ async function connect() {
   if (lessonCheck.broken) fail("lesson figures do not load");
   shot("2-lesson");
 
+  // Place in the lesson (UX audit AUX-10): saved while scrolling, the same place after a
+  // restart, and a recap with "Continue there" on a normal visit.
+  const H3 = `[...document.querySelectorAll(".lesson h3")][2]`;
+  await run(`scrollTo(0, ${H3}.getBoundingClientRect().top + scrollY - 40); return true;`);
+  await sleep(1200);
+  const placeBefore = await run(`return Math.round(${H3}.getBoundingClientRect().top);`);
+  await run(`setTimeout(() => location.reload(), 100); return true;`);
+  await sleep(1500);
+  await until(`document.querySelector(".lesson h3") && document.getElementById("where") && !document.getElementById("where").hidden`, 30000);
+  await sleep(2500);
+  const placeAfter = await run(`return Math.round(${H3}.getBoundingClientRect().top);`);
+  if (Math.abs(placeAfter - placeBefore) > 30) fail(`lesson place not restored after a restart: ${placeBefore} -> ${placeAfter}`);
+  await run(`location.hash = "#m01"; return true;`);
+  await sleep(800);
+  await run(`location.hash = "#m01.L1"; return true;`);
+  await until(`document.querySelector(".recap button")`);
+  await run(`document.querySelector(".recap button").click(); return true;`);
+  await sleep(800);
+  const placeJump = await run(`return Math.round(${H3}.getBoundingClientRect().top);`);
+  if (Math.abs(placeJump - placeBefore) > 30) fail(`"Continue there" did not go to the place: ${placeBefore} -> ${placeJump}`);
+  console.log(`lesson place: ${placeBefore} / after restart ${placeAfter} / continue ${placeJump}`);
+
   // Python in the app: the course's own drill generators and derivation checker.
   const py = await run(`const e = await import("./js/engine.js");
     if (!(await e.available())) return { available: false };

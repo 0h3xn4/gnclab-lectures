@@ -2,6 +2,7 @@
 export const TIMING = {
   slowRedraw: 700,         // ms: an explorer redraw longer than this says "Updating…"
   codeSaveDelay: 400,      // ms after the last key press: the code is saved on the phone
+  placeSaveDelay: 400,     // ms after scrolling stops: the place in the lesson is saved
   watchSaveEvery: 5000,    // ms: the video position is saved this often while it plays
   restoredRefresh: 800,    // ms: Progress redraws this long after a backup was loaded
   graderTimeout: 300000,   // ms: a check run stops after this (as gnclab check, GNCLAB_CHECK_TIMEOUT)
