@@ -14,7 +14,10 @@ jobs:
         with:
           node-version: 22
       - name: JavaScript syntax
-        run: for f in site/js/*.js tools/*.cjs tools/katex/*.cjs; do node --check "$f" || exit 1; done
+        run: |
+          # site/js are ES modules: plain `node --check` reads them as scripts and misses some errors
+          for f in site/js/*.js; do node --input-type=module --check < "$f" || { echo "::error file=$f::syntax"; exit 1; }; done
+          for f in tools/*.cjs tools/katex/*.cjs; do node --check "$f" || exit 1; done
       - name: JSON files parse
         run: for f in site/*.json site/*.webmanifest; do python3 -m json.tool "$f" >/dev/null || exit 1; done
       - name: Tool tests
