@@ -188,7 +188,7 @@ export function exam(mid) {
         });
         parts.push(...rows, el("p", { class: "small muted" }, "Tap T (true) or F (false) for each statement. A statement left open counts as not known."));
       } else {
-        input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Your answer" });
+        input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: q.n < total ? "next" : "done", "aria-label": "Your answer" });
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
         parts.push(el("p", { class: "small muted" }, q.hint), input);
       }

@@ -160,7 +160,7 @@ function checkHook(node, l, mod) {
   node.append(el("div", { class: "callout" },
     el("p", {}, el("strong", {}, "Code exercise. "), `Write the Lesson ${l.n} functions in your Module ${modNo(mod.id)} code, then run the checks.`),
     g ? el("p", { class: `small ${g.passed === g.total ? "ok" : "muted"}` }, `Last run ${g.date}: ${g.passed} of ${g.total} checks pass.`) : null,
-    el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => go(`code/${mod.id}/L${l.n}`) }, "Open the code editor"), run),
+    el("div", { class: "row" }, el("button", { class: "btn tonal", onclick: () => go(`code/${mod.id}/L${l.n}`) }, "Open the code editor"), run),
     box));
 }
 

@@ -11,6 +11,9 @@
   --figure: #fff;            /* lesson figures are drawn on white */
   --video: #000;
   --scrim: rgb(0 0 0 / .6);  /* behind a dialog */
+  --tonal: #1d3756; --on-tonal: #d8e9ff;   /* second-level buttons (M3 "tonal") */
+  --indicator: #1d3756;      /* behind the icon of the selected tab (M3 active indicator) */
+  --press: rgb(255 255 255 / .12);   /* state layer while a finger is on a control */
   /* touch: Android asks for 48 dp targets, 8 dp apart (1 CSS px = 1 dp in the WebView) */
   --target: 48px; --gap: 8px;
   /* type scale (rem: grows with the system font size) */
@@ -44,6 +47,9 @@
   --figure: #fff;
   --video: #000;
   --scrim: rgb(0 0 0 / .45);
+  --tonal: #d6e6fa; --on-tonal: #0b2f55;
+  --indicator: #d6e6fa;
+  --press: rgb(0 0 0 / .10);
 }
 * { box-sizing: border-box; }
 /* scrollIntoView keeps things clear of the sticky header and the tab bar */
@@ -91,7 +97,11 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .tabs.compact a:not(.on) .tl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-height: 480px) { .tabs a { flex-direction: row; gap: .4rem; min-height: 3rem; } }
 .tabs a[hidden] { display: none; }
-.tabs a .ti { font-size: 1.15rem; line-height: 1; }
+/* icons: inline SVG (the same on every phone), 24 dp as in M3; the selected one sits on a 64 x 32 dp pill */
+.tabs a .ti { width: 24px; height: 24px; padding: 4px 20px; box-sizing: content-box; border-radius: 1rem; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a .ti .fill { fill: currentColor; stroke: none; }
+.tabs a.on .ti { background: var(--indicator); }
 .tabs a.on { color: var(--accent); font-weight: 600; }
 
 main { max-width: 900px; margin: 0 auto; outline: none; }
@@ -157,6 +167,13 @@ h2 { font-size: var(--fs-title); margin: .2rem 0 .4rem; }
 .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 .btn.on { border-color: var(--done); color: var(--done); }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn.tonal { background: var(--tonal); color: var(--on-tonal); border-color: transparent; font-weight: 600; }
+/* touch feedback (UX audit AUX-16): a state layer at once while the finger is down, in place
+   of the browser's tap flash */
+html { -webkit-tap-highlight-color: transparent; }
+.btn:not(:disabled):active, .card:active, .tree a:active, .key:active, .icon-btn:active,
+summary:active, .chapters button:active { background-image: linear-gradient(var(--press), var(--press)); }
+.tabs a:active .ti { background-color: var(--indicator); background-image: linear-gradient(var(--press), var(--press)); }
 .buttons { margin-top: .8rem; }
 .buttons.end { padding-bottom: 1.5rem; }
 select, input[type=text] { min-height: var(--target); }

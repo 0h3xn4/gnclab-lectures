@@ -55,7 +55,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     try { p = await engine.problem(cid); }
     catch (e) { card.replaceChildren(errorBox({ what: "The problem could not be made.", error: e, retry: ask })); return; }
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "e.g. 0.25 or sqrt(2)/2" });
+      enterkeyhint: "go", "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "e.g. 0.25 or sqrt(2)/2" });
     const msg = el("p", { class: "small", role: "status" });
     const result = el("div", { class: "result" });
     const checkBtn = el("button", { class: "btn primary" }, "Check");
@@ -126,7 +126,7 @@ function drillHook(node, l) {
       return el("li", {}, c.title, e ? el("span", { class: "muted" }, ` · box ${e.box}, ${e.right} right, ${e.wrong} wrong`) : null);
     })),
     box,
-    el("button", { class: "btn primary", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Drill" }); } },
+    el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Drill" }); } },
       `Start the drill (${concepts.length} problems)`)));
   engine.warmUp();
 }
@@ -137,14 +137,14 @@ function deriveHook(node, l, mod) {
   const wrap = el("div", { class: "derive" });
   for (const d of items) {
     const st = () => store.load().derivations[d.id] || {};
-    const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+    const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "go",
       "aria-label": `Your result for ${d.id}`, placeholder: "your result" });
     const msg = el("p", { class: "small feedback", role: "status" });   // above the input: the hand is below
     const head = el("p", {}, el("strong", {}, `${d.id.split(".")[1]} `), d.prompt);
     const badge = el("span", { class: "small" });
     const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` ${s.tries} ${s.tries === 1 ? "try" : "tries"} so far` : ""; badge.className = s.done ? "small ok" : "small muted"; };
     paint();
-    const btn = el("button", { class: "btn primary" }, "Check");
+    const btn = el("button", { class: "btn tonal" }, "Check");
     btn.onclick = async () => {
       btn.disabled = true; msg.textContent = "Checking…"; msg.className = "small feedback muted";
       try {
