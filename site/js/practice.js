@@ -76,7 +76,11 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
         nextBtn.click();
         return;
       }
-      nextBtn.focus();
+      nextBtn.focus({ preventScroll: true });
+      // the result shows above the buttons, so the hand does not cover it, and it is scrolled
+      // into view (above the tab bar); the buttons move down, so a quick second tap on Check
+      // does not land on Next
+      nextBtn.scrollIntoView({ block: "nearest" });
     };
     checkBtn.onclick = async () => {
       if (!input.value.trim()) { msg.textContent = "Type an answer, or skip."; return; }
@@ -95,7 +99,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
       el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length} · ${p.title}`),
       el("p", { class: "prompt" }, p.prompt),
       el("p", { class: "small muted" }, `Accepted: ${p.accepted}.`),
-      input, msg, el("div", { class: "row buttons" }, checkBtn, skipBtn, nextBtn), result);
+      input, msg, result, el("div", { class: "row buttons" }, checkBtn, skipBtn, nextBtn));
     input.focus({ preventScroll: true });
   }
 
@@ -136,27 +140,27 @@ function deriveHook(node, l, mod) {
     const st = () => store.load().derivations[d.id] || {};
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
       "aria-label": `Your result for ${d.id}`, placeholder: "your result" });
-    const msg = el("p", { class: "small", role: "status" });
+    const msg = el("p", { class: "small feedback", role: "status" });   // above the input: the hand is below
     const head = el("p", {}, el("strong", {}, `${d.id.split(".")[1]} `), d.prompt);
     const badge = el("span", { class: "small" });
     const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` ${s.tries} ${s.tries === 1 ? "try" : "tries"} so far` : ""; badge.className = s.done ? "small ok" : "small muted"; };
     paint();
     const btn = el("button", { class: "btn primary" }, "Check");
     btn.onclick = async () => {
-      btn.disabled = true; msg.textContent = "Checking…"; msg.className = "small muted";
+      btn.disabled = true; msg.textContent = "Checking…"; msg.className = "small feedback muted";
       try {
         const r = await engine.derive(d.id, input.value);
         if (r.recorded) store.recordDerivation(d.id, r.ok);
         msg.textContent = (r.ok ? "✓ " : "✗ ") + r.message;
-        msg.className = `small ${r.ok ? "ok" : "bad"}`;
+        msg.className = `small feedback ${r.ok ? "ok" : "bad"}`;
         paint();
-      } catch (e) { msg.textContent = e.message; msg.className = "small bad"; }
+      } catch (e) { msg.textContent = e.message; msg.className = "small feedback bad"; }
       btn.disabled = false;
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
     wrap.append(el("div", { class: "derive-item" }, head, badge,
       el("p", { class: "small muted" }, `Symbols: ${d.symbols.join(", ")}. Python syntax: 2*sin(phi)**2, sqrt(x), pi.${d.mode === "exact" ? " Checked exactly: use fractions, not decimals." : ""}`),
-      el("div", { class: "row" }, input, btn), msg));
+      msg, el("div", { class: "row" }, input, btn)));
   }
   node.append(el("div", { class: "callout" }, el("p", { class: "small" }, "Derive on paper. Type only your final result. The check says right or wrong; it never shows the result."), wrap));
   engine.warmUp();
@@ -175,7 +179,7 @@ function liveCells(body) {
       const controls = el("div", { class: "controls" });
       const status = el("p", { class: "small muted", role: "status" }, "Running…");
       const off = engine.onStatus((s) => { if (s.state !== "ready" && s.state !== "idle") status.textContent = s.text; });
-      fig.insertBefore(controls, out); fig.insertBefore(status, out);
+      out.after(status, controls);   // sliders below the figure: the finger does not cover it
       try {
         const r = await engine.runCell(code);
         showOutputs(out, r.outputs);

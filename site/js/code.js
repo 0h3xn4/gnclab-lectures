@@ -41,6 +41,7 @@ export async function runChecks(l, mod, box, button) {
     const r = await engine.runGrader(l.id, code, needsOf(l));
     if (!r.load_error) store.recordGrader(l.id, r.passed, r.total, `app ${ctx.course.course_version}`);
     box.replaceChildren(resultView(r));
+    box.scrollIntoView({ block: "start", behavior: "smooth" });   // the result in the upper part, away from the hand
   } catch (e) {
     box.replaceChildren(resultView({ error: e.timeout
       ? `The checks ${e.message}. Look for a loop that never ends. Python was restarted.`
@@ -129,7 +130,7 @@ function ownCells(body, l, mod) {
       const out = fig.querySelector(".out");
       const controls = el("div", { class: "controls" });
       const status = el("p", { class: "small muted", role: "status" }, "Running…");
-      fig.insertBefore(controls, out); fig.insertBefore(status, out);
+      out.after(status, controls);   // sliders below the figure: the finger does not cover it
       const off = engine.onStatus((s) => { if (s.text) status.textContent = s.text; });
       try {
         const r = await engine.runOwnCell(mod.id, await codeOf(mod), cell, needsOf(l));
