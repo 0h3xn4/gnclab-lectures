@@ -131,6 +131,7 @@ function route() {
       if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
     fn(m);
+    learn.tree(hash);
     return;
   }
   go("");
@@ -141,10 +142,12 @@ function route() {
 function fitBars() {
   const bar = document.querySelector(".bar"), tabs = $("tabs"), css = document.documentElement.style;
   const fit = () => {
+    // from 600 px wide the tabs are a rail on the left (style.css): it has room for every label
+    const rail = matchMedia("(min-width: 600px)").matches;
     const labels = [...tabs.querySelectorAll("a:not([hidden]) .tl")];
     const over = labels.some((t) => t.scrollWidth > t.parentElement.clientWidth - 2);
-    tabs.classList.toggle("compact", over || innerHeight <= 480);
-    const b = bar.getBoundingClientRect().height, t = tabs.getBoundingClientRect().height;
+    tabs.classList.toggle("compact", !rail && (over || innerHeight <= 480));
+    const b = bar.getBoundingClientRect().height, t = rail ? 0 : tabs.getBoundingClientRect().height;
     css.setProperty("--bar-total", `${b}px`);
     css.setProperty("--tabs-total", `${t}px`);
     css.setProperty("--sticky-top", getComputedStyle(bar).position === "sticky" ? `${b}px` : "0px");
