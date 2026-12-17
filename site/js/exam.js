@@ -3,7 +3,8 @@
 // 10 questions: problems with fresh numbers, derivations, and statement sets to mark true or
 // false. No hints and no feedback until the end; the report names the gaps and the lessons
 // to re-read, never the answers. Score 0..10; a pass (7.0) opens the next module.
-import { ctx, go, screen } from "./app.js";
+import { ctx, go, screen, guardLeave, releaseGuard } from "./app.js";
+import { confirmDialog } from "./dialog.js";
 import { el, fmt, modNo } from "./util.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -11,6 +12,24 @@ import { moduleExtras } from "./learn.js";
 import { sections as progressSections } from "./progress.js";
 
 const LABEL = { drill: "problem", derive: "derivation", check: "statements" };
+
+// ---------- the running exam, saved after each answer ----------
+// The exam records nothing until the last answer. So that a restart of the app (Android
+// stops it in the background, e.g. while the learner uses a calculator) does not lose the
+// attempt, the app keeps what rebuilds it: the seed and the progress the questions were
+// built from, and the answers so far. The course's Python builds the same questions from
+// the same seed; the answers are given again, then the exam goes on where it stopped.
+const RUN_KEY = "gnclab:exam-run";
+export const savedRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY)); } catch { return null; } };
+const saveRun = (run) => localStorage.setItem(RUN_KEY, JSON.stringify(run));
+const dropRun = () => localStorage.removeItem(RUN_KEY);
+
+export const STOP_WORDS = {
+  title: "Stop the exam?",
+  text: "The exam is still running. If you stop it now, nothing is recorded and your answers in this attempt are lost.",
+  keep: "Continue the exam",
+  leave: "Stop the exam",
+};
 
 export function best(mid, state = store.load()) {
   const ex = store.gateExams(mid, state);
@@ -36,7 +55,8 @@ export function list() {
     const passed = store.examPassed(mod.id, state);
     box.append(el("button", { class: "card", onclick: () => go(`exam/${mod.id}`) },
       el("div", { class: "row" }, el("span", { class: "m-no" }, `M${modNo(mod.id)}`), el("span", { class: "t grow" }, mod.title),
-        b == null ? el("span", { class: `small ${current === mod ? "" : "muted"}` }, current === mod ? "next exam" : "not taken")
+        savedRun()?.module === mod.id ? el("span", { class: "small" }, "unfinished")
+          : b == null ? el("span", { class: `small ${current === mod ? "" : "muted"}` }, current === mod ? "next exam" : "not taken")
           : el("span", { class: `small ${passed ? "ok" : "bad"}` }, `${passed ? "passed" : "best"} ${b.toFixed(1)}`))));
   }
   v.append(box);
@@ -53,43 +73,94 @@ export function exam(mid) {
   const off = engine.onStatus((s) => { status.textContent = s.state === "ready" || s.state === "idle" ? "" : s.text; });
   let clock = null;
   ctx.cleanup = () => { off(); clearInterval(clock); };
-  const body = el("section", { class: "pad" },
-    el("h2", {}, mod.title),
-    el("p", {}, `10 questions from all ${mod.lessons.length} lessons. Plan about 40 minutes.`),
-    el("p", { class: "small muted" }, "You see your result only at the end. \"I don't know\" gives 0 points for that question. Leaving this screen stops the exam without a score."),
-    past.length ? el("p", { class: "small muted" }, `Taken ${past.length}×, best ${best(mid, state).toFixed(1)}${store.examPassed(mid, state) ? " (passed)" : ""}.`) : null,
-    el("button", { class: "btn primary", onclick: () => start() }, "Start the exam"));
+  const body = el("section", { class: "pad" });
   v.append(body, status);
+  const run = savedRun();
+  if (run?.module === mid) {
+    const n = run.answers.length;
+    body.append(el("h2", {}, mod.title),
+      el("p", {}, `You have an unfinished exam: ${n} of ${run.total || 10} questions answered. Resume it where you stopped, with the same questions.`),
+      el("div", { class: "row buttons" },
+        el("button", { class: "btn primary", onclick: () => start(run) }, "Resume the exam"),
+        el("button", { class: "btn", onclick: async () => {
+          if (await confirmDialog({ title: "Discard the unfinished exam?", text: "Its answers are lost. You can start a new exam with new questions.",
+            keep: "Keep it", leave: "Discard it" })) { dropRun(); exam(mid); }
+        } }, "Discard it")));
+  } else {
+    body.append(el("h2", {}, mod.title),
+      el("p", {}, `10 questions from all ${mod.lessons.length} lessons. Plan about 40 minutes.`),
+      el("p", { class: "small muted" }, "You see your result only at the end. \"I don't know\" gives 0 points for that question. If the app is closed, you can resume the exam where you stopped."),
+      past.length ? el("p", { class: "small muted" }, `Taken ${past.length}×, best ${best(mid, state).toFixed(1)}${store.examPassed(mid, state) ? " (passed)" : ""}.`) : null,
+      el("button", { class: "btn primary", onclick: () => start() }, "Start the exam"));
+  }
   engine.warmUp();
 
-  async function start() {
-    body.replaceChildren(el("p", { class: "muted" }, "Preparing the exam…"));
+  const cannotResume = (why) => {
+    dropRun();
+    body.replaceChildren(el("p", { class: "bad" }, `The exam cannot be resumed: ${why}`),
+      el("button", { class: "btn primary", onclick: () => exam(mid) }, "Start a new exam"));
+  };
+
+  async function start(resume = null) {
+    const other = savedRun();
+    if (!resume && other && other.module !== mid) {
+      const ok = await confirmDialog({ title: `Discard the unfinished Module ${modNo(other.module)} exam?`,
+        text: "Only one exam can be open. Its answers are lost if you start this one.", keep: "Keep it", leave: "Discard it" });
+      if (!ok) return;
+    }
+    const course = ctx.course.course_version || "";
+    if (resume && resume.course !== course) return cannotResume("the app was updated since you started it.");
+    const run = resume || { module: mid, seed: crypto.getRandomValues(new Uint32Array(1))[0], state: store.load(),
+      course, answers: [], seconds: 0, started: new Date().toISOString() };
+    body.replaceChildren(el("p", { class: "muted" }, resume ? "Resuming the exam…" : "Preparing the exam…"));
     let ex;
     try {
-      ex = await engine.examStart(mid, store.load());
+      ex = await engine.examStart(mid, run.state, run.seed);
+      if (resume) {
+        if (ex.questions.length < run.answers.length) throw new Error("the questions are not the same.");
+        for (const [k, text] of run.answers.entries()) {
+          const r = await engine.examAnswer(ex.token, ex.questions[k].n, text);
+          if (r.error) throw new Error("an earlier answer was not accepted again.");
+        }
+      }
     } catch (e) {
+      if (resume) return cannotResume(e.message);
       body.replaceChildren(el("p", { class: "bad" }, `The exam could not start: ${e.message}`));
       return;
     }
-    const t0 = Date.now();
+    run.total = ex.questions.length;
+    saveRun(run);
+    const t0 = Date.now() - run.seconds * 1000;
     const timer = el("span", { class: "small muted" });
-    clock = setInterval(() => { timer.textContent = fmt((Date.now() - t0) / 1000); }, 1000);
+    const tick = () => { timer.textContent = fmt((Date.now() - t0) / 1000); };
+    tick();
+    clock = setInterval(tick, 1000);
+    guardLeave({ ask: () => confirmDialog(STOP_WORDS), onLeave: () => { clearInterval(clock); dropRun(); } });
     const card = el("div", { class: "drill" });
     body.replaceChildren(el("div", { class: "row" }, el("span", { class: "grow small muted" }, `Module ${modNo(mid)} exam`), timer), card);
     const n = ex.questions.length;
-    for (const q of ex.questions) {
-      const stopped = await ask(ex.token, q, n, card);
-      if (stopped) { clearInterval(clock); return; }
+    for (const q of ex.questions.slice(run.answers.length)) {
+      const given = await ask(ex.token, q, n, card);
+      if (given === null) { clearInterval(clock); dropRun(); releaseGuard(); return; }
+      run.answers.push(given);
+      run.seconds = Math.round((Date.now() - t0) / 1000);
+      saveRun(run);
     }
     clearInterval(clock);
     card.replaceChildren(el("p", { class: "muted" }, "Scoring…"));
     let res;
     try { res = await engine.examFinish(ex.token); } catch (e) { res = { error: e.message }; }
-    if (res.error) { card.replaceChildren(el("p", { class: "bad" }, `The exam stopped: ${res.error}`)); return; }
+    if (res.error) {
+      releaseGuard();
+      card.replaceChildren(el("p", { class: "bad" }, `The exam stopped: ${res.error}`));
+      return;
+    }
+    dropRun();
+    releaseGuard();
     report(res, (Date.now() - t0) / 1000);
   }
 
-  // One question. Resolves true if the exam had to stop.
+  // One question. Resolves to the answer text, or null if the exam had to stop.
   function ask(token, q, total, card) {
     return new Promise((resolve) => {
       const msg = el("p", { class: "small", role: "status" });
@@ -121,10 +192,10 @@ export function exam(mid) {
         try {
           const r = await engine.examAnswer(token, q.n, text);
           if (r.error) {
-            if (/expired/.test(r.error)) { card.replaceChildren(el("p", { class: "bad" }, r.error)); resolve(true); return; }
+            if (/expired/.test(r.error)) { card.replaceChildren(el("p", { class: "bad" }, r.error)); resolve(null); return; }
             msg.textContent = r.error; next.disabled = idk.disabled = false; return;   // unreadable: ask again
           }
-          resolve(false);
+          resolve(text);
         } catch (e) { msg.textContent = e.message; next.disabled = idk.disabled = false; }
       };
       const submit = () => {

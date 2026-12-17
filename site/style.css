@@ -173,3 +173,11 @@ table.report th { color: var(--muted); font-weight: 600; }
   border-bottom: 1px solid var(--line); }
 .zoom-area { flex: 1; overflow: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
 .zoom-area img { display: block; max-width: none; height: auto; background: #fff; border-radius: .4rem; }
+
+/* questions before a destructive step (dialog.js) */
+dialog.confirm { width: min(26rem, calc(100vw - 2rem)); background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 1.2rem; padding: 1.2rem 1.2rem 1rem; }
+dialog.confirm::backdrop { background: rgb(0 0 0 / .6); }
+dialog.confirm h2 { margin: 0 0 .5rem; }
+dialog.confirm p { margin: 0 0 1rem; }
+.confirm-buttons { justify-content: flex-end; }
