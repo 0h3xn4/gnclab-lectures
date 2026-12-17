@@ -358,10 +358,16 @@ async function connect() {
     await new Promise((ok) => setTimeout(ok, 300));
     const z = document.querySelector(".zoom img");
     const r = z ? z.getBoundingClientRect().width : 0;
-    if (z) document.querySelector(".zoom button").click();
     return { opened: !!z, width: r, screen: innerWidth };`);
   console.log("figure zoom:", JSON.stringify(zoomed));
   if (!zoomed.opened || !(zoomed.width > zoomed.screen)) fail("a wide figure does not open at full size");
+  // The phone's Back closes the figure and stays on the lesson (predictive back, AUX-06:
+  // the app's OnBackInvokedCallback on Android 13+, onBackPressed before).
+  if (zoomed.opened) {
+    execSync("adb shell input keyevent 4");
+    await until(`!document.querySelector(".zoom") && location.hash === "#m05.L3"`, 10000);
+    console.log("Back closes the figure: ok");
+  }
   // A running exam (UX audit AUX-01): a tab, the phone's Back and the header back ask before
   // they end it (the safe choice has the focus; Back with the question open keeps the exam);
   // after a restart it resumes on the same question.
