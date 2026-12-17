@@ -172,6 +172,11 @@ async function connect() {
   if (!graded.grader || graded.grader.passed !== 0 || !(graded.grader.total > 0)) fail("grader result not recorded");
   await run(`document.querySelector(".results").scrollIntoView(); return true;`);
   shot("6-code");
+  // The result stays (UX audit AUX-12): away to the lesson and back, the list is shown again.
+  await run(`location.hash = "#m01.L1"; return true;`);
+  await sleep(1000);
+  await run(`location.hash = "#code/m01/L1"; return true;`);
+  await until(`document.querySelector(".last-check .checks li")`);
 
   // A check run that never ends (UX audit AUX-07): from 1 s a busy line with the time so
   // far, from 10 s a Stop button that ends it.
