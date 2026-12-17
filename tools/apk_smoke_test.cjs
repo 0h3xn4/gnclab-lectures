@@ -225,6 +225,8 @@ async function connect() {
       const r = e.getBoundingClientRect();
       if (r.width && r.right > vw + 1 && !scrolls(e)) out.push(e.tagName + "." + e.className + " " + (e.textContent || "").trim().slice(0, 30));
     }
+    if (/^#?(learn|lectures|practice|exams|progress)?$/.test(location.hash) && getComputedStyle(document.getElementById("back")).display !== "none")
+      out.push("a top screen shows the back button");
     const back = document.getElementById("back").getBoundingClientRect();
     if (!document.getElementById("back").hidden && (back.width < 43.5 || back.height < 43.5)) out.push("back button " + back.width + "x" + back.height);
     const barBottom = document.querySelector(".bar").getBoundingClientRect().bottom;
