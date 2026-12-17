@@ -6,6 +6,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -62,7 +63,6 @@ public class MainActivity extends Activity {
         // Debug builds only: lets the emulator test drive the page through DevTools.
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         root = new FrameLayout(this);
-        root.setBackgroundColor(getColor(R.color.app_bg));
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -107,12 +107,15 @@ public class MainActivity extends Activity {
                 web.setVisibility(View.VISIBLE);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 setSystemBars(true);
+                applyScheme();                          // the bar icon colours again
                 if (fullCallback != null) fullCallback.onCustomViewHidden();
                 fullCallback = null;
             }
         };
         web.setWebChromeClient(chrome);
         web.addJavascriptInterface(new Files(), "GnclabFiles");
+        web.addJavascriptInterface(new SystemInfo(), "GnclabSystem");
+        applyScheme();
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
@@ -131,6 +134,52 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(show ? 0 :
                 View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
+    }
+
+    // ---------- light or dark (UX audit AUX-09) ----------
+    // The page asks GnclabSystem.scheme() before its first paint (js/scheme.js). Android 10+
+    // has a system dark-theme setting; older versions keep the dark colours.
+    // uiMode is in configChanges, so a change of the setting comes here, not as a restart.
+    private boolean light() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return false;
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    final class SystemInfo {
+        @JavascriptInterface
+        public String scheme() { return light() ? "light" : "dark"; }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyScheme() {
+        boolean light = light();
+        int bg = getColor(light ? R.color.app_bg_light : R.color.app_bg);
+        root.setBackgroundColor(bg);
+        web.setBackgroundColor(bg);                  // no white or dark flash before the page paints
+        if (android.os.Build.VERSION.SDK_INT < 35) {  // from Android 15 the bars are transparent
+            getWindow().setStatusBarColor(bg);
+            getWindow().setNavigationBarColor(bg);
+        }
+        // dark icons on the light bars, light icons on the dark ones
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                int both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(light ? both : 0, both);
+            }
+        } else if (android.os.Build.VERSION.SDK_INT >= 29) {
+            View d = getWindow().getDecorView();
+            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            d.setSystemUiVisibility(light ? (d.getSystemUiVisibility() | flags) : (d.getSystemUiVisibility() & ~flags));
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        applyScheme();
+        String js = "window.gnclabScheme && window.gnclabScheme(" + org.json.JSONObject.quote(light() ? "light" : "dark") + ")";
+        web.evaluateJavascript(js, null);
     }
 
     @Override

@@ -303,6 +303,9 @@ async function connect() {
     if ([...document.querySelectorAll(".bar-prog")].some((b) => b.getAttribute("role") !== "progressbar" || b.getAttribute("aria-valuenow") === null)) out.push("progress bar without role or value");
     const keys = [...document.querySelectorAll(".keys .key")].map((k) => k.getBoundingClientRect());
     for (let i = 1; i < keys.length; i++) if (keys[i].left - keys[i - 1].right < 7.5) { out.push("extra keys closer than 8 dp"); break; }
+    // no stray "null" or "undefined" (a DOM append() of a missing part writes it as text)
+    const tw = document.createTreeWalker(document.getElementById("view"), NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) if (/^(null|undefined|NaN)$/.test(n.textContent.trim()) && !n.parentElement.closest("pre, code, .katex")) { out.push("text shows " + n.textContent.trim()); break; }
     const barBottom = document.querySelector(".bar").getBoundingClientRect().bottom;
     for (const e of document.querySelectorAll(".video-wrap, .keys")) {
       const top = parseFloat(getComputedStyle(e).top);
@@ -316,6 +319,20 @@ async function connect() {
     if (bad.length) fail(`layout of #${h}: ${bad.slice(0, 5).join("; ")}`);
   }
   console.log("layout: checked 11 screens");
+
+  // Light and dark (UX audit AUX-09): the page follows the phone's dark-theme setting at
+  // once, without a restart (uiMode is in configChanges; the app calls gnclabScheme).
+  const night0 = /yes/.test(execSync("adb shell cmd uimode night").toString()) ? "yes" : "no";
+  for (const [mode, scheme, bg] of [["yes", "dark", "rgb(16, 21, 31)"], ["no", "light", "rgb(244, 246, 250)"]]) {
+    execSync(`adb shell cmd uimode night ${mode}`);
+    await sleep(2500);                    // same page: a restart would break this connection
+    const got = await run(`return [typeof GnclabSystem, document.documentElement.dataset.scheme, getComputedStyle(document.body).backgroundColor];`);
+    if (got[0] !== "object" || got[1] !== scheme || got[2] !== bg) fail(`night mode ${mode}: page shows ${JSON.stringify(got)}, wanted ${scheme} ${bg}`);
+    shot(`9-scheme-${scheme}`);
+  }
+  execSync(`adb shell cmd uimode night ${night0}`);
+  await sleep(1500);
+  console.log("light and dark: ok");
 
   // Landscape: the player fits between the header and the tab bar (its controls stay visible).
   execSync("adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1");
