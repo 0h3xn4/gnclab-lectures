@@ -125,6 +125,25 @@ function route() {
   go("");
 }
 
+// Header and tab bar grow with large system text. Measure them for the sticky parts and
+// the page padding, and let the tab bar drop the labels that do not fit (.compact).
+function fitBars() {
+  const bar = document.querySelector(".bar"), tabs = $("tabs"), css = document.documentElement.style;
+  const fit = () => {
+    const labels = [...tabs.querySelectorAll("a:not([hidden]) .tl")];
+    const over = labels.some((t) => t.scrollWidth > t.parentElement.clientWidth - 2);
+    tabs.classList.toggle("compact", over || innerHeight <= 480);
+    const b = bar.getBoundingClientRect().height, t = tabs.getBoundingClientRect().height;
+    css.setProperty("--bar-total", `${b}px`);
+    css.setProperty("--tabs-total", `${t}px`);
+    css.setProperty("--sticky-top", getComputedStyle(bar).position === "sticky" ? `${b}px` : "0px");
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+  ro.observe(bar); ro.observe(tabs);
+  addEventListener("resize", fit);
+  fit();
+}
+
 async function loadData() {
   const [course, catalog] = await Promise.all([
     getJSON("course/course.json").catch(() => ({ modules: [] })),
@@ -155,6 +174,7 @@ async function loadData() {
   }
   await practice.register().catch((e) => console.warn("practice:", e));
   zoom.install();
+  fitBars();
   // After a restart, the extra entry of a guard from before may be the current one: step off it.
   if (history.state?.guard) await popOnce();
   window.addEventListener("hashchange", route);

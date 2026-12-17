@@ -23,10 +23,14 @@ async function connect() {
 }
 
 (async () => {
-  const ws = new WebSocket(await connect());
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-  let next = 0; const waiting = new Map();
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+  let ws, next = 0; const waiting = new Map();
+  // (Re)connect to the app's page: a font-size change restarts the Activity and its WebView.
+  const attach = async () => {
+    ws = new WebSocket(await connect());
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+  };
+  await attach();
   // Evaluate an async function body in the page and return its JSON value.
   const run = (body, timeout = 60000) => new Promise((ok, no) => {
     const id = ++next;
@@ -332,6 +336,33 @@ async function connect() {
   await run(`location.hash = "#practice"; return true;`);
   await until(`document.querySelector("#view .kicker")`);
   shot("11-practice");
+
+  // Largest system text (UX audit AUX-02): at font scale 2.0 the tab labels that show fit,
+  // the selected tab shows its label, the header title is not cut, nothing leaves the screen
+  // to the right, and sticky parts start below the header. The change restarts the Activity.
+  ws.close();
+  execSync("adb shell settings put system font_scale 2.0");
+  await sleep(5000);
+  await attach();
+  await until(`document.querySelector("#view .kicker")`, 60000);
+  const BIG = `const tl = [...document.querySelectorAll("#tabs a:not([hidden]) .tl")].filter((t) => t.clientWidth > 2);
+    const h1 = document.querySelector(".bar h1"), on = document.querySelector("#tabs a.on .tl");
+    const out = tl.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => "tab label cut: " + t.textContent);
+    if (!on || on.clientWidth <= 2) out.push("selected tab has no label");
+    if (h1.scrollHeight > h1.clientHeight + 2) out.push("header title cut: " + h1.textContent);
+    if (document.documentElement.scrollWidth > innerWidth + 1) out.push("page wider than the screen");
+    const v = document.querySelector(".video-wrap"), bar = document.querySelector(".bar");
+    if (v && Math.abs(parseFloat(getComputedStyle(v).top) - bar.getBoundingClientRect().height) > 2) out.push("video sticks under the header");
+    return out;`;
+  for (const h of ["", "m01.L1", `watch/${lec}`, "progress", "exams"]) {
+    await run(`location.hash = "#${h}"; return true;`);
+    await sleep(1500);
+    const bad = await run(BIG);
+    if (bad.length) fail(`font scale 2.0, #${h}: ${bad.join("; ")}`);
+    if (h === "") shot("12-large-text");
+  }
+  execSync("adb shell settings put system font_scale 1.0");
+  console.log("large text: checked 5 screens");
   ws.close();
   if (!process.exitCode) console.log("PASS");
 })().catch((e) => { fail(e.stack || String(e)); process.exit(1); });

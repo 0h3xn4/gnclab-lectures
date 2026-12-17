@@ -2,13 +2,18 @@
   --bg: #10151f; --card: #19202d; --line: #2a3344; --text: #e8ecf3; --muted: #9aa6b8;
   --accent: #5fb3ff; --done: #4cc38a; --bad: #ff7b7b; --warn: #ffd18a;
   --tabs-h: 3.6rem;
-  --bar-h: 3.4rem;   /* header height without the status bar; sticky parts start below it */
+  --bar-h: 3.4rem;   /* header height without the status bar (at least) */
+  /* As drawn: header and tab bar with the system insets. They grow with large system text,
+     so app.js measures them and sets these; sticky parts start at --sticky-top. */
+  --bar-total: calc(var(--bar-h) + env(safe-area-inset-top));
+  --tabs-total: calc(var(--tabs-h) + env(safe-area-inset-bottom));
+  --sticky-top: var(--bar-total);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-body { padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom)); }
+body { padding-bottom: var(--tabs-total); }
 button, select, input, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .88em;
@@ -17,9 +22,13 @@ pre { background: #0b0f16; border: 1px solid var(--line); border-radius: .5rem; 
 pre code { background: none; padding: 0; font-size: inherit; }
 
 .bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: .5rem;
-  height: calc(var(--bar-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 1rem 0;
+  min-height: var(--bar-total); padding: env(safe-area-inset-top) 1rem 0;
   background: var(--bg); border-bottom: 1px solid var(--line); }
-.bar h1 { font-size: 1.1rem; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a long title (or large system text) wraps to a second line instead of losing its end */
+.bar h1 { font-size: 1.1rem; line-height: 1.25; margin: 0; padding: .3rem 0; flex: 1; min-width: 0; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Little height (landscape phone): the header scrolls away with the page. */
+@media (max-height: 480px) { .bar { position: static; } }
 .bar .logo { width: 30px; height: 30px; flex: none; }
 #back:not([hidden]) + .logo { display: none; }   /* the back button takes its place */
 /* 44 x 44 px tap target (Android asks for 48 dp; the glyph stays where it was) */
@@ -30,8 +39,14 @@ pre code { background: none; padding: 0; font-size: inherit; }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; background: #0c1119;
   border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
-  height: var(--tabs-h); color: var(--muted); text-decoration: none; font-size: .72rem; }
+.tabs a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+  min-height: var(--tabs-h); padding: .3rem .1rem; color: var(--muted); text-decoration: none; font-size: .72rem; }
+.tabs .tl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Labels that do not fit (large system text, little height): only the selected tab shows
+   its label, and gets the room for it; the others keep it for screen readers. */
+.tabs.compact a.on { flex: 2.2; }
+.tabs.compact a:not(.on) .tl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-height: 480px) { .tabs a { flex-direction: row; gap: .4rem; min-height: 3rem; } }
 .tabs a[hidden] { display: none; }
 .tabs a .ti { font-size: 1.15rem; line-height: 1; }
 .tabs a.on { color: var(--accent); font-weight: 600; }
@@ -107,14 +122,14 @@ select, input[type=text], textarea { background: #0b0f16; border: 1px solid var(
 .lecture .t { font-weight: 500; }
 .lecture .s { color: var(--muted); font-size: .8rem; }
 #continue .lecture { border: 1px solid var(--accent); border-radius: .8rem; background: var(--card); }
-.video-wrap { background: #000; position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top)); z-index: 2; }
+.video-wrap { background: #000; position: sticky; top: var(--sticky-top); z-index: 2; }
 video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 /* Landscape phone: a full-width video is taller than the screen and its controls would sit
    under the tab bar. Fit it between the header and the tabs; it scrolls with the page. */
 @media (orientation: landscape) and (max-height: 600px) {
   .video-wrap { position: static; }
   video { width: auto; max-width: 100%; margin: 0 auto;
-    height: calc(100vh - var(--bar-h) - var(--tabs-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    height: calc(100vh - var(--bar-total) - var(--tabs-total)); }
 }
 .chapters { padding: 0; margin: 0; list-style: none; }
 .chapters button { display: flex; gap: .8rem; width: 100%; text-align: left; background: none; border: 0;
@@ -149,7 +164,7 @@ input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospac
 /* code exercises */
 .code-editor { width: 100%; height: 58vh; min-height: 18rem; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
   white-space: pre; overflow: auto; tab-size: 4; resize: vertical; }
-.keys { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0; position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top)); background: var(--bg); z-index: 1; }
+.keys { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0; position: sticky; top: var(--sticky-top); background: var(--bg); z-index: 1; }
 .key { flex: none; min-width: 2.4rem; height: 2.2rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--card);
   font-family: ui-monospace, Menlo, Consolas, monospace; }
 .results { margin-top: .6rem; }
