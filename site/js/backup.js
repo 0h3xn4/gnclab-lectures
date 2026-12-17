@@ -6,7 +6,7 @@ import { el, today } from "./util.js";
 import * as store from "./store.js";
 
 export const FORMAT = "gnclab-app-progress";
-const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open"];   // other things worth keeping
+const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open", "gnclab:pos"];   // other things worth keeping
 
 export function snapshot() {
   const extra = {};
