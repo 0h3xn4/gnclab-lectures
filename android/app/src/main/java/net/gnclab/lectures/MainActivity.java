@@ -22,6 +22,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -56,6 +58,8 @@ public class MainActivity extends Activity {
     private View fullView;
     private WebChromeClient.CustomViewCallback fullCallback;
     private WebChromeClient chrome;
+    private Object backCallback;        // OnBackInvokedCallback (Android 13+)
+    private boolean backRegistered;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,6 +91,11 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());   // never leave the app
             }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                updateBack();                    // the page's history changed (screens, figure, exam)
+            }
         });
         chrome = new WebChromeClient() {
             @Override
@@ -97,6 +106,7 @@ public class MainActivity extends Activity {
                 web.setVisibility(View.GONE);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 setSystemBars(false);
+                updateBack();
             }
 
             @Override
@@ -110,6 +120,7 @@ public class MainActivity extends Activity {
                 applyScheme();                          // the bar icon colours again
                 if (fullCallback != null) fullCallback.onCustomViewHidden();
                 fullCallback = null;
+                updateBack();
             }
         };
         web.setWebChromeClient(chrome);
@@ -119,6 +130,7 @@ public class MainActivity extends Activity {
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
+        updateBack();
     }
 
     private void setSystemBars(boolean show) {
@@ -188,11 +200,31 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
+    // ---------- Back (UX audit AUX-06) ----------
+    // Android 13+: predictive back. The callback is registered only while Back stays in the
+    // app (full-screen video, or a page to go back to: a screen, the figure view, the exam
+    // question). Otherwise the system handles Back and shows the "back to home" preview.
+    // Android 7-12: onBackPressed below.
+    private void goBackInApp() {
         if (fullView != null) chrome.onHideCustomView();
         else if (web.canGoBack()) web.goBack();
+    }
+
+    private void updateBack() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        boolean want = fullView != null || web.canGoBack();
+        if (want == backRegistered) return;
+        if (backCallback == null) backCallback = (OnBackInvokedCallback) this::goBackInApp;
+        OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (want) d.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, (OnBackInvokedCallback) backCallback);
+        else d.unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+        backRegistered = want;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {                    // Android 7-12 only (see above)
+        if (fullView != null || web.canGoBack()) goBackInApp();
         else super.onBackPressed();
     }
 
