@@ -340,10 +340,16 @@ async function connect() {
   await run(`location.hash = "#watch/${lec}"; return true;`);
   await until(`document.getElementById("video") && innerWidth > innerHeight`, 20000);
   await sleep(1000);
-  const land = await run(`const v = document.getElementById("video").getBoundingClientRect();
-    return { bottom: v.bottom, tabs: document.getElementById("tabs").getBoundingClientRect().top, w: innerWidth, h: innerHeight };`);
+  // From 600 px wide the tabs are a navigation rail on the left (UX audit AUX-05).
+  const land = await run(`const v = document.getElementById("video").getBoundingClientRect(), t = document.getElementById("tabs").getBoundingClientRect();
+    return { left: v.left, bottom: v.bottom, tabs: [t.left, t.top, t.right], w: innerWidth, h: innerHeight,
+      labels: [...document.querySelectorAll("#tabs a:not([hidden]) .tl")].filter((e) => e.getBoundingClientRect().width > 2).length };`);
   console.log("landscape player:", JSON.stringify(land));
-  if (land.bottom > land.tabs + 1) fail("landscape: the video reaches under the tab bar");
+  if (land.w >= 600) {
+    if (land.tabs[0] !== 0 || land.tabs[1] !== 0 || land.left < land.tabs[2] - 1) fail("landscape: no navigation rail on the left, or the video is under it");
+    if (land.bottom > land.h + 1) fail("landscape: the video reaches below the screen");
+    if (land.labels < 3) fail("landscape: the rail hides its labels");
+  } else if (land.bottom > land.tabs[1] + 1) fail("landscape: the video reaches under the tab bar");
   shot("8b-player-landscape");
   execSync("adb shell settings put system user_rotation 0");
   await sleep(3000);

@@ -109,6 +109,40 @@ export function module(id) {
   if (mod.hardware) more.append(el("p", { class: "muted small" }, `Hardware: ${mod.hardware}`));
   v.append(more);
 }
+// ---------- course tree (wide windows, UX audit AUX-05) ----------
+// From 840 px wide, a lesson, module or lecture shows the course next to it: the modules
+// with their progress, and the lessons of the open module. Hidden by CSS below that width.
+export function tree(hash) {
+  const nav = $("tree");
+  const m = /^(?:watch\/|code\/)?(m\d\d)(?:[./](L\d+))?/.exec(hash || "");
+  if (!m || !ctx.course.modules.length) { nav.replaceChildren(); delete document.body.dataset.tree; return; }
+  document.body.dataset.tree = "";
+  const state = store.load();
+  const cur = m[2] ? `${m[1]}.${m[2]}` : null;
+  const list = el("ul", { class: "tree-list" });
+  let closedBy = null;
+  for (const mod of ctx.course.modules) {
+    const p = moduleProgress(mod, state);
+    const open = mod.id === m[1];
+    const item = el("li", {}, el("a", { href: `#${mod.id}`, class: `tree-mod ${open ? "open" : ""}`, "aria-current": open && !cur ? "page" : null },
+      el("span", { class: "m-no" }, `M${modNo(mod.id)}`), el("span", { class: "grow" }, mod.title),
+      el("span", { class: "muted small" }, closedBy ? "" : `${Math.round(p.frac * 100)} %`),
+      closedBy ? srOnly(` (opens after the Module ${modNo(closedBy.id)} exam)`) : null));
+    if (open) {
+      item.append(el("ul", {}, mod.lessons.map((l) => {
+        const done = lessonSteps(l, state).every((s) => s.done);
+        return el("li", {}, el("a", { href: `#${l.id}`, class: "tree-lesson", "aria-current": l.id === cur ? "page" : null },
+          el("span", { class: "grow" }, `${l.n}. ${l.title}`),
+          done ? el("span", { class: "tick ok", "aria-hidden": "true" }, "✓") : null, done ? srOnly(" (done)") : null));
+      })));
+    }
+    list.append(item);
+    if (!store.examPassed(mod.id, state) && !closedBy) closedBy = mod;
+  }
+  nav.replaceChildren(el("h2", { class: "kicker" }, "Course"), list);
+  nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+}
+
 export const moduleExtras = [];   // (module, state) => node | null, e.g. the exam card
 
 // Lesson hooks: placeholders in the lesson HTML that other screens fill.
