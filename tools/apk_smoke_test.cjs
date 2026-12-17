@@ -191,8 +191,17 @@ async function connect() {
   shot("6b-check-stop");
   await run(`document.querySelector(".busy button").click(); return true;`);
   await until(`/stopped/i.test(document.querySelector(".results")?.innerText || "")`, 30000);
-  await run(`localStorage.removeItem("gnclab:code"); return true;`);
   console.log("check run: busy line and Stop ok");
+  // Undo (UX audit AUX-13): "Start again from the stub" keeps the old code; Undo brings it back.
+  const byText = (t) => `[...document.querySelectorAll("button")].find((b) => b.textContent === ${JSON.stringify(t)})`;
+  await run(`${byText("Start again from the stub")}.click(); return true;`);
+  await until(`${byText("Yes, start again")}`);
+  await run(`${byText("Yes, start again")}.click(); return true;`);
+  await until(`document.querySelector("textarea.code-editor")?.value.includes("def skew") && ${byText("Undo: bring back my code")}`);
+  await run(`${byText("Undo: bring back my code")}.click(); return true;`);
+  await until(`/while True/.test(document.querySelector("textarea.code-editor")?.value || "") && !${byText("Undo: bring back my code")}`);
+  await run(`localStorage.removeItem("gnclab:code"); localStorage.removeItem("gnclab:undo-code"); return true;`);
+  console.log("start again and undo: ok");
 
   // A grader that needs python-control (M07 L1) loads it.
   const ctl = await run(`const e = await import("./js/engine.js");
