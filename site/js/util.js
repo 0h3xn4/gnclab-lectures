@@ -34,6 +34,9 @@ export function bar(frac, label = "Progress") {
 }
 
 // Text only for screen readers (e.g. "done" next to a ✓).
+// A short local date and time, e.g. "Dec 17, 14:05".
+export const clock = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
 export const srOnly = (text) => el("span", { class: "vh" }, text);
 
 // Local calendar date as YYYY-MM-DD (the course's progress files use local dates).

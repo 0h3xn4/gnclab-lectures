@@ -116,3 +116,12 @@ export const code = {
   set(mid, text) { const all = read(CODE_KEY, {}); all[mid] = { text, t: Date.now() }; write(CODE_KEY, all); },
   clear(mid) { const all = read(CODE_KEY, {}); delete all[mid]; write(CODE_KEY, all); },
 };
+
+// The code that "Start again from the stub" replaced, per module, for Undo. Kept until the next
+// start again of that module or the undo. Not in the progress file.
+const CODE_UNDO_KEY = "gnclab:undo-code";
+export const codeUndo = {
+  get(mid) { return read(CODE_UNDO_KEY, {})[mid] ?? null; },
+  set(mid, text) { const all = read(CODE_UNDO_KEY, {}); all[mid] = { text, at: Date.now() }; write(CODE_UNDO_KEY, all); },
+  clear(mid) { const all = read(CODE_UNDO_KEY, {}); delete all[mid]; write(CODE_UNDO_KEY, all); },
+};

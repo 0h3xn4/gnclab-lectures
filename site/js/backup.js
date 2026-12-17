@@ -2,7 +2,7 @@
 // an uninstall (it is signed with a new key), which deletes the app's data: the file keeps it.
 // In the Android app the system file picker is used (GnclabFiles bridge); in a browser, a
 // download and a file input.
-import { el, today } from "./util.js";
+import { el, today, clock } from "./util.js";
 import * as store from "./store.js";
 
 export const FORMAT = "gnclab-app-progress";
@@ -34,6 +34,28 @@ export function restore(text) {
   throw new Error("The file is not an ADCS Academy or gnclab progress file.");
 }
 
+// "Load progress" keeps what it replaced, for Undo, until the next load or the undo.
+const UNDO_KEY = "gnclab:undo-load";
+export function loadWithUndo(text) {
+  const before = snapshot();
+  const kind = restore(text);                     // throws before any change if the file is wrong
+  localStorage.setItem(UNDO_KEY, JSON.stringify({ at: Date.now(), before }));
+  return kind;
+}
+export function undoInfo() { try { return JSON.parse(localStorage.getItem(UNDO_KEY)); } catch { return null; } }
+export function undoLoad() {
+  const u = undoInfo();
+  if (!u?.before) return false;
+  const b = u.before;
+  localStorage.setItem("gnclab:state", JSON.stringify(b.state));
+  localStorage.setItem("gnclab:progress", JSON.stringify(b.watch || {}));
+  for (const k of EXTRA_KEYS) {                   // also remove what the loaded file added
+    if (b.extra && k in b.extra) localStorage.setItem(k, b.extra[k]); else localStorage.removeItem(k);
+  }
+  localStorage.removeItem(UNDO_KEY);
+  return true;
+}
+
 const native = () => typeof window.GnclabFiles !== "undefined";
 
 function saveFile(name, text) {
@@ -63,8 +85,10 @@ function openFile() {
 }
 
 // The "Backup" card on the Progress tab.
+let note = "";                                    // survives the redraw after a load or undo
 export function card(onRestored) {
-  const msg = el("p", { class: "small muted", role: "status" });
+  const msg = el("p", { class: "small muted", role: "status" }, note);
+  note = "";
   const confirmRow = el("div", { class: "row", hidden: true });
   const save = el("button", { class: "btn" }, "Save progress to a file");
   const load = el("button", { class: "btn" }, "Load progress from a file");
@@ -72,18 +96,24 @@ export function card(onRestored) {
     try { await saveFile(`adcs-academy-progress-${today()}.json`, JSON.stringify(snapshot(), null, 1)); msg.textContent = "Saved."; }
     catch (e) { msg.textContent = e.message === "cancelled" ? "" : `Not saved: ${e.message}`; }
   };
-  load.onclick = () => { confirmRow.hidden = false; msg.textContent = "Loading replaces the progress on this phone."; };
+  load.onclick = () => { confirmRow.hidden = false; msg.textContent = "Loading replaces the progress on this phone. You can undo it."; };
   confirmRow.append(
     el("button", { class: "btn primary", onclick: async () => {
       confirmRow.hidden = true;
       try {
-        const kind = restore(await openFile());
-        msg.textContent = kind === "app" ? "Progress loaded." : "Course progress loaded from state.json.";
+        const kind = loadWithUndo(await openFile());
+        note = msg.textContent = kind === "app" ? "Progress loaded." : "Course progress loaded from state.json.";
         onRestored?.();
       } catch (e) { msg.textContent = e.message === "cancelled" ? "" : e.message; }
     } }, "Choose the file"),
     el("button", { class: "btn", onclick: () => { confirmRow.hidden = true; msg.textContent = ""; } }, "Cancel"));
+  const u = undoInfo();
+  const undoRow = u ? el("div", { class: "callout undo" },
+    el("p", { class: "small" }, `You loaded a progress file on ${clock(u.at)}. The progress from before is kept.`),
+    el("button", { class: "btn", onclick: () => {
+      if (undoLoad()) { note = msg.textContent = "The progress from before the load is back."; onRestored?.(); }
+    } }, "Undo the load")) : null;
   return el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Backup"),
     el("p", { class: "small muted" }, "Before you install a new version of the app, save your progress to a file. After the install, load it again."),
-    el("div", { class: "row" }, save, load), confirmRow, msg);
+    el("div", { class: "row" }, save, load), confirmRow, msg, undoRow);
 }

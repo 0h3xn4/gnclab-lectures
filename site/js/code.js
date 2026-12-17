@@ -1,7 +1,8 @@
 // Code exercises: the module workspace (the course's stub file) in an editor, and the lesson
 // graders run on it in the app's Python, as `gnclab check` does. The code stays on the phone.
 import { ctx, go, screen } from "./app.js";
-import { el, modNo } from "./util.js";
+import { el, modNo, clock } from "./util.js";
+import { confirmDialog } from "./dialog.js";
 import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -30,7 +31,6 @@ function keepCheck(lid, r, code) {
   all[lid] = { r, at: Date.now(), hash: hashOf(code) };
   localStorage.setItem(LAST_KEY, JSON.stringify(all));
 }
-const clock = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 // The kept result with a line that says which lesson, when, and if the code changed since.
 function lastView(l, last, code) {
@@ -83,7 +83,8 @@ export async function editor(mid, ln) {
   const v = screen({ title: `M${modNo(mid)} code`, back: ln ? `${mid}.${ln}` : mid });
   const ta = el("textarea", { class: "code-editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off",
     autocorrect: "off", wrap: "off", "aria-label": `Your code: ${mod.workspace.file}` });
-  ta.value = await codeOf(mod);
+  const stubText = await stub(mod);
+  ta.value = store.code.get(mid) ?? stubText;
   const saved = el("span", { class: "small muted" });
   let timer = null;
   const save = () => { clearTimeout(timer); timer = null; store.code.set(mid, ta.value); saved.textContent = "Saved on this phone."; };
@@ -113,14 +114,30 @@ export async function editor(mid, ln) {
   });
   const reset = el("button", { class: "btn" }, "Start again from the stub");
   reset.onclick = () => {
-    reset.replaceWith(el("span", { class: "row" }, el("span", { class: "small" }, "Delete your code for this module?"),
-      el("button", { class: "btn", onclick: () => { clearTimeout(timer); timer = null; store.code.clear(mid); editor(mid, ln); } }, "Yes, delete"),
+    reset.replaceWith(el("span", { class: "row" }, el("span", { class: "small" }, "Replace your code for this module with the stub? You can undo this."),
+      el("button", { class: "btn", onclick: () => {
+        clearTimeout(timer); timer = null;
+        const old = store.code.get(mid) ?? (ta.value !== stubText ? ta.value : null);
+        if (old != null) store.codeUndo.set(mid, old);      // kept until the next start again or undo
+        store.code.clear(mid); editor(mid, ln);
+      } }, "Yes, start again"),
       el("button", { class: "btn", onclick: () => editor(mid, ln) }, "No")));
   };
+  const before = store.codeUndo.get(mid);
+  const undoRow = before ? el("div", { class: "callout undo", role: "status" },
+    el("p", { class: "small" }, `You started again from the stub on ${clock(before.at)}. Your code from before is kept.`),
+    el("button", { class: "btn", onclick: async () => {
+      if (timer) save();
+      const now = store.code.get(mid);
+      if (now != null && now !== stubText && !(await confirmDialog({ title: "Bring back your old code?",
+        text: "Your old code replaces the code you wrote after you started again.",
+        keep: "Keep the code as it is", leave: "Bring back the old code" }))) return;
+      store.code.set(mid, before.text); store.codeUndo.clear(mid); editor(mid, ln);
+    } }, "Undo: bring back my code")) : null;
   v.append(el("section", { class: "pad" },
     el("p", { class: "small muted" }, `Module ${modNo(mid)}: ${mod.title} · `, el("code", {}, mod.workspace.file)),
     el("p", { class: "small muted" }, "Write the functions of each lesson here. Follow the lesson on which libraries you may use. Your code is saved on this phone and in the progress file."),
-    keys, ta, el("div", { class: "row" }, saved),
+    undoRow, keys, ta, el("div", { class: "row" }, saved),
     el("div", { class: "row buttons" }, lessonBtns), box,
     el("div", { class: "row buttons end" }, reset,
       el("button", { class: "btn", onclick: async () => { try { await navigator.clipboard.writeText(ta.value); saved.textContent = "Copied."; } catch { saved.textContent = "Copy is not allowed here."; } } }, "Copy all"))));
