@@ -34,6 +34,9 @@ export function statusLine() {
   return node;
 }
 
+// Leitner box as the learner reads it: "level 3 of 6" (box 0 = not right yet).
+export const level = (e) => `level ${e.box} of ${store.INTERVALS.length - 1}`;
+
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------- one drill session ----------
@@ -123,7 +126,7 @@ function drillHook(node, l) {
     el("p", {}, "New numbers every time. Paper and a calculator are fine; your workspace code is not."),
     el("ul", { class: "small" }, concepts.map((c) => {
       const e = store.load().concepts[c.id];
-      return el("li", {}, c.title, e ? el("span", { class: "muted" }, ` · box ${e.box}, ${e.right} right, ${e.wrong} wrong`) : null);
+      return el("li", {}, c.title, e ? el("span", { class: "muted" }, ` · ${level(e)}, ${e.right} right, ${e.wrong} wrong`) : null);
     })),
     box,
     el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Drill" }); } },
@@ -261,7 +264,7 @@ export function show() {
       box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review" }); } }, "Start the review"));
   } else {
     const any = Object.keys(state.concepts).length;
-    review.append(el("p", { class: "muted" }, any ? "Nothing is due today. Good." : "Drill a lesson first (open a lesson, then \"Drill it\"). Concepts you drill come back here on review days."));
+    review.append(el("p", { class: "muted" }, any ? "Nothing is due today. Good." : "Drill a lesson first: open a lesson and tap \"Start the drill\". Concepts you drill come back here on review days."));
   }
   v.append(review);
 

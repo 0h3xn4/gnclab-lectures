@@ -155,7 +155,7 @@ function checkHook(node, l, mod) {
   const last = lastCheck(l.id);
   const box = el("div");
   if (last) box.append(el("details", { class: "last-box" }, el("summary", {}, "Show the last result"), lastView(l, last, null)));
-  const run = el("button", { class: "btn" }, "Run the checks");
+  const run = el("button", { class: "btn" }, `Check L${l.n}`);   // the same words as in the editor
   run.onclick = () => runChecks(l, mod, box, run);
   node.append(el("div", { class: "callout" },
     el("p", {}, el("strong", {}, "Code exercise. "), `Write the Lesson ${l.n} functions in your Module ${modNo(mod.id)} code, then run the checks.`),
