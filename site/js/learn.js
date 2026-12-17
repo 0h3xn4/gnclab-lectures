@@ -57,6 +57,14 @@ export function home() {
         at && at.k > 0 ? el("div", { class: "muted small" }, `Last time: part ${at.k + 1} of ${at.n}, ${at.title}`) : null,
         stepIcons(steps))));
   }
+  // Concepts due for review (spaced repetition): a reminder where the day starts (UX audit AUX-18).
+  const due = store.dueConcepts().filter((c) => ctx.course.modules.some((m) => m.concepts?.[c])).length;   // as the Practice tab
+  if (due && $("tabs").querySelector('a[data-tab="practice"]:not([hidden])')) {
+    v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review"),
+      el("button", { class: "card", onclick: () => go("practice") },
+        el("div", { class: "t" }, `${due} concept${due > 1 ? "s" : ""} due today`),
+        el("div", { class: "muted small" }, "A few minutes. Each review brings a concept up a level."))));
+  }
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
   // As `gnclab next`: a module opens when the exam of the module before it is passed.
   let closedBy = null;
