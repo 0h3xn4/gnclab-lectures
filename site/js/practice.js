@@ -103,7 +103,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     if (onDone) { onDone(results); return; }
     const skipped = results.filter((r) => r.ok === null).length;
     card.replaceChildren(el("p", { class: "t" }, `Score: ${right}/${scored}`),
-      skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : null,
+      skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : "",
       el("p", { class: "small muted" }, "Missed concepts come back tomorrow in the review queue."),
       el("div", { class: "row buttons" },
         el("button", { class: "btn", onclick: () => drillSession(box, conceptIds, { record, feedback, title, onDone }) }, "Drill again"),
