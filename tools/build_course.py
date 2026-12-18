@@ -157,7 +157,8 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
     cell_slots = []
     for heading, body in sections:
         kind = section_kind(heading)
-        body = "\n".join(ln for ln in body.split("\n") if ln.strip() != "---")
+        body = "\n".join(ln for ln in body.split("\n") if ln.strip() != "---"
+                          and "`gnclab selfcheck " not in ln)   # the app has its own Check yourself
         hooks: list[str] = []
 
         def code_sub(mm):
@@ -337,6 +338,10 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
         where = concept_sections()
     except ImportError:
         where = {}
+    try:   # Check yourself key points (DID-09)
+        from gnclab.selfcheck import questions as selfcheck_questions  # noqa: E402
+    except ImportError:
+        selfcheck_questions = None
     pages: list[tuple[Path, str]] = []
     math: list = []
     problems = []
@@ -357,6 +362,8 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
                 "work": info["work"], "objectives": lesson.objectives, "concepts": lesson.concepts,
                 "derivations": [d.id for d in mod.derivations.values() if d.lesson == lesson.id],
                 "page": rel, "has_grader": bool(lesson.grader),
+                **({"selfcheck": [{"q": q.text, "points": q.points} for q in selfcheck_questions(lesson.id)]}
+                   if selfcheck_questions else {}),
                 **grader_facts(course, lesson, mod),
             })
         project = None

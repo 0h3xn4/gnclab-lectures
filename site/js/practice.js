@@ -238,6 +238,42 @@ function entryDone(box, l, results) {
   }
 }
 
+// Check yourself with typed answers (DID-08, DID-09): type, then compare with the key points
+// (from the interview bank) or with the lesson, and mark the points you had. Practice only:
+// the marks go to the event log, never into progress.
+function selfCheck(body, l) {
+  const list = body.querySelector(".sec-check ol");
+  if (!list || !l.selfcheck?.length) return;
+  [...list.children].forEach((li, i) => {
+    const sc = l.selfcheck[i];
+    if (!sc) return;
+    const area = el("textarea", { class: "answer selfcheck-input", rows: 3, "aria-label": `Your answer to question ${i + 1}` , placeholder: "Your answer, from memory" });
+    const out = el("div", { class: "selfcheck-out" });
+    const btn = el("button", { class: "btn tonal" }, "Compare");
+    btn.onclick = () => {
+      if (!area.value.trim()) { out.replaceChildren(el("p", { class: "small" }, "Type an answer first: the comparison helps only after you recalled it.")); return; }
+      area.readOnly = true; btn.remove();
+      if (!sc.points.length) {
+        out.replaceChildren(el("p", { class: "small muted" }, `No key points for this question. Compare your answer with the Read part of this lesson.`));
+        store.logEvent("selfcheck", { question: `${l.id}#${i + 1}`, chars: area.value.length, had: [], of: 0 });
+        return;
+      }
+      const boxes = sc.points.map((p) => el("input", { type: "checkbox" }));
+      const done = el("button", { class: "btn" }, "Done");
+      out.replaceChildren(el("p", { class: "small" }, "Key points. Tick the ones you had:"),
+        el("ul", { class: "small keypoints" }, sc.points.map((p, k) => el("li", {}, el("label", {}, boxes[k], " ", p)))), done);
+      done.onclick = () => {
+        const had = boxes.map((b, k) => (b.checked ? k + 1 : 0)).filter(Boolean);
+        store.logEvent("selfcheck", { question: `${l.id}#${i + 1}`, chars: area.value.length, had, of: sc.points.length });
+        boxes.forEach((b) => (b.disabled = true)); done.remove();
+        const missed = sc.points.length - had.length;
+        out.append(el("p", { class: "small" }, missed ? `Re-read the lesson for the ${missed} point${missed > 1 ? "s" : ""} you missed. This is practice: it does not change your progress.` : "All points. This is practice: it does not change your progress."));
+      };
+    };
+    li.append(area, el("div", { class: "row" }, btn), out);
+  });
+}
+
 function recallDone(box, results) {
   const scored = results.filter((r) => r.ok !== null);
   const right = scored.filter((r) => r.ok).length;
@@ -548,6 +584,7 @@ export async function register() {
   playerExtras.push(lectureCheck);
   pageFixups.push((body) => liveCells(body));
   pageFixups.push((body, l) => entryTest(body, l));
+  pageFixups.push((body, l) => selfCheck(body, l));
   stepKinds.push((l, state) => l.concepts.length
     ? { key: "drill", label: "Drills", done: l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0) } : null);
   stepKinds.push((l, state) => l.derivations.length
