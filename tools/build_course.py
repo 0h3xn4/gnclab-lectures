@@ -18,7 +18,7 @@ installed). Node and tools/katex (npm ci) render the maths.
 
 The page HTML keeps the lesson text. Parts that only make sense in a
 terminal or notebook become placeholders that the app fills:
-<div class="hook" data-hook="check|derive|drill|try" data-lesson="mNN.LN">
+<div class="hook" data-hook="check|derive|drill|try|worked" data-lesson="mNN.LN">
 (try: a quick check after a Read subsection, data-concepts="id,id").
 """
 from __future__ import annotations
@@ -51,6 +51,14 @@ SECTION_KINDS = [
     ("go deeper", "deeper"),
     ("sources", "sources"),
 ]
+
+
+def worked_hook(lesson_id: str) -> str:
+    """The worked example of a lesson: its full text (seed 0) and a hook for the rounds."""
+    from gnclab import worked  # noqa: E402  (the course package)
+    text = worked.full_text(worked.example(lesson_id, worked.FULL_SEED))
+    return (f'<div class="hook worked" data-hook="worked" data-lesson="{html.escape(lesson_id)}">'
+            f'<pre class="worked-full">{html.escape(text)}</pre></div>')
 
 
 def section_kind(heading: str) -> str:
@@ -163,6 +171,11 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
                        for i in re.findall(r"[\"']([^\"']+)[\"']", args)]
                 hooks.append(f'<div class="hook" data-hook="try" data-lesson="{lesson.id}" '
                              f'data-concepts="{html.escape(",".join(ids))}"></div>')
+            elif lang == "python" and "from gnclab import worked_example" in code:
+                # worked example with fading (DID-06): the full example is static text; the
+                # rounds with new numbers run in Python on the phone
+                for lid in re.findall(r"worked_example\(\s*[\"']([^\"']+)[\"']", code):
+                    hooks.append(worked_hook(lid))
             elif lang == "python" and re.search(r"\bderive\(", code):
                 hooks.append(f'<div class="hook" data-hook="derive" data-lesson="{lesson.id}"></div>')
             elif lang == "python" and kind in ("see", "see-own"):
