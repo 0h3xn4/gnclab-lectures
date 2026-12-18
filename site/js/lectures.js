@@ -1,6 +1,6 @@
 // Lectures tab: the list of video lectures and the player.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, fmt, mb, modNo, APP_NAME } from "./util.js";
+import { el, bar, srOnly, fmt, mb, modNo, APP_NAME } from "./util.js";
 import { watch } from "./store.js";
 import { TIMING } from "./theme.js";
 
@@ -11,9 +11,9 @@ function lectureRow(lec, { showModule = false } = {}) {
   return el("button", { class: "lecture", onclick: () => go(`watch/${lec.id}`) },
     el("img", { src: lec.poster, alt: "", loading: "lazy", width: 112, height: 63 }),
     el("span", { class: "info" },
-      el("div", { class: "t" }, `${lec.n}. ${lec.title} `, p.done ? el("span", { class: "tick", title: "watched" }, "✓") : null),
+      el("div", { class: "t" }, `${lec.n}. ${lec.title} `, p.done ? el("span", { class: "tick", title: "watched", "aria-hidden": "true" }, "✓") : null, p.done ? srOnly("(watched)") : null),
       el("div", { class: "s" }, sub),
-      frac > 0 && !p.done ? bar(frac) : null));
+      frac > 0 && !p.done ? bar(frac, "Watched so far") : null));
 }
 
 export function list() {

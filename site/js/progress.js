@@ -32,7 +32,7 @@ export function show() {
     mods.append(el("button", { class: "card", onclick: () => go(mod.id) },
       el("div", { class: "row" }, el("span", { class: "m-no" }, `M${modNo(mod.id)}`), el("span", { class: "t grow" }, mod.title),
         el("span", { class: "muted small" }, `${Math.round(p.frac * 100)} %`)),
-      bar(p.frac)));
+      bar(p.frac, `Module ${modNo(mod.id)} progress`)));
   }
   v.append(mods, backup.card(() => setTimeout(show, TIMING.restoredRefresh)),
     el("p", { class: "foot muted small" }, "Progress stays on this phone. Nothing is sent anywhere."));
