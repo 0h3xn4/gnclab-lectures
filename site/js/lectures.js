@@ -4,6 +4,10 @@ import { el, bar, srOnly, fmt, mb, modNo, APP_NAME } from "./util.js";
 import { watch } from "./store.js";
 import { TIMING } from "./theme.js";
 
+// Extra parts under the player, added by other screens: (lecture, video) => node | null
+// (practice.js: the quick check after the lecture).
+export const playerExtras = [];
+
 function lectureRow(lec, { showModule = false } = {}) {
   const p = watch.get(lec.id);
   const frac = p.done ? 1 : Math.min(1, (p.pos || 0) / (lec.duration || 1));
@@ -75,6 +79,7 @@ export function player(id) {
       el("div", { class: "row buttons" }, doneBtn,
         hasLesson ? el("button", { class: "btn", onclick: () => go(id) }, "Open the lesson") : null,
         nxt ? el("button", { id: "p-next", class: "btn primary", onclick: () => go(`watch/${nxt.id}`) }, "Next lecture ›") : null),
+      ...playerExtras.map((f) => f(lec, video)).filter(Boolean),
       el("h3", {}, "Chapters"), chapters,
       lec.sources.length ? el("details", { class: "sources-box" }, el("summary", {}, "Sources"),
         el("ul", { class: "sources small" }, lec.sources.map((s) => el("li", {}, s.cite, " ",

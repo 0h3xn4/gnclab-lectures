@@ -11,6 +11,7 @@ import { sections as progressSections } from "./progress.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
 import { busyLine } from "./busy.js";
+import { playerExtras } from "./lectures.js";
 import { errorBox } from "./errors.js";
 
 export const REVIEW_LIMIT = 15;
@@ -134,6 +135,28 @@ function drillHook(node, l) {
   engine.warmUp();
 }
 
+// Quick check after a Read subsection (DID-04): one problem per concept, the answer and the
+// reason after each one. Answers count as drill answers (review queue).
+function tryHook(node) {
+  const ids = (node.dataset.concepts || "").split(",").filter((c) => conceptInfo(c));
+  if (!ids.length) return;
+  const box = el("div");
+  const n = ids.length;
+  node.append(el("div", { class: "callout quick-check" },
+    el("p", {}, el("strong", {}, "Quick check. "), `${n} problem${n > 1 ? "s" : ""} on the part you just read. The answer and the reason come after each one.`),
+    box,
+    el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, ids, { title: "Quick check", onDone: (r) => quickDone(box, r) }); } },
+      "Try it")));
+}
+
+// The end of a quick check: no score screen with a "Review queue" button, the reading goes on.
+function quickDone(box, results) {
+  const scored = results.filter((r) => r.ok !== null);
+  const right = scored.filter((r) => r.ok).length;
+  box.replaceChildren(el("p", { class: "small" }, scored.length ? `${right} of ${scored.length} right. ` : "",
+    "Wrong answers are part of learning: these concepts come back in your review."));
+}
+
 function deriveHook(node, l, mod) {
   const items = l.derivations.map((id) => ({ id, ...mod.derivations[id] }));
   if (!items.length) return;
@@ -251,6 +274,29 @@ export function buildControls(box, r, out, status) {
   }
 }
 
+// Quick check under a lecture (DID-04): one problem per concept of its lesson. When the video
+// ends, the check becomes the next step.
+function lectureCheck(lec, video) {
+  const found = ctx.lessonById.get(lec.id);
+  const ids = found ? found.lesson.concepts : [];
+  if (!ids.length) return null;
+  const box = el("div");
+  const start = el("button", { class: "btn tonal", onclick: () => { start.remove(); drillSession(box, ids, { title: "Quick check", onDone: (r) => quickDone(box, r) }); } },
+    "Start the quick check");
+  const node = el("section", { class: "callout quick-check" },
+    el("p", {}, el("strong", {}, "After the lecture: "), `${ids.length} problems, one for each concept of this lesson. The answer and the reason come after each one.`),
+    box, start);
+  video.addEventListener("ended", () => {
+    if (!start.isConnected) return;
+    start.classList.replace("tonal", "primary");
+    document.getElementById("p-next")?.classList.remove("primary");   // one main action at a time
+    start.focus({ preventScroll: true });
+    node.scrollIntoView({ block: "nearest" });
+  });
+  engine.warmUp();
+  return node;
+}
+
 // ---------- the Practice tab ----------
 export function show() {
   const v = screen({ title: "Practice" });
@@ -297,6 +343,8 @@ export async function register() {
   exam.register();
   hooks.drill = drillHook;
   hooks.derive = deriveHook;
+  hooks.try = tryHook;
+  playerExtras.push(lectureCheck);
   pageFixups.push((body) => liveCells(body));
   stepKinds.push((l, state) => l.concepts.length
     ? { key: "drill", label: "Drills", done: l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0) } : null);

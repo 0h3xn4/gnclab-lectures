@@ -18,7 +18,8 @@ installed). Node and tools/katex (npm ci) render the maths.
 
 The page HTML keeps the lesson text. Parts that only make sense in a
 terminal or notebook become placeholders that the app fills:
-<div class="hook" data-hook="check|derive|drill" data-lesson="mNN.LN">.
+<div class="hook" data-hook="check|derive|drill|try" data-lesson="mNN.LN">
+(try: a quick check after a Read subsection, data-concepts="id,id").
 """
 from __future__ import annotations
 
@@ -156,6 +157,12 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
             code = clean_code(code)
             if lang == "python" and re.search(r"\bcheck\(", code) and "from gnclab import" in code:
                 hooks.append(f'<div class="hook" data-hook="check" data-lesson="{lesson.id}"></div>')
+            elif lang == "python" and "from gnclab import try_it" in code:
+                # quick check after a Read subsection (DID-04): one drill problem per concept
+                ids = [i for args in re.findall(r"try_it\(([^)]*)\)", code)
+                       for i in re.findall(r"[\"']([^\"']+)[\"']", args)]
+                hooks.append(f'<div class="hook" data-hook="try" data-lesson="{lesson.id}" '
+                             f'data-concepts="{html.escape(",".join(ids))}"></div>')
             elif lang == "python" and re.search(r"\bderive\(", code):
                 hooks.append(f'<div class="hook" data-hook="derive" data-lesson="{lesson.id}"></div>')
             elif lang == "python" and kind in ("see", "see-own"):

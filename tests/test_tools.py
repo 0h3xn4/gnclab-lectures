@@ -135,6 +135,7 @@ class CourseBundleTest(unittest.TestCase):
             "# M01 · L3 — Quaternions", "", "**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `x`", "",
             "**After this lesson you can:**", "", "1. Build $q$.", "", "---", "",
             "## Read", "", "Text with $A(q)$.", "",
+            "```python", "from gnclab import try_it", 'try_it("m01.quat-def", "m01.quat-product")   # quick check', "```", "",
             "## See it", "", "```python", "%matplotlib inline", "from gnclab.viz import double_cover", "double_cover()", "```", "",
             "## See it — with your own code", "", "```python", "from workspace import m01_attitude as att", "```", "",
             "## Do it", "", "```python", "from gnclab import check", 'check("m01.L3")', "```", "",
@@ -155,6 +156,8 @@ class CourseBundleTest(unittest.TestCase):
         self.assertIn("This cell runs your own code", page)
         for kind in ("check", "derive", "drill"):
             self.assertEqual(page.count(f'data-hook="{kind}"'), 1, kind)
+        self.assertIn('data-hook="try" data-lesson="m01.L3" data-concepts="m01.quat-def,m01.quat-product"', page)
+        self.assertNotIn("try_it", page)
         self.assertNotIn("gnclab drill", page)
         self.assertNotIn("%matplotlib", page)
         self.assertNotIn("<h1", page)
