@@ -197,3 +197,13 @@ export function goalText(state = load()) {
   if (!goal) return `This week: ${done} min practised.`;
   return `This week: ${done} of ${goal} min practised. ${done >= goal ? "Goal reached." : `${goal - done} min to go.`}`;
 }
+
+// ---------- reflection notes (DID-21), the same field as gnclab's state.json "reflections" ----------
+export function saveReflection(lessonId, text) {
+  const t = String(text || "").trim().slice(0, 2000);
+  change((s) => {
+    s.reflections ||= {};
+    if (t) s.reflections[lessonId] = { text: t, date: today() }; else delete s.reflections[lessonId];
+  });
+  logEvent("reflection", { lesson: lessonId, chars: t.length });
+}
