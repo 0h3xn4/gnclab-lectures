@@ -52,14 +52,16 @@ export function list() {
     el("p", { class: "small muted" }, "Paper and a calculator are fine. Notes and your code are not. It is the same exam as gnclab exam on a computer.")));
   const box = el("section", { class: "pad" });
   const current = openUpTo(state);
-  for (const mod of ctx.course.modules) {
+  const mods = ctx.course.modules;
+  for (const mod of mods) {
     const b = best(mod.id, state);
     const passed = store.examPassed(mod.id, state);
-    box.append(el("button", { class: "card", onclick: () => go(`exam/${mod.id}`) },
+    const closed = current && mods.indexOf(mod) > mods.indexOf(current);   // shown outlined (style.css .locked)
+    box.append(el("button", { class: `card ${closed ? "locked" : ""}`, onclick: () => go(`exam/${mod.id}`) },
       el("div", { class: "row" }, el("span", { class: "m-no" }, `M${modNo(mod.id)}`), el("span", { class: "t grow" }, mod.title),
-        savedRun()?.module === mod.id ? el("span", { class: "small" }, "unfinished")
-          : b == null ? el("span", { class: `small ${current === mod ? "" : "muted"}` }, current === mod ? "next exam" : "not taken")
-          : el("span", { class: `small ${passed ? "ok" : "bad"}` }, `${passed ? "passed" : "best"} ${b.toFixed(1)}`))));
+        savedRun()?.module === mod.id ? el("span", { class: "chip next" }, "unfinished")
+          : b == null ? el("span", { class: `chip ${current === mod ? "next" : ""}` }, current === mod ? "next exam" : "not taken")
+          : el("span", { class: `chip ${passed ? "ok" : "bad"}` }, `${passed ? "passed" : "best"} ${b.toFixed(1)}`))));
   }
   v.append(box);
 }

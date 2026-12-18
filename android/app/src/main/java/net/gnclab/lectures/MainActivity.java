@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(bg);                  // no white or dark flash before the page paints
         if (android.os.Build.VERSION.SDK_INT < 35) {  // from Android 15 the bars are transparent
             getWindow().setStatusBarColor(bg);
-            getWindow().setNavigationBarColor(bg);
+            getWindow().setNavigationBarColor(getColor(light ? R.color.app_nav_light : R.color.app_nav));   // = the tab bar
         }
         // dark icons on the light bars, light icons on the dark ones
         if (android.os.Build.VERSION.SDK_INT >= 30) {

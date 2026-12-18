@@ -71,10 +71,10 @@ export function home() {
   for (const mod of ctx.course.modules) {
     const p = moduleProgress(mod, state);
     const passed = store.examPassed(mod.id, state);
-    list.append(el("button", { class: "card", onclick: () => go(mod.id) },
+    list.append(el("button", { class: `card ${closedBy ? "locked" : ""}`, onclick: () => go(mod.id) },
       el("div", { class: "row" }, el("span", { class: "m-no" }, `M${modNo(mod.id)}`),
         el("span", { class: "t grow" }, mod.title),
-        passed ? el("span", { class: "small ok" }, "exam passed") : null),
+        passed ? el("span", { class: "chip ok" }, "exam passed") : null),
       el("div", { class: "muted small" }, closedBy
         ? `Opens after the Module ${modNo(closedBy.id)} exam · ${mod.lessons.length} lessons`
         : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${Math.round(p.frac * 100)} % done`),

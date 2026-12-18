@@ -152,6 +152,10 @@ function fitBars() {
     css.setProperty("--tabs-total", `${t}px`);
     css.setProperty("--sticky-top", getComputedStyle(bar).position === "sticky" ? `${b}px` : "0px");
   };
+  // The page scrolls under the header: the header takes a tint (style.css .bar.scrolled, M3 top app bar).
+  const tint = () => bar.classList.toggle("scrolled", scrollY > 2);
+  addEventListener("scroll", tint, { passive: true });
+  addEventListener("hashchange", () => requestAnimationFrame(tint));
   const ro = new ResizeObserver(() => requestAnimationFrame(fit));
   ro.observe(bar); ro.observe(tabs);
   addEventListener("resize", fit);

@@ -9,7 +9,7 @@
   function apply(s) {
     s = s === "light" ? "light" : "dark";
     root.dataset.scheme = s;
-    if (meta) meta.content = s === "light" ? "#f4f6fa" : "#10151f";   // = --bg of style.css
+    if (meta) meta.content = s === "light" ? "#f3f4f9" : "#111318";   // = --bg of style.css
   }
   window.gnclabScheme = apply;
   // System bar and cutout insets in CSS px, measured by the app (Android 15+ draws the app
