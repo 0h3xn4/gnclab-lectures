@@ -15,6 +15,9 @@ export const PASS_MARK = 7.0;
 // computer), "written" (this app's exam before version 0.15 of the course; passes stay).
 export const GATE_KINDS = ["exam", "oral", "written"];
 export const STATE_VERSION = 2;
+// A concept is "learned" when it was answered correctly again on a review day, a day or more
+// after the first correct answer: Leitner box 2 or higher (as LEARNED_BOX in gnclab/progress.py).
+export const LEARNED_BOX = 2;
 
 const read = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
