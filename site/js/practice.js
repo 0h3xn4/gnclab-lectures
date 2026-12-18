@@ -81,7 +81,7 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 // ---------- one drill session ----------
 // Asks one problem per concept id, in order. options.record: write the Leitner result.
 // options.feedback false (exams): no result between questions; onDone gets every answer.
-export function drillSession(box, conceptIds, { record = true, feedback = true, title = "", onDone = null } = {}) {
+export function drillSession(box, conceptIds, { record = true, feedback = true, title = "", onDone = null, source = "drill" } = {}) {
   let i = 0, right = 0, scored = 0;
   const results = [];
   const status = statusLine();
@@ -109,7 +109,8 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
       let next = "";
       if (ok !== null && record) {
         const before = store.load().concepts[cid]?.due;
-        next = nextStepText(cid, ok, store.recordConcept(cid, ok), before);
+        const detail = { source, kind: p.kind, given: input.value.trim().slice(0, 200), seconds: Math.round((performance.now() - shown) / 100) / 10 };
+        next = nextStepText(cid, ok, store.recordConcept(cid, ok, undefined, detail), before);
       } else if (ok === null) next = nextStepText(cid, null);
       if (ok !== null) { scored++; right += ok; }
       if (feedback) {
@@ -141,6 +142,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     skipBtn.onclick = async () => { done(null, await engine.skip(p.token)); };
     nextBtn.onclick = () => { i++; ask(); };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkBtn.click(); });
+    const shown = performance.now();
     card.replaceChildren(
       el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length} · ${p.title}`),
       el("p", { class: "prompt" }, p.prompt),
@@ -156,7 +158,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
       skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : "",
       el("p", { class: "small muted" }, "Missed concepts come back tomorrow in the review queue."),
       el("div", { class: "row buttons" },
-        el("button", { class: "btn", onclick: () => drillSession(box, conceptIds, { record, feedback, title, onDone }) }, "Drill again"),
+        el("button", { class: "btn", onclick: () => drillSession(box, conceptIds, { record, feedback, title, onDone, source }) }, "Drill again"),
         el("button", { class: "btn", onclick: () => go("practice") }, "Review queue")));
   }
   ask();
@@ -188,7 +190,7 @@ function tryHook(node) {
   node.append(el("div", { class: "callout quick-check" },
     el("p", {}, el("strong", {}, "Quick check. "), `${n} problem${n > 1 ? "s" : ""} on the part you just read. The answer and the reason come after each one.`),
     box,
-    el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, ids, { title: "Quick check", onDone: (r) => quickDone(box, r) }); } },
+    el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, ids, { title: "Quick check", source: "quick", onDone: (r) => quickDone(box, r) }); } },
       "Try it")));
 }
 
@@ -400,7 +402,7 @@ function lectureCheck(lec, video) {
   const ids = found ? found.lesson.concepts : [];
   if (!ids.length) return null;
   const box = el("div");
-  const start = el("button", { class: "btn tonal", onclick: () => { start.remove(); drillSession(box, ids, { title: "Quick check", onDone: (r) => quickDone(box, r) }); } },
+  const start = el("button", { class: "btn tonal", onclick: () => { start.remove(); drillSession(box, ids, { title: "Quick check", source: "quick", onDone: (r) => quickDone(box, r) }); } },
     "Start the quick check");
   const node = el("section", { class: "callout quick-check" },
     el("p", {}, el("strong", {}, "After the lecture: "), `${ids.length} problems, one for each concept of this lesson. The answer and the reason come after each one.`),
@@ -426,12 +428,25 @@ export function show() {
   if (due.length) {
     const now = due.slice(0, REVIEW_LIMIT);
     review.append(el("p", {}, `${due.length} concept${due.length > 1 ? "s" : ""} due today${due.length > REVIEW_LIMIT ? ` (${REVIEW_LIMIT} now)` : ""}.`),
-      box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review" }); } }, "Start the review"));
+      box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review", source: "review" }); } }, "Start the review"));
   } else {
     const any = Object.keys(state.concepts).length;
     review.append(el("p", { class: "muted" }, any ? "Nothing is due today. Good." : "Drill a lesson first: open a lesson and tap \"Start the drill\". Concepts you drill come back here on review days."));
   }
   v.append(review);
+
+  // Derivations due again (DID-10): derive on paper, check the result on the lesson page.
+  const derivs = store.dueDerivations().map((id) => {
+    const mod = ctx.course.modules.find((m) => m.derivations?.[id]);
+    return mod && { id, mod, d: mod.derivations[id], l: mod.lessons.find((x) => x.id === mod.derivations[id].lesson) };
+  }).filter((x) => x && x.l);
+  if (derivs.length) {
+    v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Derive again"),
+      el("p", { class: "small muted" }, "Derive on paper again, then check your result on the lesson page."),
+      derivs.map(({ id, mod, d, l }) => el("button", { class: "card", onclick: () => go(l.id) },
+        el("div", { class: "muted small" }, `Module ${modNo(mod.id)} · Lesson ${l.n} · ${id.split(".")[1]}`),
+        el("div", { class: "t" }, d.prompt)))));
+  }
 
   // Lessons read but not drilled yet.
   const todo = [];
@@ -452,7 +467,7 @@ export function show() {
       const pool = Object.keys(drilled).filter((c) => conceptInfo(c));
       if (!pool.length) { mixed.replaceChildren(el("p", { class: "small muted" }, "Drill a lesson first. Mixed practice uses the concepts you have drilled.")); return; }
       e.target.remove();
-      drillSession(mixed, interleave(shuffle([...pool, ...pool]).slice(0, 10)), { title: "Mixed" });
+      drillSession(mixed, interleave(shuffle([...pool, ...pool]).slice(0, 10)), { title: "Mixed", source: "mixed" });
     } }, "Start mixed practice")));
   engine.warmUp();
 }

@@ -40,6 +40,7 @@ export function show() {
     const node = s(state);
     if (node) v.append(node);
   }
+  v.append(retentionSection());
   const mods = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
   for (const mod of ctx.course.modules) {
     const p = moduleProgress(mod, state);
@@ -50,4 +51,57 @@ export function show() {
   }
   v.append(mods, backup.card(() => setTimeout(show, TIMING.restoredRefresh)),
     el("p", { class: "foot muted small" }, "Progress stays on this phone. Nothing is sent anywhere."));
+}
+
+// ---------- retention at the delayed test (DID-23), the same rule as gnclab.retention ----------
+// A delayed test is the first answer to a concept on a day after the day of its previous answer.
+// Exam lines are left out (the exam logs only missed drill questions).
+export const MIN_TESTS = 3;
+export function delayedTests(log) {
+  const last = new Map(), seen = new Set(), out = [];
+  for (const ev of log) {
+    if (ev.event !== "drill" || ev.source === "exam" || !ev.concept || !ev.day) continue;
+    const prev = last.get(ev.concept);
+    if (prev && prev < ev.day && !seen.has(ev.concept + "@" + ev.day)) out.push(ev);
+    seen.add(ev.concept + "@" + ev.day);
+    last.set(ev.concept, ev.day);
+  }
+  return out;
+}
+
+export function retention(log) {
+  const lessonOf = new Map();
+  for (const m of ctx.course.modules) for (const l of m.lessons) for (const c of l.concepts) lessonOf.set(c, l);
+  const rows = new Map(), items = new Map();
+  for (const ev of delayedTests(log)) {
+    const l = lessonOf.get(ev.concept);
+    if (!l) continue;
+    const r = rows.get(l.id) || { l, tests: 0, passed: 0 };
+    r.tests++; r.passed += ev.correct ? 1 : 0; rows.set(l.id, r);
+    const key = ev.concept + (ev.kind != null ? ` #${ev.kind}` : "");
+    const it = items.get(key) || { key, tests: 0, passed: 0 };
+    it.tests++; it.passed += ev.correct ? 1 : 0; items.set(key, it);
+  }
+  const rate = (x) => x.passed / x.tests;
+  const weak = (list) => list.filter((x) => x.tests >= MIN_TESTS && x.passed < x.tests).sort((a, b) => rate(a) - rate(b));
+  return { rows: [...rows.values()], weakLessons: weak([...rows.values()]).slice(0, 3), weakItems: weak([...items.values()]).slice(0, 5) };
+}
+
+function retentionSection() {
+  const r = retention(store.readLog());
+  const sec = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Retention"),
+    el("p", { class: "small muted" }, "Delayed tests: your first answer to a concept a day or more after the previous one."));
+  if (!r.rows.length) {
+    sec.append(el("p", { class: "small muted" }, "No delayed tests yet. They start when you review a concept a day or more after you drilled it."));
+    return sec;
+  }
+  const pct = (x) => `${Math.round((100 * x.passed) / x.tests)} %`;
+  sec.append(el("ul", { class: "small retention" }, r.rows.map((x) =>
+    el("li", {}, `M${modNo(x.l.id)} · L${x.l.n} ${x.l.title}: ${x.passed} of ${x.tests} passed (${pct(x)})`))));
+  if (r.weakLessons.length) sec.append(el("p", { class: "small" }, "Weakest lessons (re-read them, then review): ",
+    r.weakLessons.map((x) => `M${modNo(x.l.id)} · L${x.l.n} (${pct(x)})`).join(", "), "."));
+  if (r.weakItems.length) sec.append(el("p", { class: "small muted" }, "Weakest items: ",
+    r.weakItems.map((x) => `${x.key} (${pct(x)})`).join(", "), "."));
+  sec.append(el("p", { class: "small muted" }, `A lesson or item needs ${MIN_TESTS} delayed tests or more to be listed as weak.`));
+  return sec;
 }

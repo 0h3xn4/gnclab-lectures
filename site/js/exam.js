@@ -220,6 +220,12 @@ export function exam(mid) {
   function report(res, seconds) {
     store.recordExam(mid, res.score, res.kind, res.notes,
       { format: res.format, points: res.points, most: res.most, seconds: Math.round(seconds) });
+    // after the exam, never during it (DID-10): what was missed comes back sooner
+    for (const r of res.rows || []) {
+      if (r.points >= r.most) continue;
+      if (r.kind === "drill") store.recordConcept(r.id, false, undefined, { source: "exam" });
+      else if (r.kind === "derive") store.deriveAgain(r.id);
+    }
     const lessonById = new Map(mod.lessons.map((l) => [l.id, l]));
     const nextMod = ctx.course.modules[ctx.course.modules.indexOf(mod) + 1];
     body.replaceChildren(

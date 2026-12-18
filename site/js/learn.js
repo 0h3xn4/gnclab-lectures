@@ -101,10 +101,12 @@ export function home() {
   }
   // Concepts due for review (spaced repetition): a reminder where the day starts (UX audit AUX-18).
   const due = store.dueConcepts().filter((c) => ctx.course.modules.some((m) => m.concepts?.[c])).length;   // as the Practice tab
-  if (due && $("tabs").querySelector('a[data-tab="practice"]:not([hidden])')) {
+  const dueD = store.dueDerivations().filter((d) => ctx.course.modules.some((m) => m.derivations?.[d])).length;
+  if ((due || dueD) && $("tabs").querySelector('a[data-tab="practice"]:not([hidden])')) {
+    const what = [due ? `${due} concept${due > 1 ? "s" : ""}` : "", dueD ? `${dueD} derivation${dueD > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and ");
     v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review"),
       el("button", { class: "card", onclick: () => go("practice") },
-        el("div", { class: "t" }, `${due} concept${due > 1 ? "s" : ""} due today`),
+        el("div", { class: "t" }, `${what} due today`),
         el("div", { class: "muted small" }, "A few minutes. Each review brings a concept up a level."))));
   }
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));

@@ -56,9 +56,12 @@ export function setRead(id, on) {
 }
 
 // One drill answer: the Leitner rule of gnclab/state.py record_concept.
-export function recordConcept(cid, correct, day = today()) {
-  return change((s) => {
+// detail goes into the event log only (DID-23): source, kind, given, seconds.
+export function recordConcept(cid, correct, day = today(), detail = {}) {
+  let boxBefore = 0, wasDue = true;
+  const entry = change((s) => {
     const e = (s.concepts[cid] ||= { box: 0, due: day, right: 0, wrong: 0 });
+    boxBefore = e.box; wasDue = e.due <= day;
     if (correct) {
       e.right += 1;
       if (e.due <= day) {
@@ -71,6 +74,22 @@ export function recordConcept(cid, correct, day = today()) {
     e.last = day;
     return { ...e };
   });
+  logEvent("drill", { day, concept: cid, correct: !!correct, box: entry.box, box_before: boxBefore, was_due: wasDue, ...detail });
+  return entry;
+}
+
+// ---------- event log (DID-23): answers, attempts, time, review results ----------
+// "gnclab:log": a list of events like gnclab's progress/log.jsonl, newest last, at most
+// LOG_MAX (the oldest go first). It is in the backup file.
+export const LOG_KEY = "gnclab:log";
+export const LOG_MAX = 5000;
+export function readLog() {
+  try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export function logEvent(event, fields = {}) {
+  const log = readLog();
+  log.push({ time: new Date().toISOString(), event, day: today(), ...fields });
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-LOG_MAX))); } catch { /* storage full: the log is optional */ }
 }
 
 export function dueConcepts(day = today()) {
@@ -78,12 +97,34 @@ export function dueConcepts(day = today()) {
   return Object.entries(c).filter(([, e]) => e.due <= day).sort((a, b) => (a[1].due < b[1].due ? -1 : 1)).map(([id]) => id);
 }
 
-export function recordDerivation(id, correct) {
+// Spaced review of derivations (DID-10), the same rule as gnclab.state.record_derivation:
+// a solved derivation gets a box and a due date; a wrong try after it was solved, or a
+// missed exam question, sets it back to box 1. Old entries (no box) wait for the next try.
+export function recordDerivation(id, correct, day = today()) {
   change((s) => {
     const e = (s.derivations[id] ||= { tries: 0 });
     e.tries += 1;
-    if (correct) e.done = e.done || today();
+    if (correct) {
+      e.done = e.done || day;
+      if ((e.due || day) <= day) {
+        e.box = Math.min((e.box || 0) + 1, INTERVALS.length - 1);
+        e.due = addDays(day, INTERVALS[e.box]);
+      }
+    } else if (e.done) { e.box = 1; e.due = addDays(day, INTERVALS[1]); }
   });
+  logEvent("derivation", { day, item: id, correct: !!correct });
+}
+
+export function deriveAgain(id, day = today()) {
+  change((s) => {
+    const e = (s.derivations[id] ||= { tries: 0 });
+    e.box = 1; e.due = addDays(day, INTERVALS[1]);
+  });
+}
+
+export function dueDerivations(day = today()) {
+  const d = load().derivations;
+  return Object.entries(d).filter(([, e]) => e.due && e.due <= day).sort((a, b) => (a[1].due < b[1].due ? -1 : 1)).map(([id]) => id);
 }
 
 export function recordGrader(id, passed, total, version) {
