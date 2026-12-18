@@ -222,7 +222,10 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
         rendered = []
         for o in outs:
             if o["type"] == "image":
-                rendered.append(f'<img src="{img_prefix}{o["file"]}" alt="Figure" loading="lazy">')
+                # width and height reserve the figure's space before it loads, so the page
+                # does not jump while the learner reads further down (lazy loading)
+                size = f' width="{o["width"]}" height="{o["height"]}"' if o.get("width") else ""
+                rendered.append(f'<img src="{img_prefix}{o["file"]}" alt="Figure"{size} loading="lazy">')
             elif o["type"] == "text":
                 rendered.append(f'<pre class="out-text">{html.escape(o["text"])}</pre>')
         return (f'<figure class="cell" data-cell="{mm.group(1)}">{code}'

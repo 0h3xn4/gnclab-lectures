@@ -147,12 +147,13 @@ class CourseBundleTest(unittest.TestCase):
 
         def run(cells):
             ran.append(cells)
-            return [[{"type": "text", "text": "hello"}, {"type": "image", "file": "L3-1.png"}]]
+            return [[{"type": "text", "text": "hello"}, {"type": "image", "file": "L3-1.png", "width": 480, "height": 300}]]
         math = []
         page, info = self.bc.lesson_page(L, md, run, math, "course/m01/")
         self.assertEqual(info["work"], "90–120 min")
         self.assertEqual(ran, [["from gnclab.viz import double_cover\ndouble_cover()"]])
-        self.assertIn('<img src="course/m01/L3-1.png"', page)
+        # the size is reserved before the lazy figure loads, so the page does not jump
+        self.assertIn('<img src="course/m01/L3-1.png" alt="Figure" width="480" height="300" loading="lazy">', page)
         self.assertIn("This cell runs your own code", page)
         for kind in ("check", "derive", "drill"):
             self.assertEqual(page.count(f'data-hook="{kind}"'), 1, kind)
@@ -164,6 +165,23 @@ class CourseBundleTest(unittest.TestCase):
         self.assertNotIn("**Read:**", page)
         self.assertEqual([m["tex"] for m in math], ["q", "A(q)"])
         self.assertEqual(info["cells"], 2)
+
+
+class PngSizeTest(unittest.TestCase):
+    """run_cells.png_size reads a figure's size for the <img> width and height."""
+
+    def test_size_of_a_saved_figure(self):
+        try:
+            import run_cells
+        except ImportError as e:      # matplotlib missing
+            raise unittest.SkipTest(str(e))
+        import matplotlib.pyplot as plt
+        fig = plt.figure(figsize=(3, 2))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "f.png"
+            fig.savefig(f, dpi=100)
+            plt.close(fig)
+            self.assertEqual(run_cells.png_size(f), (300, 200))
 
 
 class WorkedExampleTest(unittest.TestCase):
