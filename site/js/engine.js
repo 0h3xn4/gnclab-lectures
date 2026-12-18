@@ -22,7 +22,7 @@ export const getStatus = () => status;
 
 function start() {
   if (worker) return;
-  setStatus({ state: "starting", text: "Starting Python…" });
+  setStatus({ state: "starting", text: "Starting Python (step 1 of 3)…", frac: 0 });
   worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
   worker.onmessage = (e) => {
     const m = e.data;

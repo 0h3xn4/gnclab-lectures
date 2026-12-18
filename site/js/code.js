@@ -7,6 +7,7 @@ import * as store from "./store.js";
 import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
 import { showOutputs, buildControls } from "./practice.js";
+import { busyLine } from "./busy.js";
 
 const stubCache = new Map();
 async function stub(mod) {
@@ -34,9 +35,10 @@ function resultView(r) {
 export async function runChecks(l, mod, box, button) {
   const code = await codeOf(mod);
   if (button) button.disabled = true;
-  const status = el("p", { class: "small muted", role: "status" }, "Starting Python…");
-  box.replaceChildren(status);
-  const off = engine.onStatus((s) => { if (s.text) status.textContent = s.text; });
+  const status = el("p", { class: "small muted" }, "Running the checks…");
+  const busy = busyLine({ replaces: status });
+  box.replaceChildren(status, busy.node);
+  const off = busy.off;
   try {
     const r = await engine.runGrader(l.id, code, needsOf(l));
     if (!r.load_error) store.recordGrader(l.id, r.passed, r.total, `app ${ctx.course.course_version}`);
@@ -130,8 +132,9 @@ function ownCells(body, l, mod) {
       const out = fig.querySelector(".out");
       const controls = el("div", { class: "controls" });
       const status = el("p", { class: "small muted", role: "status" }, "Running…");
-      out.after(status, controls);   // sliders below the figure: the finger does not cover it
-      const off = engine.onStatus((s) => { if (s.text) status.textContent = s.text; });
+      const busy = busyLine({ replaces: status });
+      out.after(busy.node, status, controls);   // sliders below the figure: the finger does not cover it
+      const off = () => { busy.off(); busy.node.remove(); };
       try {
         const r = await engine.runOwnCell(mod.id, await codeOf(mod), cell, needsOf(l));
         showOutputs(out, r.outputs);
