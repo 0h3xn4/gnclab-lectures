@@ -194,6 +194,57 @@ function tryHook(node) {
       "Try it")));
 }
 
+// Recall first (DID-03): one problem per concept from earlier lessons that this lesson uses,
+// before the Read part. Answers count as drill answers (review queue).
+function recallHook(node) {
+  const ids = (node.dataset.concepts || "").split(",").filter((c) => conceptInfo(c));
+  if (!ids.length) return;
+  const box = el("div");
+  const n = ids.length;
+  node.append(el("div", { class: "callout quick-check recall" },
+    el("p", {}, el("strong", {}, "Recall first. "), `${n} problem${n > 1 ? "s" : ""} from earlier lessons that this lesson builds on. Answer from memory.`),
+    el("p", { class: "small muted" }, ids.map((c) => conceptInfo(c).title).join(" · ")),
+    box,
+    el("button", { class: "btn tonal", onclick: (ev) => { ev.target.remove(); drillSession(box, ids, { title: "Recall first", source: "recall", onDone: (r) => recallDone(box, r) }); } },
+      "Start")));
+}
+
+// Entry test (DID-07): one problem per concept of the lesson, before the Read part. A full pass
+// does the drill step and marks the lesson as read; the code exercise stays.
+function entryTest(body, l) {
+  if (!l.concepts.length) return;
+  const state = store.load();
+  if (l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0)) return;   // drill step done
+  const read = body.querySelector(".sec-read");
+  if (!read) return;
+  const box = el("div");
+  const n = l.concepts.length;
+  const card = el("div", { class: "callout entry-test" },
+    el("p", {}, el("strong", {}, "Know this lesson already? "), `Entry test: ${n} problem${n > 1 ? "s" : ""}, one per concept, about 5 minutes. A full pass does the drill step and marks the lesson as read.`),
+    box,
+    el("button", { class: "btn", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Entry test", source: "entry", onDone: (r) => entryDone(box, l, r) }); } },
+      "Take the entry test"));
+  read.querySelector("h2")?.after(card);
+}
+
+function entryDone(box, l, results) {
+  const right = results.filter((r) => r.ok).length;
+  if (right === l.concepts.length) {
+    store.setRead(l.id, true);
+    box.replaceChildren(el("p", { class: "small ok" }, "Entry test passed. The drill step is done and the lesson is marked as read: read only the parts that you need.",
+      l.derivations.length || l.code_in_app || l.has_grader ? " The other steps of this lesson stay." : ""));
+  } else {
+    box.replaceChildren(el("p", { class: "small" }, `${right} of ${l.concepts.length} right. Read the lesson: wrong answers are part of practice, and these concepts come back in your review.`));
+  }
+}
+
+function recallDone(box, results) {
+  const scored = results.filter((r) => r.ok !== null);
+  const right = scored.filter((r) => r.ok).length;
+  box.replaceChildren(el("p", { class: "small" }, scored.length ? `${right} of ${scored.length} right. ` : "",
+    "A wrong answer here is a sign to look back at that lesson part first."));
+}
+
 // The end of a quick check: no score screen with a "Review queue" button, the reading goes on.
 function quickDone(box, results) {
   const scored = results.filter((r) => r.ok !== null);
@@ -207,8 +258,20 @@ function quickDone(box, results) {
 // two. Rounds are practice only: nothing goes into the review queue.
 export const WORKED_ROUNDS = 2;
 
-function workedHook(node) {
+export const STRONG_BOX = 3;   // every concept of the lesson at this level: examples hidden (DID-07)
+export const isStrong = (l, state = store.load()) => l.concepts.length > 0 && l.concepts.every((c) => (state.concepts[c]?.box || 0) >= STRONG_BOX);
+
+function workedHook(node, l) {
   const lessonId = node.dataset.lesson;
+  if (l && isStrong(l)) {
+    // less guidance when results are good: the example stays one tap away
+    const pre = node.querySelector("pre.worked-full");
+    const det = el("details", { class: "worked-hidden" },
+      el("summary", {}, "Worked example (hidden: every concept of this lesson is at level 3 or higher)"));
+    if (pre) det.append(pre);
+    node.replaceChildren(det);
+    return;
+  }
   const box = el("div", { class: "worked-rounds" });
   const start = el("button", { class: "btn tonal" }, "Your turn: new numbers");
   node.prepend(el("p", { class: "small muted" }, el("strong", {}, "Worked example. "),
@@ -481,8 +544,10 @@ export async function register() {
   hooks.derive = deriveHook;
   hooks.try = tryHook;
   hooks.worked = workedHook;
+  hooks.recall = recallHook;
   playerExtras.push(lectureCheck);
   pageFixups.push((body) => liveCells(body));
+  pageFixups.push((body, l) => entryTest(body, l));
   stepKinds.push((l, state) => l.concepts.length
     ? { key: "drill", label: "Drills", done: l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0) } : null);
   stepKinds.push((l, state) => l.derivations.length

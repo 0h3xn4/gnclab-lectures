@@ -18,7 +18,7 @@ installed). Node and tools/katex (npm ci) render the maths.
 
 The page HTML keeps the lesson text. Parts that only make sense in a
 terminal or notebook become placeholders that the app fills:
-<div class="hook" data-hook="check|derive|drill|try|worked" data-lesson="mNN.LN">
+<div class="hook" data-hook="check|derive|drill|try|worked|recall" data-lesson="mNN.LN">
 (try: a quick check after a Read subsection, data-concepts="id,id").
 """
 from __future__ import annotations
@@ -171,6 +171,12 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
                        for i in re.findall(r"[\"']([^\"']+)[\"']", args)]
                 hooks.append(f'<div class="hook" data-hook="try" data-lesson="{lesson.id}" '
                              f'data-concepts="{html.escape(",".join(ids))}"></div>')
+            elif lang == "python" and "from gnclab import recall" in code:
+                # recall first (DID-03): one problem per concept that the lesson builds on
+                from gnclab.drills import prerequisites  # noqa: E402  (the course package)
+                for lid in re.findall(r"recall\(\s*[\"']([^\"']+)[\"']", code):
+                    hooks.append(f'<div class="hook" data-hook="recall" data-lesson="{html.escape(lid)}" '
+                                 f'data-concepts="{html.escape(",".join(prerequisites(lid)))}"></div>')
             elif lang == "python" and "from gnclab import worked_example" in code:
                 # worked example with fading (DID-06): the full example is static text; the
                 # rounds with new numbers run in Python on the phone
