@@ -151,8 +151,12 @@ async function connect() {
   await run(`const b = document.querySelector("figure.cell button"); b.scrollIntoView(); b.click(); return true;`);
   await until(`document.querySelector("figure.cell .controls input[type=range]") && document.querySelector("figure.cell .out img[src^='data:']")`, 300000);
   const before = await run(`return document.querySelector("figure.cell .out img").src.length;`);
+  const rowAt = `return Math.round(document.querySelector("figure.cell .controls").getBoundingClientRect().top + scrollY);`;
+  const rowBefore = await run(rowAt);
   await run(`const r = document.querySelectorAll("figure.cell .controls input[type=range]")[2]; r.value = 150; r.dispatchEvent(new Event("input")); return true;`);
   await until(`document.querySelector("figure.cell .out img").src.length !== ${before}`, 120000);
+  // the new figure has the old one's size: the sliders do not move under the finger
+  if ((await run(rowAt)) !== rowBefore) fail("explorer sliders moved when the figure was redrawn");
   if (!(await run(`const f = document.querySelector("figure.cell .controls").closest("figure");
     return f.querySelector(".out").getBoundingClientRect().bottom <= f.querySelector(".controls").getBoundingClientRect().top + 1;`))) fail("explorer sliders are not below the figure");
   await run(`document.querySelector("figure.cell .controls").scrollIntoView(); return true;`);

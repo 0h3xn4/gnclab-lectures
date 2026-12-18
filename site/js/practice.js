@@ -474,6 +474,8 @@ export async function showOutputs(out, outputs) {
 // lifts. One redraw runs at a time; moves made meanwhile are merged, and the newest values
 // are drawn next. So a slow redraw never builds a queue, and the last picture always shows
 // where the slider stopped.
+// The pictures of one explorer keep one size and its text keeps its number of lines
+// (gnclab_app._capture), so the sliders below do not move under the finger.
 export function buildControls(box, r, out, status) {
   const values = {};
   let busy = false, again = false;
@@ -483,7 +485,8 @@ export function buildControls(box, r, out, status) {
     busy = true;
     // say "Updating" only when a redraw is slow; a fast one would only make it flicker
     const slow = setTimeout(() => { status.textContent = "Updating…"; }, TIMING.slowRedraw);
-    try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); status.textContent = ""; }
+    // keep "Updating…" while more moves wait, so that it does not blink during a drag
+    try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); if (!again) status.textContent = ""; }
     catch (e) { status.replaceChildren(errorBox({ what: "The figure was not updated.", error: e, next: "Move a slider to try again. If it happens again, open the page again." })); }
     clearTimeout(slow);
     busy = false;

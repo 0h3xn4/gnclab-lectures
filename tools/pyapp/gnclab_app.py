@@ -171,28 +171,55 @@ def check_derivation(item_id: str, expr: str) -> dict:
 _explorers: dict[str, tuple] = {}
 
 
-def _capture(fn, kwargs: dict) -> list[dict]:
-    """Run fn and return its printed text and figures, in order."""
+def _png(fig, state: dict | None) -> bytes:
+    """The figure as PNG. With ``state`` (one per live explorer), the picture keeps one size
+    while a slider moves (the course's gnclab.viz._render_png: a box that only grows), so the
+    sliders below it do not jump. Course versions without it: savefig with "tight"."""
+    try:
+        from gnclab.viz import _render_png
+    except ImportError:
+        _render_png = None
+    if state is not None and _render_png is not None:
+        return _render_png(fig, state, dpi=90)[0]
+    img = io.BytesIO()
+    fig.savefig(img, format="png", dpi=90, bbox_inches="tight")
+    return img.getvalue()
+
+
+def _capture(fn, kwargs: dict, state: dict | None = None) -> list[dict]:
+    """Run fn and return its printed text and figures, in order. ``state`` keeps the picture
+    sizes and text lengths of a live explorer between redraws (see _png)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     outs: list[dict] = []
     buf = io.StringIO()
+    n_img = n_txt = 0
 
     def flush():
+        nonlocal n_txt
         text = buf.getvalue()
         if text.strip():
-            outs.append({"type": "text", "text": text.rstrip()})
+            text = text.rstrip()
+            if state is not None:       # pad to the most lines so far: what is below stays put
+                lines = state.setdefault("lines", {})
+                n = text.count("\n")
+                lines[n_txt] = max(lines.get(n_txt, 0), n)
+                text += "\n" * (lines[n_txt] - n)
+                n_txt += 1
+            outs.append({"type": "text", "text": text})
         buf.seek(0)
         buf.truncate()
 
     def show(*_a, **_k):
+        nonlocal n_img
         flush()
         for num in plt.get_fignums():
-            img = io.BytesIO()
-            plt.figure(num).savefig(img, format="png", dpi=90, bbox_inches="tight")
-            outs.append({"type": "image", "png": base64.b64encode(img.getvalue()).decode()})
+            sub = None if state is None else state.setdefault("figures", {}).setdefault(n_img, {})
+            png = _png(plt.figure(num), sub)
+            outs.append({"type": "image", "png": base64.b64encode(png).decode()})
+            n_img += 1
         plt.close("all")
 
     old_show = plt.show
@@ -226,19 +253,20 @@ def run_cell(code: str, namespace_key: str = "cell") -> dict:
         return {"outputs": outs, "controls": []}
     fn, controls = found[0]
     token = f"x{next(_count)}"
-    _explorers[token] = (fn, controls)
+    state: dict = {}
+    _explorers[token] = (fn, controls, state)
     values = {name: c.value for name, c in controls.items()}
     return {"token": token, "controls": [c.spec(name) for name, c in controls.items()],
-            "outputs": outs + _capture(fn, values)}
+            "outputs": outs + _capture(fn, values, state)}
 
 
 def update_explorer(token: str, values: dict) -> dict:
-    fn, controls = _explorers[token]
+    fn, controls, state = _explorers[token]
     kwargs = {}
     for name, c in controls.items():
         v = values.get(name, c.value)
         kwargs[name] = bool(v) if c.kind == "bool" else int(v) if c.kind == "int" else float(v)
-    return {"outputs": _capture(fn, kwargs)}
+    return {"outputs": _capture(fn, kwargs, state)}
 
 
 # ---------------------------------------------------------------- code exercises (graders)
