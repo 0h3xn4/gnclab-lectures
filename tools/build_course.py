@@ -326,6 +326,11 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
     rev = subprocess.run(["git", "-C", str(course), "describe", "--tags", "--always"],
                          capture_output=True, text=True).stdout.strip()
     data = {"course_version": __version__, "course_rev": rev, "modules": []}
+    try:   # where each concept is taught (DID-13); older courses have no map
+        from gnclab.sections import concept_sections  # noqa: E402
+        where = concept_sections()
+    except ImportError:
+        where = {}
     pages: list[tuple[Path, str]] = []
     math: list = []
     problems = []
@@ -365,7 +370,8 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
         data["modules"].append({
             "id": mid, "title": mod.title, "workspace": workspace, "summary": mod.summary, "weeks": mod.weeks,
             "hardware": mod.hardware, "lessons": lessons, "project": project,
-            "concepts": {cid: {"title": c.title} for cid, c in mod.concepts.items()},
+            "concepts": {cid: {"title": c.title, **({"section": where[cid][1]} if cid in where else {})}
+                         for cid, c in mod.concepts.items()},
             "derivations": {d.id: {"lesson": d.lesson, "prompt": d.prompt, "symbols": d.symbols,
                                    "mode": d.mode} for d in mod.derivations.values()},
         })

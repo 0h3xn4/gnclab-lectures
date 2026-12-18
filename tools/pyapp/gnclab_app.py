@@ -162,7 +162,8 @@ def check_derivation(item_id: str, expr: str) -> dict:
         return {"ok": True, "recorded": True, "message": "Correct."}
     hint = " (Exact mode: give the truncated polynomial, not the closed form.)" if item.mode == "exact" else ""
     return {"ok": False, "recorded": True,
-            "message": f"Not equal to the expected result. Check signs, factors of 2 and the convention.{hint}"}
+            "message": f"Not equal to the expected result. Check signs, factors of 2 and the convention.{hint} "
+                       "A wrong try is a normal step: try again, there is no penalty."}
 
 
 # ---------------------------------------------------------------- explorers ("See it" cells)

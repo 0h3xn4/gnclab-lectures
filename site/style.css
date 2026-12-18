@@ -469,3 +469,4 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
 .hook.worked > :first-child { margin-top: 0; }
 .hook.worked pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .worked-step { margin: .5rem 0; }
+.next-step { margin-top: .25rem; }
