@@ -210,6 +210,11 @@ export const hooks = {
     node.append(el("div", { class: "callout" }, "Drills come with the practice update. On a computer: ",
       el("code", {}, `gnclab drill ${l.id}`), "."));
   },
+  try(node) {
+    const ids = (node.dataset.concepts || "").split(",").filter(Boolean);
+    node.append(el("div", { class: "callout" }, el("strong", {}, "Quick check. "), "On a computer: ",
+      ...ids.flatMap((c, k) => [k ? ", " : "", el("code", {}, `gnclab drill ${c}`)]), "."));
+  },
 };
 export const pageFixups = [];   // (container, lesson, module) => void, after the page is shown
 
