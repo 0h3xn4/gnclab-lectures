@@ -1,6 +1,6 @@
 // Learn tab: course home, module page, lesson page, project brief.
 import { ctx, go, screen } from "./app.js";
-import { $, el, bar, srOnly, fmt, modNo, APP_NAME } from "./util.js";
+import { $, el, bar, srOnly, fmt, modNo, APP_NAME, today } from "./util.js";
 import * as store from "./store.js";
 import { TIMING } from "./theme.js";
 import { errorBox } from "./errors.js";
@@ -9,11 +9,14 @@ import { errorBox } from "./errors.js";
 // Each lesson has steps. A step that the app cannot offer yet is left out.
 export const stepKinds = [];   // extra steps registered by other screens: (lesson, state) => step | null
 
+// The steps of a lesson. "Read" and "Lecture" are marks (mark: true): they show where you
+// are, but progress counts only the steps with a test result (drills, derivations, code), as
+// on the computer (DID-16).
 export function lessonSteps(l, state = store.load()) {
   const s = state.lessons[l.id] || {};
-  const steps = [{ key: "read", label: "Read", done: !!s.read }];
+  const steps = [{ key: "read", label: "Read", done: !!s.read, mark: true }];
   const lec = ctx.lectureById.get(l.id);
-  if (lec) steps.push({ key: "watch", label: "Lecture", done: !!store.watch.get(l.id).done });
+  if (lec) steps.push({ key: "watch", label: "Lecture", done: !!store.watch.get(l.id).done, mark: true });
   for (const kind of stepKinds) {
     const st = kind(l, state);
     if (st) steps.push(st);
@@ -21,19 +24,58 @@ export function lessonSteps(l, state = store.load()) {
   return steps;
 }
 
-const stepIcons = (steps) => el("span", { class: "steps" },
-  steps.map((s) => el("span", { class: `step ${s.done ? "done" : ""}`, title: `${s.label}${s.done ? ": done" : ""}` }, s.label, s.done ? srOnly(" done") : null)));
+export const testSteps = (l, state = store.load()) => lessonSteps(l, state).filter((s) => !s.mark);
 
-export function moduleProgress(mod, state = store.load()) {
-  let done = 0, total = 0;
-  for (const l of mod.lessons) for (const s of lessonSteps(l, state)) { total++; done += s.done; }
-  return { done, total, frac: total ? done / total : 0 };
+// Status of a lesson from test results only, as gnclab/progress.py lesson_mark (DID-17):
+//   learned:   every test step done, and every concept passed again after a delay (box >= 2);
+//   practised: every test step done once, a review is still to come;
+//   started:   some work recorded;  new: nothing yet.
+// due: concepts of the lesson whose review date has come; reviewOn: the first review date of a
+// concept that is not learned yet.
+export function lessonState(l, state = store.load()) {
+  const tests = testSteps(l, state);
+  const day = today();
+  const entries = l.concepts.map((c) => state.concepts[c]).filter(Boolean);
+  const due = entries.filter((e) => e.due <= day).length;
+  const waiting = entries.filter((e) => e.box < store.LEARNED_BOX).map((e) => e.due).sort();
+  const practised = tests.length > 0 && tests.every((s) => s.done);
+  const learned = practised && l.concepts.every((c) => (state.concepts[c]?.box || 0) >= store.LEARNED_BOX);
+  const started = entries.length > 0 || tests.some((s) => s.done) || l.derivations?.some((d) => state.derivations[d]?.tries);
+  return { mark: learned ? "learned" : practised ? "practised" : started ? "started" : "new",
+           due, reviewOn: waiting[0] || null, tests: tests.length };
 }
 
+const STATE_WORDS = { learned: "Learned", practised: "Practised" };
+// One chip for the status after a delay: "Review due" wins over the rest.
+function stateChip(st) {
+  if (st.due) return el("span", { class: "chip next" }, "Review due");
+  if (STATE_WORDS[st.mark]) return el("span", { class: `chip ${st.mark === "learned" ? "ok" : ""}`,
+    title: st.mark === "learned" ? "Every concept passed again after a delay" : "Every step done once; a review is still to come" }, STATE_WORDS[st.mark]);
+  return null;
+}
+
+const stepIcons = (steps, st = null) => el("span", { class: "steps" },
+  steps.map((s) => el("span", { class: `step ${s.done ? "done" : ""} ${s.mark ? "mark" : ""}`, title: `${s.label}${s.done ? ": done" : ""}` }, s.label, s.done ? srOnly(" done") : null)),
+  st ? stateChip(st) : null);
+
+// Progress of a module: the share of test steps done, and the lessons learned.
+export function moduleProgress(mod, state = store.load()) {
+  let done = 0, total = 0, learned = 0;
+  for (const l of mod.lessons) {
+    for (const s of testSteps(l, state)) { total++; done += s.done; }
+    if (lessonState(l, state).mark === "learned") learned++;
+  }
+  return { done, total, frac: total ? done / total : 0, learned };
+}
+
+// The first lesson with a test step not done. A lesson without test steps here (e.g. the C
+// build of Module 10, or no Python engine) falls back to its Read mark, so it does not block.
 function nextLesson(state) {
   for (const mod of ctx.course.modules)
-    for (const l of mod.lessons)
-      if (lessonSteps(l, state).some((s) => !s.done)) return { l, mod };
+    for (const l of mod.lessons) {
+      const tests = testSteps(l, state);
+      if (tests.length ? tests.some((s) => !s.done) : !state.lessons[l.id]?.read) return { l, mod };
+    }
   return null;
 }
 
@@ -55,7 +97,7 @@ export function home() {
         el("div", { class: "muted small" }, `Module ${modNo(nxt.mod.id)} · Lesson ${nxt.l.n}`),
         el("div", { class: "t" }, nxt.l.title),
         at && at.k > 0 ? el("div", { class: "muted small" }, `Last time: part ${at.k + 1} of ${at.n}, ${at.title}`) : null,
-        stepIcons(steps))));
+        stepIcons(steps, lessonState(nxt.l, state)))));
   }
   // Concepts due for review (spaced repetition): a reminder where the day starts (UX audit AUX-18).
   const due = store.dueConcepts().filter((c) => ctx.course.modules.some((m) => m.concepts?.[c])).length;   // as the Practice tab
@@ -77,7 +119,7 @@ export function home() {
         passed ? el("span", { class: "chip ok" }, "exam passed") : null),
       el("div", { class: "muted small" }, closedBy
         ? `Opens after the Module ${modNo(closedBy.id)} exam · ${mod.lessons.length} lessons`
-        : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${Math.round(p.frac * 100)} % done`),
+        : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${p.learned} learned · ${Math.round(p.frac * 100)} % practised`),
       bar(p.frac, `Module ${modNo(mod.id)} progress`)));
     if (!passed && !closedBy) closedBy = mod;
   }
@@ -93,14 +135,14 @@ export function module(id) {
   v.append(el("section", { class: "pad" },
     el("h2", {}, mod.title),
     el("p", { class: "muted" }, mod.summary),
-    el("div", { class: "muted small" }, `About ${mod.weeks} weeks · ${p.done}/${p.total} steps done`),
+    el("div", { class: "muted small" }, `About ${mod.weeks} weeks · ${p.learned}/${mod.lessons.length} lessons learned · ${p.done}/${p.total} test steps done`),
     bar(p.frac, "Module progress")));
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Lessons"));
   for (const l of mod.lessons) {
     list.append(el("button", { class: "card", onclick: () => go(l.id) },
       el("div", { class: "t" }, `${l.n}. ${l.title}`),
       el("div", { class: "muted small" }, `Read ~${l.minutes_read} min${l.work ? ` · work ${l.work}` : ""}`),
-      stepIcons(lessonSteps(l, state))));
+      stepIcons(lessonSteps(l, state), lessonState(l, state))));
   }
   v.append(list);
   const more = el("section", { class: "pad" });
@@ -134,14 +176,14 @@ export function tree(hash) {
     const open = mod.id === m[1];
     const item = el("li", {}, el("a", { href: `#${mod.id}`, class: `tree-mod ${open ? "open" : ""}`, "aria-current": open && !cur ? "page" : null },
       el("span", { class: "m-no" }, `M${modNo(mod.id)}`), el("span", { class: "grow" }, mod.title),
-      el("span", { class: "muted small" }, closedBy ? "" : `${Math.round(p.frac * 100)} %`),
+      el("span", { class: "muted small" }, closedBy ? "" : `${Math.round(p.frac * 100)} %`, closedBy ? null : srOnly(" practised")),
       closedBy ? srOnly(` (opens after the Module ${modNo(closedBy.id)} exam)`) : null));
     if (open) {
       item.append(el("ul", {}, mod.lessons.map((l) => {
-        const done = lessonSteps(l, state).every((s) => s.done);
+        const done = lessonState(l, state).mark === "learned";
         return el("li", {}, el("a", { href: `#${l.id}`, class: "tree-lesson", "aria-current": l.id === cur ? "page" : null },
           el("span", { class: "grow" }, `${l.n}. ${l.title}`),
-          done ? el("span", { class: "tick ok", "aria-hidden": "true" }, "✓") : null, done ? srOnly(" (done)") : null));
+          done ? el("span", { class: "tick ok", "aria-hidden": "true" }, "✓") : null, done ? srOnly(" (learned)") : null));
       })));
     }
     list.append(item);
