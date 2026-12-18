@@ -158,7 +158,8 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
     for heading, body in sections:
         kind = section_kind(heading)
         body = "\n".join(ln for ln in body.split("\n") if ln.strip() != "---"
-                          and "`gnclab selfcheck " not in ln)   # the app has its own Check yourself
+                          and "`gnclab selfcheck " not in ln and "`gnclab reflect " not in ln
+                          and not ln.startswith("After the lesson (optional):"))   # the app has its own UI
         hooks: list[str] = []
 
         def code_sub(mm):

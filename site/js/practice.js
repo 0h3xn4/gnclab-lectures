@@ -278,6 +278,24 @@ function selfCheck(body, l) {
   });
 }
 
+// One optional reflection question after a lesson (DID-21): saved on the phone (state field
+// reflections, as gnclab), never graded, shown again when a review asks this lesson.
+export const REFLECT_Q = "What was hardest in this lesson, and what will you do about it?";
+function reflection(body, l) {
+  const sec = body.querySelector(".sec-check");
+  if (!sec) return;
+  const old = store.load().reflections?.[l.id];
+  const area = el("textarea", { class: "answer selfcheck-input", rows: 3, "aria-label": REFLECT_Q, placeholder: "Optional, only on this phone, never graded" });
+  area.value = old?.text || "";
+  const msg = el("p", { class: "small muted", role: "status" }, old ? `Saved on ${old.date}.` : "");
+  const save = el("button", { class: "btn" }, "Save note");
+  save.onclick = () => {
+    store.saveReflection(l.id, area.value);
+    msg.textContent = area.value.trim() ? "Saved. It comes back at your next review of this lesson." : "Note removed.";
+  };
+  sec.append(el("div", { class: "callout reflect" }, el("p", {}, el("strong", {}, "After the lesson (optional). "), REFLECT_Q), area, el("div", { class: "row" }, save), msg));
+}
+
 function recallDone(box, results) {
   const scored = results.filter((r) => r.ok !== null);
   const right = scored.filter((r) => r.ok).length;
@@ -530,7 +548,10 @@ export function show() {
   const review = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review queue"));
   if (due.length) {
     const now = due.slice(0, REVIEW_LIMIT);
+    const notes = store.load().reflections || {};
+    const noted = [...new Set(now.map((c) => conceptInfo(c)?.lesson).filter((l) => l && notes[l.id]))];
     review.append(el("p", {}, `${due.length} concept${due.length > 1 ? "s" : ""} due today${due.length > REVIEW_LIMIT ? ` (${REVIEW_LIMIT} now)` : ""}.`),
+      noted.length ? el("ul", { class: "small reflect-notes" }, noted.map((l) => el("li", {}, `Your note on ${l.id} (${notes[l.id].date}): ${notes[l.id].text}`))) : "",
       box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review", source: "review" }); } }, "Start the review"));
   } else {
     const any = Object.keys(state.concepts).length;
@@ -589,6 +610,7 @@ export async function register() {
   pageFixups.push((body) => liveCells(body));
   pageFixups.push((body, l) => entryTest(body, l));
   pageFixups.push((body, l) => selfCheck(body, l));
+  pageFixups.push((body, l) => reflection(body, l));
   stepKinds.push((l, state) => l.concepts.length
     ? { key: "drill", label: "Drills", done: l.concepts.every((c) => (state.concepts[c]?.right || 0) > 0) } : null);
   stepKinds.push((l, state) => l.derivations.length
