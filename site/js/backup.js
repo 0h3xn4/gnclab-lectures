@@ -7,7 +7,7 @@ import * as store from "./store.js";
 import { errorBox } from "./errors.js";
 
 export const FORMAT = "gnclab-app-progress";
-const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open", "gnclab:pos"];   // other things worth keeping
+const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open", "gnclab:pos", "gnclab:log"];   // other things worth keeping
 
 export function snapshot() {
   const extra = {};

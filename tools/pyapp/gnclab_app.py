@@ -41,15 +41,15 @@ def new_problem(concept_id: str, seed: int | None = None) -> dict:
     """A fresh problem of a concept. Returns what the learner sees and a token."""
     concept = content.concept(concept_id)
     rng = np.random.default_rng(seed)
-    gen = concept.generators[int(rng.integers(0, len(concept.generators)))]
-    p = gen(rng)
+    kind = int(rng.integers(0, len(concept.generators)))
+    p = concept.generators[kind](rng)
     size = int(np.atleast_1d(p.answer).size)
     token = f"p{next(_count)}-{secrets.token_hex(4)}"
     _problems[token] = p
     if len(_problems) > 200:
         _problems.pop(next(iter(_problems)))
     each = " for each component" if size > 1 else ""
-    return {"token": token, "concept": concept.id, "title": concept.title, "prompt": p.prompt,
+    return {"token": token, "concept": concept.id, "kind": kind, "title": concept.title, "prompt": p.prompt,
             "size": size, "unit": p.unit, "accepted": answers.tolerance_text(p.atol, p.rtol, p.unit) + each}
 
 
