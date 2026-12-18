@@ -27,6 +27,8 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* scrollIntoView keeps things clear of the sticky header and the tab bar */
+html { scroll-padding: var(--sticky-top) 0 calc(var(--tabs-total) + var(--gap)); }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 body { padding-bottom: var(--tabs-total); }
@@ -174,6 +176,7 @@ h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
 input.answer { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; flex: 1; min-width: 10rem; }
 .derive-item { border-top: 1px solid var(--line); padding: .6rem 0; }
 .derive-item:first-child { border-top: 0; }
+.feedback:empty { display: none; }
 .controls { display: grid; gap: .5rem; margin: .5rem 0; }
 .ctl { display: grid; gap: .2rem; }
 .ctl.row { display: flex; min-height: var(--target); }

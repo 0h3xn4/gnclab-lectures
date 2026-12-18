@@ -106,7 +106,12 @@ async function connect() {
   await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
   await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "Skip").click(); return true;`);
   await until(`/Skipped, not scored/.test(document.querySelector(".drill").innerText) && /Why:/.test(document.querySelector(".drill").innerText)`);
-  await run(`document.querySelector(".hook[data-hook=drill]").scrollIntoView(); return true;`);
+  // Feedback away from the hand (UX audit AUX-08): the result is above the buttons and in view.
+  await sleep(600);
+  // (plain numbers: a DOMRect comes back from DevTools as {})
+  const fb = await run(`const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+    return { result: g(".drill .result"), buttons: g(".drill .buttons").top, tabs: g("#tabs").top, bar: g(".bar").bottom };`);
+  if (!(fb.result.bottom <= fb.buttons + 1 && fb.result.top >= fb.bar - 1 && fb.result.bottom <= fb.tabs + 1)) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(fb)}`);
   shot("3-drill");
 
   // Derivation UI: a wrong result is refused and recorded as a try.
@@ -126,6 +131,8 @@ async function connect() {
   const before = await run(`return document.querySelector("figure.cell .out img").src.length;`);
   await run(`const r = document.querySelectorAll("figure.cell .controls input[type=range]")[2]; r.value = 150; r.dispatchEvent(new Event("input")); return true;`);
   await until(`document.querySelector("figure.cell .out img").src.length !== ${before}`, 120000);
+  if (!(await run(`const f = document.querySelector("figure.cell .controls").closest("figure");
+    return f.querySelector(".out").getBoundingClientRect().bottom <= f.querySelector(".controls").getBoundingClientRect().top + 1;`))) fail("explorer sliders are not below the figure");
   await run(`document.querySelector("figure.cell .controls").scrollIntoView(); return true;`);
   shot("5-explorer");
 
