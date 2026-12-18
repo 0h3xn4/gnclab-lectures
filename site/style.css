@@ -7,7 +7,6 @@
   --field-line: #637089;     /* input borders: 3:1 against the field and the card */
   --nav: #0c1119;            /* tab bar */
   --callout: #142033; --callout-line: #24406a;
-  --chip-warn: #5a3b12;
   --figure: #fff;            /* lesson figures are drawn on white */
   --video: #000;
   --scrim: rgb(0 0 0 / .6);  /* behind a dialog */
@@ -27,8 +26,14 @@
   --bar-h: 3.4rem;   /* header height without the status bar (at least) */
   /* As drawn: header and tab bar with the system insets. They grow with large system text,
      so app.js measures them and sets these; sticky parts start at --sticky-top. */
-  --bar-total: calc(var(--bar-h) + env(safe-area-inset-top));
-  --tabs-total: calc(var(--tabs-h) + env(safe-area-inset-bottom));
+  /* System bars and camera cutout (edge-to-edge, Android 15+): the larger of what WebView
+     reports and what the app measured (scheme.js sets --sys-inset-*; old WebViews report 0). */
+  --inset-t: max(env(safe-area-inset-top), var(--sys-inset-t, 0px));
+  --inset-r: max(env(safe-area-inset-right), var(--sys-inset-r, 0px));
+  --inset-b: max(env(safe-area-inset-bottom), var(--sys-inset-b, 0px));
+  --inset-l: max(env(safe-area-inset-left), var(--sys-inset-l, 0px));
+  --bar-total: calc(var(--bar-h) + var(--inset-t));
+  --tabs-total: calc(var(--tabs-h) + var(--inset-b));
   --sticky-top: var(--bar-total);
   color-scheme: dark;
 }
@@ -43,7 +48,6 @@
   --field: #eaeef4; --field-line: #7a8597;
   --nav: #ffffff;
   --callout: #e6f0fb; --callout-line: #a9c6ea;
-  --chip-warn: #fbe7c4;
   --figure: #fff;
   --video: #000;
   --scrim: rgb(0 0 0 / .45);
@@ -56,7 +60,7 @@
 html { scroll-padding: var(--sticky-top) 0 calc(var(--tabs-total) + var(--gap)); }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-body { padding-bottom: var(--tabs-total); }
+body { padding-bottom: var(--tabs-total); padding-left: var(--inset-l); padding-right: var(--inset-r); }
 button, select, input, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .88em;
@@ -65,7 +69,7 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: .5
 pre code { background: none; padding: 0; font-size: inherit; }
 
 .bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: .5rem;
-  min-height: var(--bar-total); padding: env(safe-area-inset-top) 1rem 0;
+  min-height: var(--bar-total); padding: var(--inset-t) 1rem 0;
   background: var(--bg); border-bottom: 1px solid var(--line); }
 /* a long title (or large system text) wraps to a second line instead of losing its end */
 .bar h1 { font-size: 1.1rem; line-height: 1.25; margin: 0; padding: .3rem 0; flex: 1; min-width: 0; overflow-wrap: anywhere;
@@ -84,10 +88,9 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .where { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .where[hidden] { display: none; }
 .recap .steps { margin: .3rem 0 .6rem; }
-.net { font-size: .75rem; background: var(--chip-warn); color: var(--warn); padding: .1rem .5rem; border-radius: 1rem; }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; background: var(--nav);
-  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  border-top: 1px solid var(--line); padding: 0 var(--inset-r) var(--inset-b) var(--inset-l); }
 .tabs a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
   min-height: var(--tabs-h); padding: .3rem .1rem; color: var(--muted); text-decoration: none; font-size: var(--fs-label); }
 .tabs .tl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -112,16 +115,16 @@ main { max-width: 900px; margin: 0 auto; outline: none; }
    expanded (>= 840 px): the rail, and the course tree next to a lesson, module or lecture. */
 .tree { display: none; }
 @media (min-width: 600px) {
-  body { padding-bottom: 0; padding-left: calc(var(--rail-w) + env(safe-area-inset-left)); }
-  .tabs { top: 0; right: auto; width: calc(var(--rail-w) + env(safe-area-inset-left)); flex-direction: column; justify-content: flex-start;
+  body { padding-bottom: 0; padding-left: calc(var(--rail-w) + var(--inset-l)); }
+  .tabs { top: 0; right: auto; width: calc(var(--rail-w) + var(--inset-l)); flex-direction: column; justify-content: flex-start;
     gap: var(--space-1); border-top: 0; border-right: 1px solid var(--line); overflow-y: auto;
-    padding: calc(env(safe-area-inset-top) + var(--space-2)) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    padding: calc(var(--inset-t) + var(--space-2)) 0 var(--inset-b) var(--inset-l); }
   .tabs a { flex: none; flex-direction: column; gap: .1rem; min-height: 3.5rem; }
   .tabs .tl { white-space: normal; text-align: center; overflow-wrap: anywhere; }
 }
 @media (min-width: 840px) {
   body[data-tree] .tree { display: block; position: fixed; z-index: 1; top: var(--bar-total); bottom: 0;
-    left: calc(var(--rail-w) + env(safe-area-inset-left)); width: var(--tree-w); overflow-y: auto;
+    left: calc(var(--rail-w) + var(--inset-l)); width: var(--tree-w); overflow-y: auto;
     background: var(--bg); border-right: 1px solid var(--line); padding: var(--space-2) 0 var(--space-3); }
   body[data-tree] main { margin-left: var(--tree-w); margin-right: auto; }
 }
@@ -294,7 +297,7 @@ table.report th { color: var(--muted); font-weight: 600; }
 /* figures at full size (zoom.js) */
 .lesson img.zoomable { cursor: zoom-in; box-shadow: inset 0 0 0 1px var(--line); }
 .zoom { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: flex; flex-direction: column;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  padding: var(--inset-t) var(--inset-r) var(--inset-b) var(--inset-l); }
 .zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem 1rem;
   border-bottom: 1px solid var(--line); }
 .zoom-area { flex: 1; overflow: auto; padding: 8px; -webkit-overflow-scrolling: touch; }

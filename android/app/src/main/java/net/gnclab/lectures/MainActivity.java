@@ -2,7 +2,6 @@ package net.gnclab.lectures;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
@@ -104,7 +103,8 @@ public class MainActivity extends Activity {
                 fullView = v; fullCallback = cb;
                 root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 web.setVisibility(View.GONE);
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                // no orientation lock (UX audit AUX-21): the player fits portrait and landscape,
+                // and split screen or a large screen would ignore or letterbox a lock
                 setSystemBars(false);
                 updateBack();
             }
@@ -115,7 +115,6 @@ public class MainActivity extends Activity {
                 root.removeView(fullView);
                 fullView = null;
                 web.setVisibility(View.VISIBLE);
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 setSystemBars(true);
                 applyScheme();                          // the bar icon colours again
                 if (fullCallback != null) fullCallback.onCustomViewHidden();
@@ -126,6 +125,17 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(chrome);
         web.addJavascriptInterface(new Files(), "GnclabFiles");
         web.addJavascriptInterface(new SystemInfo(), "GnclabSystem");
+        // Android 15+ draws the app edge-to-edge: tell the page the system bar and cutout
+        // insets (UX audit AUX-24). Older versions keep the bars outside the app window.
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                float d = getResources().getDisplayMetrics().density;
+                insetsCss = Math.round(i.top / d) + "," + Math.round(i.right / d) + "," + Math.round(i.bottom / d) + "," + Math.round(i.left / d);
+                web.evaluateJavascript("window.gnclabInsets && window.gnclabInsets(" + insetsCss + ")", null);
+                return insets;
+            });
+        }
         applyScheme();
 
         if (state != null) web.restoreState(state);
@@ -157,9 +167,14 @@ public class MainActivity extends Activity {
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
     }
 
+    private volatile String insetsCss = "0,0,0,0";   // top,right,bottom,left in CSS px
+
     final class SystemInfo {
         @JavascriptInterface
         public String scheme() { return light() ? "light" : "dark"; }
+
+        @JavascriptInterface
+        public String insets() { return insetsCss; }
     }
 
     @SuppressWarnings("deprecation")
@@ -275,28 +290,36 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         Uri uri = (result == RESULT_OK && data != null) ? data.getData() : null;
+        // The file is read or written on a background thread (up to 20 MB; UX audit AUX-22);
+        // reply() hands the result to the page on the UI thread.
         if (request == SAVE_FILE) {
             String text = pendingSave;
             pendingSave = null;
             if (uri == null || text == null) { reply("save", false, "cancelled"); return; }
-            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-                out.write(text.getBytes(StandardCharsets.UTF_8));
-                reply("save", true, "");
-            } catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
+            new Thread(() -> {
+                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                    out.write(text.getBytes(StandardCharsets.UTF_8));
+                    reply("save", true, "");
+                } catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
+            }, "gnclab-save").start();
         } else if (request == OPEN_FILE) {
             if (uri == null) { reply("open", false, "cancelled"); return; }
-            try (InputStream in = getContentResolver().openInputStream(uri)) {
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                byte[] b = new byte[8192];
-                int n, total = 0;
-                while ((n = in.read(b)) > 0) {
-                    total += n;
-                    if (total > 20_000_000) throw new IOException("file too large");
-                    buf.write(b, 0, n);
-                }
-                reply("open", true, buf.toString("UTF-8"));
-            } catch (IOException | RuntimeException e) { reply("open", false, String.valueOf(e.getMessage())); }
+            new Thread(() -> readFile(uri), "gnclab-open").start();
         }
+    }
+
+    private void readFile(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n, total = 0;
+            while ((n = in.read(b)) > 0) {
+                total += n;
+                if (total > 20_000_000) throw new IOException("file too large");
+                buf.write(b, 0, n);
+            }
+            reply("open", true, buf.toString("UTF-8"));
+        } catch (IOException | RuntimeException e) { reply("open", false, String.valueOf(e.getMessage())); }
     }
 
     // ---------- the in-app file server ----------

@@ -184,8 +184,43 @@ jobs:
           path: apk-test/
           retention-days: 14
 
+  # Android 15 draws the app edge-to-edge (targetSdk 35): header, tabs and content must stay
+  # clear of the system bars and the camera cutout (UX audit AUX-24). Short test.
+  edge-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6G
+          script: tools/apk_emulator_test.sh dist/ADCS-Academy-debug.apk apk-edge tools/apk_edge_test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk-edge-screens
+          path: apk-edge/
+          retention-days: 14
+
   publish:
-    needs: [build, emulator-test]
+    needs: [build, emulator-test, edge-test]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:

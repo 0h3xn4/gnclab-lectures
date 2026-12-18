@@ -178,8 +178,6 @@ async function loadData() {
 }
 
 (async () => {
-  const net = () => { $("net").hidden = navigator.onLine; };
-  window.addEventListener("online", net); window.addEventListener("offline", net); net();
   try {
     await loadData();
   } catch (e) {
