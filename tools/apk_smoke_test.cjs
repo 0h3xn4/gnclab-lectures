@@ -122,7 +122,7 @@ async function connect() {
   // Drill UI: a problem appears; a skip shows the answer and the reason.
   await run(`location.hash = "#m01.L2"; return true;`);
   await until(`[...document.querySelectorAll(".hook[data-hook=drill] button")].length`);
-  await run(`document.querySelector(".hook[data-hook=drill] button.primary").click(); return true;`);
+  await run(`document.querySelector(".hook[data-hook=drill] button.tonal").click(); return true;`);
   await until(`document.querySelector(".drill .prompt")`, 60000);
   await run(`const i = document.querySelector(".drill input.answer"); i.value = "abc"; document.querySelector(".drill .btn.primary").click(); return true;`);
   await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
