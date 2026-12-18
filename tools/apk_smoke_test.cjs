@@ -216,8 +216,8 @@ async function connect() {
   shot("8-progress");
 
   // Layout (visual audit 2026-12-15): on each screen nothing leaves the screen to the right
-  // (except inside scroll boxes), the back button is a 44 px tap target, and sticky parts
-  // start below the header.
+  // (except inside scroll boxes), every tap target is 48 dp, and sticky parts start below
+  // the header.
   const LAYOUT = `const vw = document.documentElement.clientWidth, out = [];
     const scrolls = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
       if (/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX)) return true; return false; };
@@ -227,8 +227,17 @@ async function connect() {
     }
     if (/^#?(learn|lectures|practice|exams|progress)?$/.test(location.hash) && getComputedStyle(document.getElementById("back")).display !== "none")
       out.push("a top screen shows the back button");
-    const back = document.getElementById("back").getBoundingClientRect();
-    if (!document.getElementById("back").hidden && (back.width < 43.5 || back.height < 43.5)) out.push("back button " + back.width + "x" + back.height);
+    // touch targets (UX audit AUX-03): 48 x 48 dp; inline text links and checkboxes inside a
+    // 48 px label are exempt; the extra keys are 8 dp apart
+    const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+    const inline = (e) => e.tagName === "A" && e.closest(".lesson p, .lesson li, .lesson td, table.report td, .callout p");
+    for (const e of document.querySelectorAll("#view button, #view a[href], #view input, #view select, #view summary, .bar button, #tabs a")) {
+      if (!vis(e) || inline(e) || (e.type === "checkbox" && e.closest("label")) || e.closest(".lesson pre")) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 47.5 || r.height < 47.5) out.push("target " + e.tagName + " " + (e.getAttribute("aria-label") || e.textContent).trim().slice(0, 20) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+    }
+    const keys = [...document.querySelectorAll(".keys .key")].map((k) => k.getBoundingClientRect());
+    for (let i = 1; i < keys.length; i++) if (keys[i].left - keys[i - 1].right < 7.5) { out.push("extra keys closer than 8 dp"); break; }
     const barBottom = document.querySelector(".bar").getBoundingClientRect().bottom;
     for (const e of document.querySelectorAll(".video-wrap, .keys")) {
       const top = parseFloat(getComputedStyle(e).top);

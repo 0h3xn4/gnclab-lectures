@@ -90,7 +90,7 @@ export function exam(mid) {
     body.append(el("h2", {}, mod.title),
       el("p", {}, `10 questions from all ${mod.lessons.length} lessons. Plan about 40 minutes.`),
       el("p", { class: "small muted" }, "You see your result only at the end. \"I don't know\" gives 0 points for that question. If the app is closed, you can resume the exam where you stopped."),
-      past.length ? el("p", { class: "small muted" }, `Taken ${past.length}×, best ${best(mid, state).toFixed(1)}${store.examPassed(mid, state) ? " (passed)" : ""}.`) : null,
+      past.length ? el("p", { class: "small muted" }, `Taken ${past.length}×, best ${best(mid, state).toFixed(1)}${store.examPassed(mid, state) ? " (passed)" : ""}.`) : "",
       el("button", { class: "btn primary", onclick: () => start() }, "Start the exam"));
   }
   engine.warmUp();

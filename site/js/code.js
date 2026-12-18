@@ -2,6 +2,7 @@
 // graders run on it in the app's Python, as `gnclab check` does. The code stays on the phone.
 import { ctx, go, screen } from "./app.js";
 import { el, modNo } from "./util.js";
+import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
@@ -60,7 +61,7 @@ export async function editor(mid, ln) {
   const saved = el("span", { class: "small muted" });
   let timer = null;
   const save = () => { clearTimeout(timer); timer = null; store.code.set(mid, ta.value); saved.textContent = "Saved on this phone."; };
-  ta.addEventListener("input", () => { clearTimeout(timer); saved.textContent = ""; timer = setTimeout(save, 400); });
+  ta.addEventListener("input", () => { clearTimeout(timer); saved.textContent = ""; timer = setTimeout(save, TIMING.codeSaveDelay); });
   ctx.cleanup = () => { if (timer) save(); };
   const insert = (text) => {
     ta.focus();

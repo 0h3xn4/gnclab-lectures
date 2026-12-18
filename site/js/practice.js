@@ -3,6 +3,7 @@
 // the course progress (store.js) with the same rules as `gnclab drill` and `gnclab derive`.
 import { ctx, go, screen } from "./app.js";
 import { el, modNo } from "./util.js";
+import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
@@ -102,7 +103,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     if (onDone) { onDone(results); return; }
     const skipped = results.filter((r) => r.ok === null).length;
     card.replaceChildren(el("p", { class: "t" }, `Score: ${right}/${scored}`),
-      skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : null,
+      skipped ? el("p", { class: "small muted" }, `${skipped} skipped, not scored.`) : "",
       el("p", { class: "small muted" }, "Missed concepts come back tomorrow in the review queue."),
       el("div", { class: "row buttons" },
         el("button", { class: "btn", onclick: () => drillSession(box, conceptIds, { record, feedback, title, onDone }) }, "Drill again"),
@@ -208,7 +209,7 @@ export function buildControls(box, r, out, status) {
     if (busy) { again = true; return; }
     busy = true;
     // say "Updating" only when a redraw is slow; a fast one would only make it flicker
-    const slow = setTimeout(() => { status.textContent = "Updating…"; }, 700);
+    const slow = setTimeout(() => { status.textContent = "Updating…"; }, TIMING.slowRedraw);
     try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); status.textContent = ""; }
     catch (e) { status.textContent = e.message; }
     clearTimeout(slow);

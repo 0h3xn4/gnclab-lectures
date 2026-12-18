@@ -1,5 +1,7 @@
 // The Python engine: Pyodide in a Web Worker (engine-worker.js) running the course's own code.
 // Started on first use. Every call returns a promise.
+import { TIMING } from "./theme.js";
+
 let worker = null;
 let seq = 0;
 const pending = new Map();
@@ -84,8 +86,8 @@ export const examFinish = (token) => call("exam_finish", token);
 export const runCell = (code) => call("run_cell", code);
 export const updateExplorer = (token, values) => call("update_explorer", token, values);
 export const selftest = () => call("selftest");
-export const GRADER_TIMEOUT = 300000;   // as gnclab check (GNCLAB_CHECK_TIMEOUT default)
+export const GRADER_TIMEOUT = TIMING.graderTimeout;
 export const runGrader = (lessonId, code, needs = []) =>
   callWith({ needs, timeout: GRADER_TIMEOUT }, "run_grader", lessonId, code);
 export const runOwnCell = (moduleId, code, cell, needs = []) =>
-  callWith({ needs, timeout: 120000 }, "run_own_cell", moduleId, code, cell);
+  callWith({ needs, timeout: TIMING.ownCellTimeout }, "run_own_cell", moduleId, code, cell);

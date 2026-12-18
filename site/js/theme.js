@@ -1,0 +1,9 @@
+// Timing limits of the app in one place (colours, type, sizes and spacing: style.css :root).
+export const TIMING = {
+  slowRedraw: 700,         // ms: an explorer redraw longer than this says "Updating…"
+  codeSaveDelay: 400,      // ms after the last key press: the code is saved on the phone
+  watchSaveEvery: 5000,    // ms: the video position is saved this often while it plays
+  restoredRefresh: 800,    // ms: Progress redraws this long after a backup was loaded
+  graderTimeout: 300000,   // ms: a check run stops after this (as gnclab check, GNCLAB_CHECK_TIMEOUT)
+  ownCellTimeout: 120000,  // ms: a lesson cell that runs the learner's code stops after this
+};
