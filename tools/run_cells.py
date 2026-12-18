@@ -5,13 +5,15 @@ Usage: python3 tools/run_cells.py <cells.json> <out dir> <file prefix>
 
 cells.json is a list of code strings, run in order in one namespace (as in a
 notebook). Prints JSON: one list of outputs per cell, each output
-{"type": "text", "text": ...} or {"type": "image", "file": <name>}, and an
+{"type": "text", "text": ...} or {"type": "image", "file": <name>, "width": px,
+"height": px}, and an
 "error" output if the cell raised. Run it with tools/pyshim first on
 PYTHONPATH (ipywidgets stand-in) and MPLBACKEND=Agg.
 """
 import contextlib
 import io
 import json
+import struct
 import sys
 import traceback
 from pathlib import Path
@@ -22,6 +24,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 DPI = 110
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    """Width and height of a PNG file, from its IHDR chunk."""
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
 
 
 def main() -> int:
@@ -47,7 +56,8 @@ def main() -> int:
                 count[0] += 1
                 name = f"{prefix}-{count[0]}.png"
                 fig.savefig(out_dir / name, dpi=DPI, bbox_inches="tight")
-                outs.append({"type": "image", "file": name})
+                w, h = png_size(out_dir / name)
+                outs.append({"type": "image", "file": name, "width": w, "height": h})
             plt.close("all")
 
         plt.show = show
