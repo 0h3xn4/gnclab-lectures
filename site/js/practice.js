@@ -2,7 +2,7 @@
 // explorers. All checks run the course's own Python code (engine.js). Results are recorded in
 // the course progress (store.js) with the same rules as `gnclab drill` and `gnclab derive`.
 import { ctx, go, screen } from "./app.js";
-import { el, modNo } from "./util.js";
+import { el, modNo, today } from "./util.js";
 import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -21,10 +21,48 @@ export function conceptInfo(cid) {
   for (const mod of ctx.course.modules) {
     if (mod.concepts[cid]) {
       const lesson = mod.lessons.find((l) => l.concepts.includes(cid));
-      return { id: cid, title: mod.concepts[cid].title, module: mod, lesson };
+      return { id: cid, title: mod.concepts[cid].title, section: mod.concepts[cid].section || "", module: mod, lesson };
     }
   }
   return null;
+}
+
+// Mixed review order (DID-11), the same rule as gnclab.drills.interleave: the next problem
+// comes from another lesson where possible; a lesson with more than half of the rest goes first.
+export function interleave(ids) {
+  const lessonOf = (c) => conceptInfo(c)?.lesson?.id ?? null;
+  const left = ids.slice(), out = [];
+  while (left.length) {
+    const prev = out.length ? lessonOf(out[out.length - 1]) : undefined;
+    const count = new Map();
+    for (const c of left) count.set(lessonOf(c), (count.get(lessonOf(c)) || 0) + 1);
+    let big;
+    for (const [l, n] of count) if (l !== prev && 2 * n > left.length) { big = l; break; }
+    let k = left.findIndex((c) => lessonOf(c) !== prev && (big === undefined || lessonOf(c) === big));
+    if (k < 0) k = 0;
+    out.push(left.splice(k, 1)[0]);
+  }
+  return out;
+}
+
+// The next step after one drill answer (DID-13, DID-15): about the task only.
+const daysText = (due) => {
+  const n = Math.round((new Date(due) - new Date(today())) / 86400000);
+  return n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
+};
+export function rereadText(cid) {
+  const c = conceptInfo(cid);
+  if (!c || !c.lesson) return "";
+  return `M${modNo(c.module.id)} · L${c.lesson.n} ${c.lesson.title}${c.section ? `, “${c.section}”` : ""}`;
+}
+export function nextStepText(cid, ok, entry, dueBefore) {
+  if (ok === null) { const r = rereadText(cid); return r ? `Next: re-read ${r}, then try again.` : ""; }
+  if (!ok) {
+    const r = rereadText(cid);
+    return `Wrong answers are part of practice. Next: ${r ? `re-read ${r}; ` : ""}this concept comes back ${daysText(entry.due)}.`;
+  }
+  if (dueBefore === entry.due) return `Next: its review date stays ${entry.due} (${daysText(entry.due)}). A correct answer moves it up only on that day.`;
+  return `Next: this concept comes back on ${entry.due} (${daysText(entry.due)}).`;
 }
 
 // The engine's busy line for this screen (busy.js), removed with the screen.
@@ -68,13 +106,18 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     const done = (ok, r) => {
       input.disabled = true; checkBtn.hidden = true; skipBtn.hidden = true; nextBtn.hidden = false;
       results.push({ concept: cid, ok, given: input.value });
-      if (ok !== null && record) store.recordConcept(cid, ok);
+      let next = "";
+      if (ok !== null && record) {
+        const before = store.load().concepts[cid]?.due;
+        next = nextStepText(cid, ok, store.recordConcept(cid, ok), before);
+      } else if (ok === null) next = nextStepText(cid, null);
       if (ok !== null) { scored++; right += ok; }
       if (feedback) {
         result.replaceChildren(
           ok === true ? el("p", { class: "ok" }, "✓ Correct") : ok === false ? el("p", { class: "bad" }, `✗ Expected ${r.expected}`)
             : el("p", { class: "muted" }, `Skipped, not scored. The answer was ${r.expected}`),
-          el("p", { class: "small muted why" }, `Why: ${r.why}`));
+          el("p", { class: "small muted why" }, `Why: ${r.why}`),
+          next ? el("p", { class: "small next-step" }, next) : "");
       } else {
         nextBtn.click();
         return;
@@ -244,7 +287,7 @@ function deriveHook(node, l, mod) {
     const msg = el("p", { class: "small feedback", role: "status" });   // above the input: the hand is below
     const head = el("p", {}, el("strong", {}, `${d.id.split(".")[1]} `), d.prompt);
     const badge = el("span", { class: "small" });
-    const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : s.tries ? ` ${s.tries} ${s.tries === 1 ? "try" : "tries"} so far` : ""; badge.className = s.done ? "small ok" : "small muted"; };
+    const paint = () => { const s = st(); badge.textContent = s.done ? " ✓ done" : ""; /* no try count (DID-15) */ badge.className = s.done ? "small ok" : "small muted"; };
     paint();
     const btn = el("button", { class: "btn tonal" }, "Check");
     btn.onclick = async () => {
@@ -377,7 +420,7 @@ function lectureCheck(lec, video) {
 export function show() {
   const v = screen({ title: "Practice" });
   const state = store.load();
-  const due = store.dueConcepts().filter((c) => conceptInfo(c));
+  const due = interleave(store.dueConcepts().filter((c) => conceptInfo(c)));
   const box = el("div");
   const review = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review queue"));
   if (due.length) {
@@ -402,12 +445,14 @@ export function show() {
   }
   const mixed = el("div");
   v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Mixed practice"),
-    el("p", { class: "small muted" }, "Ten problems from the lessons you have read, in random order."), mixed,
+    el("p", { class: "small muted" }, "Ten problems from the concepts you have drilled, mixed across lessons."), mixed,
     el("button", { class: "btn", onclick: (e) => {
-      const pool = ctx.course.modules.flatMap((m) => m.lessons.filter((l) => store.lesson(l.id).read).flatMap((l) => l.concepts));
-      if (!pool.length) { mixed.replaceChildren(el("p", { class: "small muted" }, "Mark a lesson as read first.")); return; }
+      // only concepts drilled before: first-time concepts come in their own lesson, not mixed (DID-11)
+      const drilled = store.load().concepts;
+      const pool = Object.keys(drilled).filter((c) => conceptInfo(c));
+      if (!pool.length) { mixed.replaceChildren(el("p", { class: "small muted" }, "Drill a lesson first. Mixed practice uses the concepts you have drilled.")); return; }
       e.target.remove();
-      drillSession(mixed, shuffle([...pool, ...pool]).slice(0, 10), { title: "Mixed" });
+      drillSession(mixed, interleave(shuffle([...pool, ...pool]).slice(0, 10)), { title: "Mixed" });
     } }, "Start mixed practice")));
   engine.warmUp();
 }
