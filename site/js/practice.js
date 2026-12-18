@@ -111,7 +111,7 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
         const before = store.load().concepts[cid]?.due;
         const detail = { source, kind: p.kind, given: input.value.trim().slice(0, 200), seconds: Math.round((performance.now() - shown) / 100) / 10 };
         next = nextStepText(cid, ok, store.recordConcept(cid, ok, undefined, detail), before);
-      } else if (ok === null) next = nextStepText(cid, null);
+      } else if (ok === null && record) next = nextStepText(cid, null);
       if (ok !== null) { scored++; right += ok; }
       if (feedback) {
         result.replaceChildren(
@@ -222,8 +222,12 @@ function entryTest(body, l) {
   const card = el("div", { class: "callout entry-test" },
     el("p", {}, el("strong", {}, "Know this lesson already? "), `Entry test: ${n} problem${n > 1 ? "s" : ""}, one per concept, about 5 minutes. A full pass does the drill step and marks the lesson as read.`),
     box,
-    el("button", { class: "btn", onclick: (ev) => { ev.target.remove(); drillSession(box, l.concepts, { title: "Entry test", source: "entry", onDone: (r) => entryDone(box, l, r) }); } },
-      "Take the entry test"));
+    el("div", { class: "row buttons" },
+      el("button", { class: "btn", onclick: (ev) => { ev.target.parentNode.remove(); drillSession(box, l.concepts, { title: "Entry test", source: "entry", onDone: (r) => entryDone(box, l, r) }); } },
+        "Take the entry test"),
+      // try before you read (DID-12): one problem, not scored, the answer at once
+      el("button", { class: "btn text", onclick: (ev) => { ev.target.parentNode.remove(); drillSession(box, [l.concepts[0]], { title: "Try before you read", record: false, onDone: () => box.append(el("p", { class: "small" }, "Not scored. Now read the lesson: it answers this problem.")) }); } },
+        "Try one problem first")));
   read.querySelector("h2")?.after(card);
 }
 

@@ -475,3 +475,4 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
 .keypoints li { margin: .375rem 0; }
 .keypoints input { min-width: 1.25rem; min-height: 1.25rem; vertical-align: middle; }
 .goal-input { max-width: 8rem; }
+.btn.text { border-color: transparent; }
