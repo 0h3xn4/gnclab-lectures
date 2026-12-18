@@ -40,7 +40,7 @@ export function show() {
     const node = s(state);
     if (node) v.append(node);
   }
-  v.append(retentionSection());
+  v.append(goalSection(), retentionSection());
   const mods = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
   for (const mod of ctx.course.modules) {
     const p = moduleProgress(mod, state);
@@ -103,5 +103,25 @@ function retentionSection() {
   if (r.weakItems.length) sec.append(el("p", { class: "small muted" }, "Weakest items: ",
     r.weakItems.map((x) => `${x.key} (${pct(x)})`).join(", "), "."));
   sec.append(el("p", { class: "small muted" }, `A lesson or item needs ${MIN_TESTS} delayed tests or more to be listed as weak.`));
+  return sec;
+}
+
+// ---------- weekly goal (DID-19) ----------
+function goalSection() {
+  const sec = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Weekly goal"));
+  const line = el("p", {}, store.goalText());
+  const input = el("input", { type: "number", min: "0", max: "3000", step: "10", inputmode: "numeric", class: "answer goal-input",
+    "aria-label": "Minutes per week", value: String(store.getGoal() || "") , placeholder: "e.g. 120" });
+  const msg = el("p", { class: "small muted", role: "status" });
+  const save = el("button", { class: "btn" }, "Save");
+  save.onclick = () => {
+    const n = Number(input.value || 0);
+    if (!Number.isFinite(n) || n < 0) { msg.textContent = "Give 0 or more minutes."; return; }
+    store.setGoal(n);
+    line.textContent = store.goalText();
+    msg.textContent = n > 0 ? `Saved: ${Math.round(n)} min per week.` : "Goal removed.";
+  };
+  sec.append(line, el("div", { class: "row" }, input, save), msg,
+    el("p", { class: "small muted" }, "Minutes per week that you plan to practise. Counted: drill answers, time on lesson pages, exams. 0 removes the goal."));
   return sec;
 }
