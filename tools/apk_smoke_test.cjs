@@ -108,7 +108,8 @@ async function connect() {
   await until(`/Skipped, not scored/.test(document.querySelector(".drill").innerText) && /Why:/.test(document.querySelector(".drill").innerText)`);
   // Feedback away from the hand (UX audit AUX-08): the result is above the buttons and in view.
   await sleep(600);
-  const fb = await run(`const g = (s) => document.querySelector(s).getBoundingClientRect();
+  // (plain numbers: a DOMRect comes back from DevTools as {})
+  const fb = await run(`const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
     return { result: g(".drill .result"), buttons: g(".drill .buttons").top, tabs: g("#tabs").top, bar: g(".bar").bottom };`);
   if (!(fb.result.bottom <= fb.buttons + 1 && fb.result.top >= fb.bar - 1 && fb.result.bottom <= fb.tabs + 1)) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(fb)}`);
   shot("3-drill");
