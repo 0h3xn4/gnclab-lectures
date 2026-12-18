@@ -323,7 +323,7 @@ async function connect() {
   // Light and dark (UX audit AUX-09): the page follows the phone's dark-theme setting at
   // once, without a restart (uiMode is in configChanges; the app calls gnclabScheme).
   const night0 = /yes/.test(execSync("adb shell cmd uimode night").toString()) ? "yes" : "no";
-  for (const [mode, scheme, bg] of [["yes", "dark", "rgb(16, 21, 31)"], ["no", "light", "rgb(244, 246, 250)"]]) {
+  for (const [mode, scheme, bg] of [["yes", "dark", "rgb(17, 19, 24)"], ["no", "light", "rgb(243, 244, 249)"]]) {
     execSync(`adb shell cmd uimode night ${mode}`);
     await sleep(2500);                    // same page: a restart would break this connection
     const got = await run(`return [typeof GnclabSystem, document.documentElement.dataset.scheme, getComputedStyle(document.body).backgroundColor];`);

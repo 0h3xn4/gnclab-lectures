@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The page background behind the WebView (site/style.css :root, colour "bg"). -->
-    <color name="app_bg">#10151F</color>
+    <color name="app_bg">#111318</color>
     <!-- the light theme: the same value as the light bg in style.css -->
-    <color name="app_bg_light">#F4F6FA</color>
+    <color name="app_bg_light">#F3F4F9</color>
+    <!-- The system navigation bar before Android 15: the colour of the app's tab bar (style.css, "nav"). -->
+    <color name="app_nav">#1A1D23</color>
+    <color name="app_nav_light">#E9EBF2</color>
 </resources>
