@@ -122,6 +122,12 @@ main { max-width: 900px; margin: 0 auto; outline: none; }
   .tabs a { flex: none; flex-direction: column; gap: .1rem; min-height: 3.5rem; }
   .tabs .tl { white-space: normal; text-align: center; overflow-wrap: anywhere; }
 }
+/* a landscape phone is short: keep all five rail items on screen */
+@media (min-width: 600px) and (max-height: 400px) {
+  .tabs { gap: 0; padding-top: var(--inset-t); }
+  .tabs a { min-height: 3rem; }
+  .tabs a .ti { padding-block: 2px; }
+}
 @media (min-width: 840px) {
   body[data-tree] .tree { display: block; position: fixed; z-index: 1; top: var(--bar-total); bottom: 0;
     left: calc(var(--rail-w) + var(--inset-l)); width: var(--tree-w); overflow-y: auto;
