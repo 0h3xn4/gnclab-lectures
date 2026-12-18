@@ -290,9 +290,9 @@ summary:active, .chapters button:active { background-image: linear-gradient(var(
 .buttons { margin-top: 1rem; }
 .buttons.end { padding-bottom: 1.5rem; }
 /* fields (M3 outlined text field) */
-select, input[type=text] { min-height: var(--target); }
-select, input[type=text], textarea { background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius-s); padding: .5rem .75rem; }
-select:focus-visible, input[type=text]:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-color: var(--focus); }
+select, input[type=text], input[type=number] { min-height: var(--target); }
+select, input[type=text], input[type=number], textarea { background: var(--field); border: 1px solid var(--field-line); border-radius: var(--radius-s); padding: .5rem .75rem; }
+select:focus-visible, input[type=text]:focus-visible, input[type=number]:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-color: var(--focus); }
 select { appearance: none; -webkit-appearance: none; padding-right: 2.25rem; cursor: pointer;
   background: var(--field) right .5rem center / 1.25rem no-repeat; }
 select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238d919c'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); }
