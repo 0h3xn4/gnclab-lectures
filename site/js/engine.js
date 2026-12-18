@@ -82,6 +82,9 @@ export const warmUp = () => call("ping").catch(() => {});
 export const problem = (conceptId, seed = null) => call("new_problem", conceptId, seed);
 export const answer = (token, text) => call("check_answer", token, text);
 export const skip = (token) => call("skip_problem", token);
+// Worked examples (DID-06): the step values stay in Python.
+export const workedRound = (lessonId, round, seed = null) => call("worked_round", lessonId, round, seed);
+export const workedCheck = (token, n, text) => call("worked_check", token, n, text);
 export const derive = (id, expr) => call("check_derivation", id, expr);
 // Module exams (gnclab.exam): the answers stay in Python until examFinish.
 export const examStart = (moduleId, state, seed = null) => call("exam_start", moduleId, JSON.stringify(state), seed);

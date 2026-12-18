@@ -157,6 +157,82 @@ function quickDone(box, results) {
     "Wrong answers are part of learning: these concepts come back in your review."));
 }
 
+// Worked example with fading (DID-06). The page shows the full example (static text). Then
+// two rounds with new numbers: round 1 leaves the last step to the learner, round 2 the last
+// two. Rounds are practice only: nothing goes into the review queue.
+export const WORKED_ROUNDS = 2;
+
+function workedHook(node) {
+  const lessonId = node.dataset.lesson;
+  const box = el("div", { class: "worked-rounds" });
+  const start = el("button", { class: "btn tonal" }, "Your turn: new numbers");
+  node.prepend(el("p", { class: "small muted" }, el("strong", {}, "Worked example. "),
+    "Read every step. Then the same task comes with new numbers, and you do the last steps."));
+  node.append(box, start);
+  start.onclick = () => { start.remove(); workedRound(box, lessonId, 1); };
+  engine.warmUp();
+}
+
+async function workedRound(box, lessonId, round) {
+  const card = el("div", { class: "drill" }, el("p", { class: "muted" }, "Making new numbers…"));
+  box.append(card);
+  let r;
+  try { r = await engine.workedRound(lessonId, round); }
+  catch (e) { card.replaceChildren(errorBox({ what: "The example could not be made.", error: e, retry: () => { card.remove(); workedRound(box, lessonId, round); } })); return; }
+  const asked = r.steps.filter((st) => st.ask);
+  card.replaceChildren(
+    el("p", { class: "muted small" }, `Your turn ${round} of ${WORKED_ROUNDS} · the last ${asked.length} step${asked.length > 1 ? "s" : ""}`),
+    el("pre", { class: "worked-problem" }, r.problem));
+  const steps = r.steps.slice();
+  const nextStep = () => {
+    const st = steps.shift();
+    if (!st) return roundDone();
+    if (st.text) { card.append(el("p", { class: "small" }, `Step ${st.n}. ${st.text}`)); return nextStep(); }
+    const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+      enterkeyhint: "go", "aria-label": `Step ${st.n}`, placeholder: st.size > 1 ? `${st.size} numbers` : "a number" });
+    const msg = el("p", { class: "small", role: "status" });
+    const checkBtn = el("button", { class: "btn primary" }, "Check");
+    const skipBtn = el("button", { class: "btn" }, "Show the step");
+    const row = el("div", { class: "row buttons" }, checkBtn, skipBtn);
+    const wrap = el("div", { class: "worked-step" },
+      el("p", {}, `Step ${st.n}. ${st.ask}`), el("p", { class: "small muted" }, `Accepted: ${st.accepted}.`), input, msg, row);
+    card.append(wrap);
+    const finishStep = (res) => {
+      input.disabled = true; row.remove();
+      msg.className = "small";
+      msg.replaceChildren(
+        res.ok === true ? el("span", { class: "ok" }, "✓ Correct. ") : res.ok === false ? el("span", { class: "bad" }, "✗ Not this value. ") : el("span", { class: "muted" }, "Shown. "),
+        res.text);
+      nextStep();
+    };
+    const send = async (text) => {
+      checkBtn.disabled = skipBtn.disabled = true;
+      try {
+        const res = await engine.workedCheck(r.token, st.n, text);
+        if (res.error) { msg.textContent = res.error; msg.className = "small bad"; checkBtn.disabled = skipBtn.disabled = false; return; }
+        finishStep(res);
+      } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not checked.", error: e, next: "Tap Check to try again." })); checkBtn.disabled = skipBtn.disabled = false; }
+    };
+    checkBtn.onclick = () => { if (!input.value.trim()) { msg.textContent = "Type an answer, or show the step."; return; } send(input.value); };
+    skipBtn.onclick = () => send(null);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkBtn.click(); });
+    input.focus({ preventScroll: true });
+    wrap.scrollIntoView({ block: "nearest" });
+  };
+  const roundDone = () => {
+    if (round < WORKED_ROUNDS) {
+      const more = el("button", { class: "btn tonal" }, `Your turn ${round + 1}: more steps`);
+      more.onclick = () => { more.remove(); workedRound(box, lessonId, round + 1); };
+      card.append(more);
+      more.focus({ preventScroll: true });
+    } else {
+      card.append(el("p", { class: "small" }, "Now the full task without steps: the quick check below, then the lesson drill. A wrong step is part of learning: tap below for new numbers."),
+        el("button", { class: "btn", onclick: () => { box.replaceChildren(); workedRound(box, lessonId, 1); } }, "New numbers"));
+    }
+  };
+  nextStep();
+}
+
 function deriveHook(node, l, mod) {
   const items = l.derivations.map((id) => ({ id, ...mod.derivations[id] }));
   if (!items.length) return;
@@ -344,6 +420,7 @@ export async function register() {
   hooks.drill = drillHook;
   hooks.derive = deriveHook;
   hooks.try = tryHook;
+  hooks.worked = workedHook;
   playerExtras.push(lectureCheck);
   pageFixups.push((body) => liveCells(body));
   stepKinds.push((l, state) => l.concepts.length

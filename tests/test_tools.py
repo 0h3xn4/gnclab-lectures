@@ -166,6 +166,41 @@ class CourseBundleTest(unittest.TestCase):
         self.assertEqual(info["cells"], 2)
 
 
+class WorkedExampleTest(unittest.TestCase):
+    """Worked examples (DID-06): the page hook and the bridge (needs the course with
+    gnclab.worked installed; skipped otherwise)."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import gnclab.worked  # noqa: F401
+        except ImportError as e:
+            raise unittest.SkipTest(f"course with gnclab.worked not installed: {e}")
+        sys.path.insert(0, str(ROOT / "tools" / "pyapp"))
+        import gnclab_app
+        cls.app = gnclab_app
+        try:
+            import build_course
+        except ImportError as e:      # markdown missing
+            raise unittest.SkipTest(str(e))
+        cls.bc = build_course
+
+    def test_hook_holds_the_full_example(self):
+        html = self.bc.worked_hook("m01.L3")
+        self.assertIn('data-hook="worked" data-lesson="m01.L3"', html)
+        self.assertIn('<pre class="worked-full">Worked example: quaternion from axis and angle', html)
+
+    def test_round_hides_values_and_checks_steps(self):
+        r = self.app.worked_round("m01.L3", 2, 5)
+        asked = [s for s in r["steps"] if "ask" in s]
+        self.assertEqual([s["n"] for s in asked], [3, 4])
+        self.assertNotIn("value", str(r["steps"]))
+        self.assertIsNone(self.app.worked_check(r["token"], 3, None)["ok"])
+        self.assertIn("error", self.app.worked_check(r["token"], 4, "1, 2"))
+        self.assertFalse(self.app.worked_check(r["token"], 4, "0, 0, 0, 1")["ok"])
+        self.assertIn("error", self.app.worked_check("nope", 4, "1"))
+
+
 class ExamBridgeTest(unittest.TestCase):
     """tools/pyapp/gnclab_app.py exam_*: the app's bridge to gnclab.exam (needs the course
     installed, e.g. `pip install -e <course>`; skipped otherwise)."""

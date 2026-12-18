@@ -81,6 +81,54 @@ def skip_problem(token: str) -> dict:
     return _reveal(p) if p is not None else {"expected": "", "why": ""}
 
 
+# ---------------------------------------------------------------- worked examples
+
+_worked: dict[str, object] = {}
+
+
+def worked_round(lesson_id: str, round_no: int, seed: int | None = None) -> dict:
+    """One fading round of a lesson's worked example (DID-06): new numbers, the first
+    steps shown, the last ``round_no`` steps asked. The values stay in Python."""
+    from gnclab import worked
+    ex = worked.example(lesson_id, seed)
+    hidden = worked.hidden_steps(ex, int(round_no))
+    token = f"w{next(_count)}-{secrets.token_hex(4)}"
+    _worked[token] = ex
+    if len(_worked) > 50:
+        _worked.pop(next(iter(_worked)))
+    steps = []
+    for k, st in enumerate(ex.steps):
+        if k in hidden:
+            size = int(np.atleast_1d(st.value).size)
+            steps.append({"n": k + 1, "ask": st.ask, "size": size,
+                          "accepted": answers.tolerance_text(st.atol, st.rtol, st.unit)})
+        else:
+            steps.append({"n": k + 1, "text": st.text})
+    return {"token": token, "title": ex.title, "problem": ex.problem, "concept": ex.concept,
+            "steps": steps}
+
+
+def worked_check(token: str, n: int, text: str | None) -> dict:
+    """Check step ``n`` (1-based). text None = skip. {"error"} if not readable, else
+    {"ok": bool|None, "text": the step with its result}."""
+    ex = _worked.get(token)
+    if ex is None:
+        return {"error": "This example has expired. Start a new round."}
+    st = ex.steps[int(n) - 1]
+    if st.value is None:
+        return {"error": "This step has no answer."}
+    if text is None:
+        return {"ok": None, "text": st.text}
+    try:
+        given = answers.parse(text)
+    except answers.AnswerError as exc:
+        return {"error": f"{exc}. Type a number or a vector like 0.1, 0.2, 0.3."}
+    size = int(np.atleast_1d(st.value).size)
+    if given.size != size:
+        return {"error": f"Give {size} number{'s' if size > 1 else ''}; you gave {given.size}."}
+    return {"ok": bool(answers.matches(given, st.value, st.atol, st.rtol)), "text": st.text}
+
+
 # ---------------------------------------------------------------- derivations
 
 def check_derivation(item_id: str, expr: str) -> dict:

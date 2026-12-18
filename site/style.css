@@ -464,3 +464,8 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
   .card, .tile, .module, .btn, .chip, .step, .m-no { border: 1px solid CanvasText; }
   .tabs a.on .ti { outline: 2px solid Highlight; }
 }
+/* worked example (DID-06): full text wraps on a phone; the rounds sit in a callout */
+.hook.worked { background: var(--callout); border-radius: var(--radius-m); padding: .875rem 1rem; margin: .75rem 0; }
+.hook.worked > :first-child { margin-top: 0; }
+.hook.worked pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.worked-step { margin: .5rem 0; }
