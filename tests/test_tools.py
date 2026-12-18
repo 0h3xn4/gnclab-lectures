@@ -216,3 +216,40 @@ class ExamBridgeTest(unittest.TestCase):
         out = self.app.selftest()
         self.assertEqual(out["failures"], [])
         self.assertGreaterEqual(out["exams"], 10)
+
+
+class FetchRetryTest(unittest.TestCase):
+    """tools/fetch_pyodide.py: a dropped CDN connection is tried again, not a failed build."""
+
+    def test_retries_then_succeeds_and_leaves_no_part_file(self):
+        import urllib.error
+        from unittest import mock
+        import fetch_pyodide
+        calls = []
+
+        def flaky(url, dest):
+            calls.append(url)
+            if len(calls) < 3:
+                Path(dest).write_bytes(b"half")
+                raise urllib.error.URLError("[SSL: UNEXPECTED_EOF_WHILE_READING]")
+            Path(dest).write_bytes(b"whole")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch("urllib.request.urlretrieve", flaky), mock.patch("time.sleep"):
+            dest = Path(d) / "pkg.whl"
+            fetch_pyodide.fetch("https://cdn.example/pkg.whl", dest)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(dest.read_bytes(), b"whole")
+            self.assertFalse((Path(d) / "pkg.whl.part").exists())
+
+    def test_gives_up_after_the_last_try(self):
+        import urllib.error
+        from unittest import mock
+        import fetch_pyodide
+
+        def down(url, dest):
+            raise urllib.error.URLError("reset")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch("urllib.request.urlretrieve", down), mock.patch("time.sleep"):
+            with self.assertRaises(urllib.error.URLError):
+                fetch_pyodide.fetch("https://cdn.example/x", Path(d) / "x", tries=3)
+            self.assertEqual(list(Path(d).iterdir()), [])

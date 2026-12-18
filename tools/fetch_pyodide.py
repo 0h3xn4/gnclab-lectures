@@ -20,6 +20,8 @@ import os
 import shutil
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -43,6 +45,23 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def fetch(url: str, dest: Path, tries: int = 4, wait: float = 2.0) -> None:
+    """Download url to dest. A dropped connection (CDN TLS reset, timeout) is tried again
+    up to `tries` times with a growing wait; a partial file never stays at dest."""
+    part = dest.with_name(dest.name + ".part")
+    for attempt in range(1, tries + 1):
+        try:
+            urllib.request.urlretrieve(url, part)
+            part.replace(dest)
+            return
+        except (urllib.error.URLError, OSError) as exc:
+            part.unlink(missing_ok=True)
+            if attempt == tries:
+                raise
+            print(f"download of {url} failed ({exc}); try {attempt + 1} of {tries} in {wait * attempt:.0f} s", file=sys.stderr)
+            time.sleep(wait * attempt)
 
 
 def closure(lock: dict, names: list[str]) -> list[str]:
@@ -78,7 +97,7 @@ def main() -> int:
         entry = lock["packages"][n]
         cached = CACHE / entry["file_name"]
         if not cached.exists() or sha256(cached) != entry["sha256"]:
-            urllib.request.urlretrieve(base + entry["file_name"], cached)
+            fetch(base + entry["file_name"], cached)
         if sha256(cached) != entry["sha256"]:
             raise SystemExit(f"{entry['file_name']}: SHA-256 does not match pyodide-lock.json")
         shutil.copy(cached, out / entry["file_name"])
@@ -89,7 +108,7 @@ def main() -> int:
         fname = url.rsplit("/", 1)[1]
         cached = CACHE / fname
         if not cached.exists() or sha256(cached) != digest:
-            urllib.request.urlretrieve(url, cached)
+            fetch(url, cached)
         if sha256(cached) != digest:
             raise SystemExit(f"{fname}: SHA-256 does not match the pinned value")
         shutil.copy(cached, out / "extra" / fname)
