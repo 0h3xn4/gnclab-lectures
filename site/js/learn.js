@@ -73,7 +73,9 @@ export function moduleProgress(mod, state = store.load()) {
 function nextLesson(state) {
   for (const mod of ctx.course.modules)
     for (const l of mod.lessons) {
-      const tests = testSteps(l, state);
+      // a passed module exam: only the code steps stay required (DID-07), as gnclab next_steps
+      const tests = testSteps(l, state).filter((s) => !store.examPassed(mod.id, state) || s.key === "code");
+      if (store.examPassed(mod.id, state) && !tests.length) continue;
       if (tests.length ? tests.some((s) => !s.done) : !state.lessons[l.id]?.read) return { l, mod };
     }
   return null;
