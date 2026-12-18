@@ -101,6 +101,7 @@ export function home() {
         at && at.k > 0 ? el("div", { class: "muted small" }, `Last time: part ${at.k + 1} of ${at.n}, ${at.title}`) : null,
         stepIcons(steps, lessonState(nxt.l, state)))));
   }
+  if (store.getGoal(state)) v.append(el("p", { class: "pad small muted goal-line" }, store.goalText(state)));   // DID-19
   // Concepts due for review (spaced repetition): a reminder where the day starts (UX audit AUX-18).
   const due = store.dueConcepts().filter((c) => ctx.course.modules.some((m) => m.concepts?.[c])).length;   // as the Practice tab
   const dueD = store.dueDerivations().filter((d) => ctx.course.modules.some((m) => m.derivations?.[d])).length;
@@ -232,7 +233,24 @@ async function pageHTML(url) {
   return pageCache.get(url);
 }
 
+// Time on a lesson page counts toward the weekly goal (DID-19): logged when you leave the page
+// or the app goes to the background, at most 30 min per visit.
+let pageVisit = null;
+function flushPage() {
+  if (!pageVisit) return;
+  const secs = Math.round((Date.now() - pageVisit.t) / 1000);
+  if (secs >= 5) store.logEvent("page", { lesson: pageVisit.id, seconds: Math.min(secs, 1800) });
+  pageVisit = null;
+}
+addEventListener("hashchange", flushPage);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { const id = pageVisit?.id; flushPage(); pageVisit = id ? { id, t: 0, paused: true } : null; }
+  else if (pageVisit?.paused) pageVisit = { id: pageVisit.id, t: Date.now() };
+});
+
 export async function lesson(id) {
+  flushPage();
+  pageVisit = { id, t: Date.now() };
   const found = ctx.lessonById.get(id);
   if (!found) return go("");
   const { lesson: l, module: mod } = found;

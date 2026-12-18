@@ -169,3 +169,31 @@ export const codeUndo = {
   set(mid, text) { const all = read(CODE_UNDO_KEY, {}); all[mid] = { text, at: Date.now() }; write(CODE_UNDO_KEY, all); },
   clear(mid) { const all = read(CODE_UNDO_KEY, {}); delete all[mid]; write(CODE_UNDO_KEY, all); },
 };
+
+// ---------- weekly goal (DID-19), the same field as gnclab's state.json "goal" ----------
+export function getGoal(state = load()) { return state.goal?.minutes_per_week || 0; }
+export function setGoal(minutes) {
+  change((s) => { if (minutes > 0) s.goal = { minutes_per_week: Math.round(minutes), set: today() }; else delete s.goal; });
+  logEvent("goal", { minutes_per_week: Math.max(0, Math.round(minutes)) });
+}
+export function weekStart(day = today()) {
+  const [y, m, d] = day.split("-").map(Number);
+  const dow = (new Date(y, m - 1, d).getDay() + 6) % 7;   // Monday = 0
+  return addDays(day, -dow);
+}
+// Recorded active minutes since Monday: drill answers, time on lesson pages, exams.
+export function minutesThisWeek(day = today(), state = load()) {
+  const start = weekStart(day);
+  let secs = 0;
+  for (const ev of readLog()) {
+    if (!ev.day || ev.day < start || ev.day > day) continue;
+    if (ev.event === "drill" || ev.event === "page") secs += Math.min(Number(ev.seconds) || 0, 1800);
+  }
+  for (const e of state.exams || []) if (e.date >= start && e.date <= day) secs += Math.min(Number(e.seconds) || 0, 3 * 3600);
+  return Math.floor(secs / 60);
+}
+export function goalText(state = load()) {
+  const goal = getGoal(state), done = minutesThisWeek(today(), state);
+  if (!goal) return `This week: ${done} min practised.`;
+  return `This week: ${done} of ${goal} min practised. ${done >= goal ? "Goal reached." : `${goal - done} min to go.`}`;
+}
