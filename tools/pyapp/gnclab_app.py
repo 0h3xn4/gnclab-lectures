@@ -88,37 +88,36 @@ _worked: dict[str, object] = {}
 
 def worked_round(lesson_id: str, round_no: int, seed: int | None = None) -> dict:
     """One fading round of a lesson's worked example (DID-06): new numbers, the first
-    steps shown, the last ``round_no`` steps asked. The values stay in Python."""
+    steps shown, the last ``round_no`` steps asked. The values stay in Python.
+    ``html``: the round laid out like the full example (worked_view), with an empty
+    slot for each asked step."""
     from gnclab import worked
+    import worked_view
     ex = worked.example(lesson_id, seed)
     hidden = worked.hidden_steps(ex, int(round_no))
     token = f"w{next(_count)}-{secrets.token_hex(4)}"
     _worked[token] = ex
     if len(_worked) > 50:
         _worked.pop(next(iter(_worked)))
-    steps = []
-    for k, st in enumerate(ex.steps):
-        if k in hidden:
-            size = int(np.atleast_1d(st.value).size)
-            steps.append({"n": k + 1, "ask": st.ask, "size": size,
-                          "accepted": answers.tolerance_text(st.atol, st.rtol, st.unit)})
-        else:
-            steps.append({"n": k + 1, "text": st.text})
-    return {"token": token, "title": ex.title, "problem": ex.problem, "concept": ex.concept,
-            "steps": steps}
+    data = worked.as_dict(ex, hidden)
+    return {"token": token, "title": ex.title, "concept": ex.concept, "steps": data["steps"],
+            "html": worked_view.example_html(data, title=False)}
 
 
 def worked_check(token: str, n: int, text: str | None) -> dict:
     """Check step ``n`` (1-based). text None = skip. {"error"} if not readable, else
-    {"ok": bool|None, "text": the step with its result}."""
+    {"ok": bool|None, "html": the step's work and result, laid out}."""
+    from gnclab import worked
+    import worked_view
     ex = _worked.get(token)
     if ex is None:
         return {"error": "This example has expired. Start a new round."}
     st = ex.steps[int(n) - 1]
     if st.value is None:
         return {"error": "This step has no answer."}
+    shown = {"html": worked_view.solution_html(worked.step_solution(st))}
     if text is None:
-        return {"ok": None, "text": st.text}
+        return {"ok": None, **shown}
     try:
         given = answers.parse(text)
     except answers.AnswerError as exc:
@@ -126,7 +125,7 @@ def worked_check(token: str, n: int, text: str | None) -> dict:
     size = int(np.atleast_1d(st.value).size)
     if given.size != size:
         return {"error": f"Give {size} number{'s' if size > 1 else ''}; you gave {given.size}."}
-    return {"ok": bool(answers.matches(given, st.value, st.atol, st.rtol)), "text": st.text}
+    return {"ok": bool(answers.matches(given, st.value, st.atol, st.rtol)), **shown}
 
 
 # ---------------------------------------------------------------- derivations

@@ -54,11 +54,13 @@ SECTION_KINDS = [
 
 
 def worked_hook(lesson_id: str) -> str:
-    """The worked example of a lesson: its full text (seed 0) and a hook for the rounds."""
+    """The worked example of a lesson (seed 0), laid out as HTML, and a hook for the rounds."""
     from gnclab import worked  # noqa: E402  (the course package)
-    text = worked.full_text(worked.example(lesson_id, worked.FULL_SEED))
+    sys.path.insert(0, str(TOOLS / "pyapp"))
+    import worked_view  # noqa: E402  (the same layout as the rounds in the app)
+    body = worked_view.example_html(worked.as_dict(worked.example(lesson_id, worked.FULL_SEED)))
     return (f'<div class="hook worked" data-hook="worked" data-lesson="{html.escape(lesson_id)}">'
-            f'<pre class="worked-full">{html.escape(text)}</pre></div>')
+            f'<div class="worked-full">{body}</div></div>')
 
 
 def section_kind(heading: str) -> str:

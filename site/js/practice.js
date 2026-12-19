@@ -323,7 +323,7 @@ function workedHook(node, l) {
   const lessonId = node.dataset.lesson;
   if (l && isStrong(l)) {
     // less guidance when results are good: the example stays one tap away
-    const pre = node.querySelector("pre.worked-full");
+    const pre = node.querySelector(".worked-full");
     const det = el("details", { class: "worked-hidden" },
       el("summary", {}, "Worked example (hidden: every concept of this lesson is at level 3 or higher)"));
     if (pre) det.append(pre);
@@ -333,7 +333,7 @@ function workedHook(node, l) {
   const box = el("div", { class: "worked-rounds" });
   const start = el("button", { class: "btn tonal" }, "Your turn: new numbers");
   node.prepend(el("p", { class: "small muted" }, el("strong", {}, "Worked example. "),
-    "Read every step. Then the same task comes with new numbers, and you do the last steps."));
+    "Read it from top to bottom: what is given, what to find, then each step. Then you get new numbers and do the last steps."));
   node.append(box, start);
   start.onclick = () => { start.remove(); workedRound(box, lessonId, 1); };
   engine.warmUp();
@@ -346,29 +346,32 @@ async function workedRound(box, lessonId, round) {
   try { r = await engine.workedRound(lessonId, round); }
   catch (e) { card.replaceChildren(errorBox({ what: "The example could not be made.", error: e, retry: () => { card.remove(); workedRound(box, lessonId, round); } })); return; }
   const asked = r.steps.filter((st) => st.ask);
+  // The round has the layout of the full example (Given, Find, numbered steps); each asked
+  // step is an empty slot (li.wx-ask) that gets the answer field, one step after the other.
+  const view = el("div", { class: "worked-round", html: r.html });
   card.replaceChildren(
-    el("p", { class: "muted small" }, `Your turn ${round} of ${WORKED_ROUNDS} · the last ${asked.length} step${asked.length > 1 ? "s" : ""}`),
-    el("pre", { class: "worked-problem" }, r.problem));
-  const steps = r.steps.slice();
+    el("p", { class: "muted small" }, `Your turn ${round} of ${WORKED_ROUNDS} · the last ${asked.length > 1 ? `${asked.length} steps` : "step"} ${asked.length > 1 ? "are" : "is"} yours`),
+    view);
+  const slots = [...view.querySelectorAll("li.wx-ask")];
   const nextStep = () => {
-    const st = steps.shift();
-    if (!st) return roundDone();
-    if (st.text) { card.append(el("p", { class: "small" }, `Step ${st.n}. ${st.text}`)); return nextStep(); }
+    const li = slots.shift();
+    if (!li) return roundDone();
+    const st = asked.find((a) => a.n === Number(li.dataset.n));
+    const body = li.querySelector(".wx-body");
+    li.classList.add("wx-now");
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      enterkeyhint: "go", "aria-label": `Step ${st.n}`, placeholder: st.size > 1 ? `${st.size} numbers` : "a number" });
+      enterkeyhint: "go", "aria-label": `Step ${st.n}: ${st.ask}`, placeholder: st.size > 1 ? `${st.size} numbers` : "a number" });
     const msg = el("p", { class: "small", role: "status" });
     const checkBtn = el("button", { class: "btn primary" }, "Check");
     const skipBtn = el("button", { class: "btn" }, "Show the step");
     const row = el("div", { class: "row buttons" }, checkBtn, skipBtn);
-    const wrap = el("div", { class: "worked-step" },
-      el("p", {}, `Step ${st.n}. ${st.ask}`), el("p", { class: "small muted" }, `Accepted: ${st.accepted}.`), input, msg, row);
-    card.append(wrap);
+    body.append(el("p", { class: "small muted" }, `Accepted: ${st.accepted}.`), input, msg, row);
     const finishStep = (res) => {
-      input.disabled = true; row.remove();
-      msg.className = "small";
-      msg.replaceChildren(
-        res.ok === true ? el("span", { class: "ok" }, "✓ Correct. ") : res.ok === false ? el("span", { class: "bad" }, "✗ Not this value. ") : el("span", { class: "muted" }, "Shown. "),
-        res.text);
+      li.classList.remove("wx-now");
+      const mark = res.ok === true ? el("p", { class: "wx-mark ok" }, "✓ Correct.")
+        : res.ok === false ? el("p", { class: "wx-mark bad" }, "✗ Not this value. The step:")
+        : el("p", { class: "wx-mark muted" }, "The step:");
+      body.replaceChildren(mark, el("div", { html: res.html }));
       nextStep();
     };
     const send = async (text) => {
@@ -383,7 +386,7 @@ async function workedRound(box, lessonId, round) {
     skipBtn.onclick = () => send(null);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkBtn.click(); });
     input.focus({ preventScroll: true });
-    wrap.scrollIntoView({ block: "nearest" });
+    li.scrollIntoView({ block: "nearest" });
   };
   const roundDone = () => {
     if (round < WORKED_ROUNDS) {

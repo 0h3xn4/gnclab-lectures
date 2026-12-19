@@ -206,14 +206,34 @@ class WorkedExampleTest(unittest.TestCase):
     def test_hook_holds_the_full_example(self):
         html = self.bc.worked_hook("m01.L3")
         self.assertIn('data-hook="worked" data-lesson="m01.L3"', html)
-        self.assertIn('<pre class="worked-full">Worked example: quaternion from axis and angle', html)
+        self.assertIn('<h4 class="wx-title">Quaternion from axis and angle</h4>', html)
+        self.assertNotIn("<pre", html)                    # laid out, not code text
+        for part in ("<dt>Given</dt>", "<dt>Find</dt>", 'class="wx-steps"', 'class="wx-answer"',
+                     'class="wx-source"'):
+            self.assertIn(part, html)
+        self.assertEqual(html.count('<li class="wx-step"'), 4)
+        self.assertIn("φ", html)                         # phi typeset
+
+    def test_matrix_and_notation_are_typeset(self):
+        import worked_view
+        self.assertEqual(worked_view.fmt("A_CN(2,1) = -0.0981"), "A<sub>CN</sub>(2,1) = \u22120.0981")
+        self.assertEqual(worked_view.fmt("h^p, 2.0e-06, q4 & x<y"),
+                         "h<sup>p</sup>, 2.0e-06, q<sub>4</sub> &amp; x&lt;y")
+        html = self.bc.worked_hook("m01.L1")
+        self.assertIn('<table class="wx-matrix" aria-label="A_CB: 3 by 3 matrix">', html)
+        self.assertEqual(html.count("<tr>"), 3)
 
     def test_round_hides_values_and_checks_steps(self):
         r = self.app.worked_round("m01.L3", 2, 5)
         asked = [s for s in r["steps"] if "ask" in s]
         self.assertEqual([s["n"] for s in asked], [3, 4])
         self.assertNotIn("value", str(r["steps"]))
-        self.assertIsNone(self.app.worked_check(r["token"], 3, None)["ok"])
+        self.assertNotIn("result", str(asked))
+        self.assertEqual(r["html"].count('class="wx-step wx-ask"'), 2)
+        self.assertNotIn("wx-answer", r["html"])          # the answer stays hidden
+        shown = self.app.worked_check(r["token"], 3, None)
+        self.assertIsNone(shown["ok"])
+        self.assertIn('class="wx-result"', shown["html"])
         self.assertIn("error", self.app.worked_check(r["token"], 4, "1, 2"))
         self.assertFalse(self.app.worked_check(r["token"], 4, "0, 0, 0, 1")["ok"])
         self.assertIn("error", self.app.worked_check("nope", 4, "1"))
