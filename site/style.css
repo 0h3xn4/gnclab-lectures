@@ -464,11 +464,58 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
   .card, .tile, .module, .btn, .chip, .step, .m-no { border: 1px solid CanvasText; }
   .tabs a.on .ti { outline: 2px solid Highlight; }
 }
-/* worked example (DID-06): full text wraps on a phone; the rounds sit in a callout */
+/* worked example (DID-06), one layout for the full example and the rounds (worked_view.py):
+   Given / Find, numbered steps (title, work, result after an arrow), Answer, Source.
+   Body font, not code: a phone wraps prose well and monospace badly. */
 .hook.worked { background: var(--callout); border-radius: var(--radius-m); padding: .875rem 1rem; margin: .75rem 0; }
 .hook.worked > :first-child { margin-top: 0; }
-.hook.worked pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.worked-step { margin: .5rem 0; }
+.wx { font-size: var(--fs-small); line-height: 1.5; }
+.wx p { margin: 0; }
+.wx sub, .wx sup { font-size: .72em; line-height: 0; }
+.wx-title { font-size: var(--fs-title-m); font-weight: var(--fw-medium); margin: 0 0 var(--space-2); }
+.wx-task { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3); background: var(--card); border-radius: var(--radius-s); }
+.wx-task dt { font-weight: var(--fw-bold); color: var(--accent); font-size: var(--fs-label); letter-spacing: .04em;
+  text-transform: uppercase; padding-top: .15rem; }
+.wx-task dd { margin: 0; min-width: 0; }
+.wx-given { list-style: none; margin: 0; padding: 0; }
+.wx-given li { margin: 0 0 var(--space-1); }
+.wx-given li:last-child { margin-bottom: 0; }
+.wx-name { white-space: nowrap; }
+.wx-note { color: var(--muted); }
+/* a matrix: a small table between square brackets, on the line of its name */
+.wx-mat { position: relative; display: inline-block; vertical-align: middle; padding: 0 .4em; margin: .15rem 0; }
+.wx-mat::before, .wx-mat::after { content: ""; position: absolute; top: 0; bottom: 0; width: .3em;
+  border: 1.5px solid currentColor; }
+.wx-mat::before { left: 0; border-right: 0; }
+.wx-mat::after { right: 0; border-left: 0; }
+.wx table.wx-matrix { display: table; border-collapse: collapse; margin: 0; font-size: inherit; overflow: visible;
+  font-variant-numeric: tabular-nums; }
+.wx .wx-matrix td { border: 0; padding: .05em .35em; text-align: right; white-space: nowrap; background: none; }
+.wx-steps { list-style: none; margin: 0; padding: 0; }
+.wx-step { position: relative; padding: 0 0 var(--space-3) 2.25rem; }
+.wx-step:not(:last-child)::before { content: ""; position: absolute; left: .78rem; top: 1.75rem; bottom: .25rem;
+  border-left: 2px solid var(--callout-line); }
+.wx-step-title { font-weight: var(--fw-medium); color: var(--text); min-height: 1.6rem; padding-top: .05rem; }
+.wx-num { position: absolute; left: 0; top: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-label); font-weight: var(--fw-bold); }
+.wx-body { margin-top: .15rem; }
+.wx-work { color: var(--muted); overflow-wrap: anywhere; }
+.wx .wx-result { margin-top: .2rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wx-arrow { color: var(--accent); font-weight: var(--fw-bold); }
+.wx .wx-step .wx-note { font-size: var(--fs-xs); margin-top: .2rem; }
+.wx-ask .wx-num { background: var(--gold-bg); color: var(--on-gold-bg); }
+.wx-now .wx-num { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wx-q { font-weight: var(--fw-medium); }
+.wx-ask .answer { margin-top: var(--space-2); }
+.wx-mark { font-weight: var(--fw-medium); margin: 0 0 .15rem; }
+.wx-mark.ok { color: var(--done); } .wx-mark.bad { color: var(--bad); }
+.wx .wx-answer { margin-top: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s);
+  background: var(--done-bg); color: var(--on-done-bg); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+.wx-label { font-size: var(--fs-label); letter-spacing: .04em; text-transform: uppercase; margin-right: var(--space-2); font-weight: var(--fw-bold); }
+.wx .wx-source { margin-top: var(--space-2); font-size: var(--fs-xs); color: var(--muted); }
+.worked-round { margin-top: var(--space-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .next-step { margin-top: .25rem; }
 .selfcheck-input { width: 100%; min-height: 4.5rem; margin-top: .5rem; font: inherit; }
 .keypoints { list-style: none; padding-left: 0; }
