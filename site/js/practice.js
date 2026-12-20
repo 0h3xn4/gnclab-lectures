@@ -2,7 +2,7 @@
 // explorers. All checks run the course's own Python code (engine.js). Results are recorded in
 // the course progress (store.js) with the same rules as `gnclab drill` and `gnclab derive`.
 import { ctx, go, screen } from "./app.js";
-import { el, modNo, today } from "./util.js";
+import { el, keepInView, modNo, today } from "./util.js";
 import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
@@ -124,10 +124,10 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
         return;
       }
       nextBtn.focus({ preventScroll: true });
-      // the result shows above the buttons, so the hand does not cover it, and it is scrolled
-      // into view (above the tab bar); the buttons move down, so a quick second tap on Check
-      // does not land on Next
-      nextBtn.scrollIntoView({ block: "nearest" });
+      // the result shows above the buttons, so the hand does not cover it, and both are kept
+      // in view (between the top bar and the tab bar), also after the keyboard closes; the
+      // buttons move down, so a quick second tap on Check does not land on Next
+      keepInView(result, nextBtn.parentElement, TIMING.keepInView);
     };
     checkBtn.onclick = async () => {
       if (!input.value.trim()) { msg.textContent = "Type an answer, or skip."; return; }
