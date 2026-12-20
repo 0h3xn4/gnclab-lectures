@@ -54,3 +54,33 @@ export async function getJSON(url) {
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.json();
 }
+
+// Keep a new result (e.g. drill feedback) and the buttons below it in view while the page
+// settles (UX audit AUX-08): the buttons are scrolled into view, but never so far that the top
+// of the result goes under the top bar. The learner often taps Check or Skip with the keyboard
+// open; a scroll made for that small screen left the result under the top bar once the
+// keyboard closed. So both are placed again on each resize for `ms`, until the learner
+// touches, scrolls with a wheel or types.
+export function keepInView(top, bottom, ms) {
+  const stickyTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || 0;
+  const place = () => {
+    if (!top.isConnected) return;
+    bottom.scrollIntoView({ block: "nearest" });
+    if (top.getBoundingClientRect().top < stickyTop() - 1) top.scrollIntoView({ block: "start" });
+  };
+  const opts = { capture: true, passive: true };
+  const inputs = ["touchstart", "pointerdown", "wheel", "keydown"];
+  let timer = null;
+  const stop = () => {
+    clearTimeout(timer);
+    removeEventListener("resize", place);
+    window.visualViewport?.removeEventListener("resize", place);
+    for (const t of inputs) removeEventListener(t, stop, opts);
+  };
+  place();
+  addEventListener("resize", place);
+  window.visualViewport?.addEventListener("resize", place);
+  for (const t of inputs) addEventListener(t, stop, opts);
+  timer = setTimeout(stop, ms);
+  return stop;
+}

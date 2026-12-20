@@ -128,12 +128,18 @@ async function connect() {
   await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
   await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "Skip").click(); return true;`);
   await until(`/Skipped, not scored/.test(document.querySelector(".drill").innerText) && /Why:/.test(document.querySelector(".drill").innerText)`);
-  // Feedback away from the hand (UX audit AUX-08): the result is above the buttons and in view.
-  await sleep(600);
+  // Feedback away from the hand (UX audit AUX-08): the result is above the buttons and in view,
+  // once the page has settled (the keyboard may still be closing). The scroll details help
+  // find the cause if it fails.
   // (plain numbers: a DOMRect comes back from DevTools as {})
-  const fb = await run(`const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
-    return { result: g(".drill .result"), buttons: g(".drill .buttons").top, tabs: g("#tabs").top, bar: g(".bar").bottom };`);
-  if (!(fb.result.bottom <= fb.buttons + 1 && fb.result.top >= fb.bar - 1 && fb.result.bottom <= fb.tabs + 1)) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(fb)}`);
+  const feedback = () => run(`const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+    return { result: g(".drill .result"), buttons: g(".drill .buttons").top, tabs: g("#tabs").top, bar: g(".bar").bottom,
+             scrollY, innerHeight, viewport: visualViewport ? [visualViewport.height, visualViewport.offsetTop] : null,
+             page: document.documentElement.scrollHeight, focus: document.activeElement?.tagName };`);
+  const inView = (fb) => fb.result.bottom <= fb.buttons + 1 && fb.result.top >= fb.bar - 1 && fb.result.bottom <= fb.tabs + 1;
+  const seen = [];
+  for (let t = 0; t < 10; t++) { await sleep(300); seen.push(await feedback()); if (inView(seen.at(-1))) break; }
+  if (!inView(seen.at(-1))) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(seen.at(-1))}; first ${JSON.stringify(seen[0])}`);
   shot("3-drill");
 
   // Derivation UI: a wrong result is refused and recorded as a try.
