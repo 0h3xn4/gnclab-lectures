@@ -682,8 +682,8 @@
   "open.4": {
    "file": "open.4.ogg",
    "source": "copy",
-   "sha": "913a8c031e80",
-   "said": "Quaternions have a bad reputation. Many people learn the rules, use a library, and never quite know what they are doing. I think that is a pity, because you already have the most important idea. You met it at the end of lesson one, and we only have to pick it up again.",
+   "sha": "211ac5ca6a99",
+   "said": "Quaternions have a bad reputation. Many people learn the rules, use a library, and never quite know what they are doing. That is a pity, because you already have the most important idea. You met it at the end of lesson one, and we only have to pick it up again.",
    "words": [
     [
      0.19,
@@ -771,134 +771,126 @@
     ],
     [
      9.04,
-     9.04
+     9.2
     ],
     [
-     9.04,
-     9.31
+     9.2,
+     9.36
     ],
     [
-     9.31,
-     9.55
+     9.36,
+     9.52
     ],
     [
-     9.55,
-     9.71
+     9.52,
+     9.78
     ],
     [
-     9.71,
-     9.87
+     9.78,
+     10.54
     ],
     [
-     9.87,
-     10.13
+     10.54,
+     10.8
     ],
     [
-     10.55,
-     10.93
+     10.8,
+     11.14
     ],
     [
-     10.93,
-     11.15
+     11.14,
+     11.44
     ],
     [
-     11.15,
-     11.51
+     11.44,
+     11.62
     ],
     [
-     11.51,
-     11.83
+     11.62,
+     11.8
     ],
     [
-     11.83,
-     12.01
+     11.8,
+     12.34
     ],
     [
-     12.01,
-     12.23
+     12.34,
+     12.86
     ],
     [
-     12.23,
-     12.79
+     13.62,
+     13.82
     ],
     [
-     12.79,
-     13.29
+     13.82,
+     14.08
     ],
     [
-     14.12,
-     14.32
+     14.08,
+     14.34
     ],
     [
-     14.32,
-     14.58
+     14.34,
+     14.54
     ],
     [
-     14.58,
-     14.84
+     14.54,
+     14.7
     ],
     [
-     14.84,
-     15.04
+     14.7,
+     14.98
     ],
     [
-     15.04,
+     14.98,
      15.2
     ],
     [
      15.2,
-     15.48
+     15.42
     ],
     [
-     15.48,
-     15.7
+     15.42,
+     15.88
     ],
     [
-     15.7,
-     15.92
+     16.3,
+     16.52
     ],
     [
-     15.92,
-     16.38
+     16.52,
+     16.7
     ],
     [
-     16.8,
-     17.02
+     16.7,
+     16.98
     ],
     [
-     17.02,
-     17.2
+     16.98,
+     17.28
     ],
     [
-     17.2,
+     17.28,
      17.48
     ],
     [
      17.48,
-     17.78
+     17.66
     ],
     [
-     17.78,
-     17.98
+     17.66,
+     17.84
     ],
     [
-     17.98,
-     18.16
+     17.84,
+     18.0
     ],
     [
-     18.16,
-     18.34
-    ],
-    [
-     18.34,
-     18.5
-    ],
-    [
-     18.5,
-     18.88
+     18.0,
+     18.38
     ]
    ],
-   "seconds": 19.06,
+   "seconds": 18.56,
    "problems": []
   },
   "open.5": {
@@ -9099,8 +9091,8 @@
   "double.8": {
    "file": "double.8.ogg",
    "source": "copy",
-   "sha": "9ac5237a3a51",
-   "said": "Could we forbid one of them? You could say that q four must never be negative. Then every attitude has only one quaternion. But when a spacecraft turns smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle. We are back at three free numbers, and with them comes the kind of trouble that all sets of three numbers have. So it is better to live with the two signs, and to know about them.",
+   "sha": "8448a97cc912",
+   "said": "Could we forbid one of them? You could say that q four must never be negative. Then every attitude has only one quaternion. But when a spacecraft rotates smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle. We are back at three free numbers, and with them comes the kind of trouble that all sets of three numbers have. So it is better to live with the two signs, and to know about them.",
    "words": [
     [
      0.0,
@@ -9196,253 +9188,251 @@
     ],
     [
      9.84,
-     9.96
+     9.95
     ],
     [
-     9.96,
-     10.1
+     9.95,
+     10.09
     ],
     [
-     10.1,
-     10.26
+     10.09,
+     10.21
     ],
     [
-     10.26,
-     10.8
+     10.21,
+     10.79
     ],
     [
-     10.8,
-     11.3
+     10.79,
+     11.53
     ],
     [
-     11.3,
-     11.98
+     11.53,
+     12.01
     ],
     [
-     11.98,
-     12.4
+     12.01,
+     12.51
     ],
     [
-     12.4,
-     12.602
+     12.51,
+     12.705
     ],
     [
-     12.602,
-     13.005
+     12.705,
+     13.094
     ],
     [
-     13.005,
-     13.207
+     13.094,
+     13.289
     ],
     [
-     13.207,
-     13.56
+     13.289,
+     13.63
     ],
     [
-     13.56,
-     14.12
+     13.63,
+     14.17
     ],
     [
-     14.94,
-     14.96
+     14.93,
+     14.95
     ],
     [
-     14.96,
-     15.62
+     14.95,
+     15.61
     ],
     [
-     15.62,
-     15.82
+     15.61,
+     15.81
     ],
     [
-     15.82,
-     16.28
+     15.81,
+     16.25
     ],
     [
-     16.28,
-     16.62
+     16.25,
+     16.65
     ],
     [
-     16.62,
-     16.86
+     16.65,
+     16.89
     ],
     [
-     16.86,
-     16.98
+     16.89,
+     17.01
     ],
     [
-     16.98,
-     17.22
+     17.01,
+     17.23
     ],
     [
-     17.22,
-     17.6
+     17.23,
+     17.59
     ],
     [
-     17.6,
-     17.76
+     17.59,
+     17.77
     ],
     [
-     17.76,
-     17.9
+     17.77,
+     17.91
     ],
     [
-     17.9,
-     18.26
+     17.91,
+     18.29
     ],
     [
-     19.08,
-     19.2
+     19.09,
+     19.21
     ],
     [
-     19.2,
-     19.34
+     19.21,
+     19.35
     ],
     [
-     19.34,
-     19.6
+     19.35,
+     19.61
     ],
     [
-     19.6,
-     19.84
+     19.61,
+     19.85
     ],
     [
-     19.84,
-     20.18
+     19.85,
+     20.19
     ],
     [
-     20.18,
-     20.48
+     20.19,
+     20.49
     ],
     [
-     20.48,
-     20.86
+     20.49,
+     20.87
     ],
     [
-     21.18,
-     21.58
+     21.19,
+     21.59
     ],
     [
-     21.58,
-     21.74
+     21.59,
+     21.75
     ],
     [
-     21.74,
-     22.0
+     21.75,
+     22.01
     ],
     [
-     22.0,
-     22.3
+     22.01,
+     22.31
     ],
     [
-     22.3,
-     22.64
+     22.31,
+     22.65
     ],
     [
-     22.64,
-     22.82
+     22.65,
+     22.83
     ],
     [
-     22.82,
-     23.02
+     22.83,
+     23.03
     ],
     [
-     23.02,
-     23.28
+     23.03,
+     23.29
     ],
     [
-     23.28,
-     23.56
+     23.29,
+     23.57
     ],
     [
-     23.56,
-     23.86
+     23.57,
+     23.87
     ],
     [
-     23.86,
-     24.14
+     23.87,
+     24.15
     ],
     [
-     24.14,
-     24.4
+     24.15,
+     24.41
     ],
     [
-     24.4,
-     24.7
+     24.41,
+     24.71
     ],
     [
-     24.7,
-     25.06
+     24.71,
+     25.07
     ],
     [
-     25.06,
-     25.44
+     25.07,
+     25.45
     ],
     [
-     26.17,
-     26.35
+     26.18,
+     26.36
     ],
     [
-     26.35,
-     26.57
+     26.36,
+     26.58
     ],
     [
-     26.57,
-     26.77
+     26.58,
+     26.78
     ],
     [
-     26.77,
-     26.97
+     26.78,
+     26.98
     ],
     [
-     26.97,
-     27.27
+     26.98,
+     27.28
     ],
     [
-     27.27,
-     27.47
+     27.28,
+     27.48
     ],
     [
-     27.47,
-     27.71
+     27.48,
+     27.72
     ],
     [
-     27.71,
-     27.83
+     27.72,
+     27.84
     ],
     [
-     27.83,
-     28.07
+     27.84,
+     28.08
     ],
     [
-     28.07,
-     28.53
+     28.08,
+     28.54
     ],
     [
-     28.53,
-     29.21
+     28.54,
+     29.22
     ],
     [
-     29.21,
-     29.35
+     29.22,
+     29.36
     ],
     [
-     29.35,
-     29.53
+     29.36,
+     29.54
     ],
     [
-     29.53,
-     29.81
+     29.54,
+     29.82
     ],
     [
-     29.81,
-     30.25
+     29.82,
+     30.26
     ]
    ],
-   "seconds": 30.18,
-   "problems": [
-    "But when a spacecraft turns smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle. :: replace: 'turns' -> 'turned'"
-   ]
+   "seconds": 30.19,
+   "problems": []
   },
   "double.9": {
    "file": "double.9.ogg",
@@ -10191,87 +10181,71 @@
   "back.4": {
    "file": "back.4.ogg",
    "source": "copy",
-   "sha": "fbc2c14601ca",
-   "said": "But think of the special case that I asked you to remember. For which turns does this shortcut fail?",
+   "sha": "1dcfc978c8de",
+   "said": "But there was a special case to remember. For which turns does this shortcut fail?",
    "words": [
     [
      0.0,
-     0.14
+     0.11
     ],
     [
-     0.14,
-     0.36
+     0.11,
+     0.27
     ],
     [
-     0.36,
-     0.52
+     0.27,
+     0.41
     ],
     [
-     0.52,
-     0.66
+     0.41,
+     0.63
     ],
     [
-     0.66,
-     1.0
+     0.63,
+     0.95
     ],
     [
-     1.0,
-     1.34
+     0.95,
+     1.29
     ],
     [
-     1.34,
-     1.68
+     1.29,
+     1.61
     ],
     [
-     1.68,
-     2.04
+     1.61,
+     2.03
     ],
     [
-     2.04,
-     2.48
+     2.91,
+     3.01
     ],
     [
-     2.48,
-     2.72
+     3.01,
+     3.19
     ],
     [
-     2.72,
-     2.88
+     3.19,
+     3.55
     ],
     [
-     2.88,
-     3.3
+     3.55,
+     3.83
     ],
     [
-     4.11,
-     4.21
+     3.83,
+     4.09
     ],
     [
-     4.21,
-     4.39
+     4.09,
+     4.49
     ],
     [
-     4.39,
-     4.75
-    ],
-    [
-     4.75,
-     5.03
-    ],
-    [
-     5.03,
-     5.29
-    ],
-    [
-     5.29,
-     5.69
-    ],
-    [
-     5.69,
-     6.13
+     4.49,
+     4.93
     ]
    ],
-   "seconds": 6.34,
+   "seconds": 5.14,
    "problems": []
   },
   "back.5": {
