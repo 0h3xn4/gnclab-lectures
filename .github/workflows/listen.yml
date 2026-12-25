@@ -44,6 +44,9 @@ jobs:
           L: ${{ matrix.lectures }}
         run: |
           f="heard-${L%% *}.jsonl"
-          python tools/listen.py course whisper "$f" $L 2>&1 | grep -v "INFO\|^ " || true
+          case "$L" in
+            S*) f="second-${L%% *}.jsonl"; python tools/listen2.py course whisper "$f" "${L##* }" 2>&1 | grep -v "INFO\|^ " || true;;
+            *) python tools/listen.py course whisper "$f" $L 2>&1 | grep -v "INFO\|^ " || true;;
+          esac
           wc -l "$f"
           gh release upload takes "$f" --clobber

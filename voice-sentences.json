@@ -1,0 +1,6618 @@
+[
+[
+"m01-L1",
+"frames.1",
+"frames.1.ogg",
+0,
+4.42,
+"Let's start with a word we have already used without explaining it."
+],
+[
+"m01-L1",
+"frames.1",
+"frames.1.ogg",
+4.42,
+8.13,
+"I said the camera measures along the spacecraft's own axes."
+],
+[
+"m01-L1",
+"frames.4",
+"frames.4.ogg",
+5.87,
+8.275,
+"For orbits that matters a lot."
+],
+[
+"m01-L1",
+"frames.7",
+"frames.7.ogg",
+2.13,
+5.105,
+"N is grey, and it never moves."
+],
+[
+"m01-L1",
+"frames.7",
+"frames.7.ogg",
+5.105,
+10.52,
+"B is in colour, red, green and blue, and it turns with the spacecraft."
+],
+[
+"m01-L1",
+"frames.7",
+"frames.7.ogg",
+14.625,
+0,
+"How is the coloured frame turned, compared with the grey one?"
+],
+[
+"m01-L1",
+"read.5",
+"read.5.ogg",
+1.575,
+6.485,
+"The solar panels on this spacecraft face along b two."
+],
+[
+"m01-L1",
+"turn.1",
+"turn.1.ogg",
+0,
+5.92,
+"So far we have used one example, a turn of thirty degrees about the vertical axis."
+],
+[
+"m01-L1",
+"turn.1",
+"turn.1.ogg",
+8.135,
+14.09,
+"We want the matrix for a turn by any angle a, about each of the three axes."
+],
+[
+"m01-L1",
+"turn.1",
+"turn.1.ogg",
+14.09,
+21.8,
+"These three matrices are the building blocks for almost everything that follows, and you never have to memorise them."
+],
+[
+"m01-L1",
+"turn.5",
+"turn.5.ogg",
+2.305,
+9.515,
+"For a turn about the first axis, the first row and the first column belong to the axis that stays fixed."
+],
+[
+"m01-L1",
+"turn.5",
+"turn.5.ogg",
+9.515,
+15.49,
+"For a turn about the second axis, it is the second row and the second column."
+],
+[
+"m01-L1",
+"turn.5",
+"turn.5.ogg",
+15.49,
+0,
+"In all three you find two cosines, one sine with a plus and one sine with a minus."
+],
+[
+"m01-L1",
+"chain.1",
+"chain.1.ogg",
+5.235,
+12.53,
+"I made that story a little too simple, because I said the camera measures along the spacecraft's axes."
+],
+[
+"m01-L1",
+"chain.1",
+"chain.1.ogg",
+12.53,
+18.995,
+"In reality it has its own axes, and it is mounted on the spacecraft at some angle."
+],
+[
+"m01-L1",
+"chain.1",
+"chain.1.ogg",
+23.75,
+0,
+"To get from one end to the other, we need to know how to combine matrices."
+],
+[
+"m01-L1",
+"euler.4",
+"euler.4.ogg",
+8.945,
+13.465,
+"So the axis has the same components before and after the turn."
+],
+[
+"m01-L1",
+"euler.4",
+"euler.4.ogg",
+18.14,
+22.34,
+"If you know linear algebra, you will recognise it."
+],
+[
+"m01-L1",
+"euler.4",
+"euler.4.ogg",
+22.34,
+0,
+"The axis e is an eigenvector of the matrix, and its eigenvalue is one."
+],
+[
+"m01-L2",
+"names.1",
+"names.1.ogg",
+2.505,
+6.255,
+"The attitude is ten, twenty, thirty degrees."
+],
+[
+"m01-L2",
+"names.1",
+"names.1.ogg",
+9.12,
+0,
+"You couldn't, and it is worth looking at why, because it is such an easy mistake to make."
+],
+[
+"m01-L2",
+"names.2",
+"names.2.ogg",
+2.185,
+8.035,
+"We saw with the book in lesson one that the order of two turns changes the result."
+],
+[
+"m01-L2",
+"names.2",
+"names.2.ogg",
+13.725,
+19.685,
+"And here it is with exactly the same three angles, but with roll first and yaw last."
+],
+[
+"m01-L2",
+"names.3",
+"names.3.ogg",
+22.29,
+0,
+"So there are twelve different sequences, and our main book lists all of them."
+],
+[
+"m01-L2",
+"backwards.7",
+"backwards.7.ogg",
+10.78,
+16.885,
+"The cosine tells you how far to go to the right, and the sine tells you how far to go up."
+],
+[
+"m01-L2",
+"backwards.7",
+"backwards.7.ogg",
+22.77,
+0,
+"For our example, it gives one hundred and fifty degrees."
+],
+[
+"m01-L2",
+"rates.1",
+"rates.1.ogg",
+7.84,
+11.09,
+"The gyros are nearly always fixed to the body."
+],
+[
+"m01-L2",
+"rates.1",
+"rates.1.ogg",
+11.09,
+18.485,
+"So they give you three numbers, the rotation rate about b one, about b two and about b three."
+],
+[
+"m01-L2",
+"lock.1",
+"lock.1.ogg",
+15.22,
+18.0,
+"The roll axis runs along the nose."
+],
+[
+"m01-L2",
+"lock.4",
+"lock.4.ogg",
+19.535,
+0,
+"That is gimbal lock."
+],
+[
+"m01-L2",
+"lock.9",
+"lock.9.ogg",
+1.475,
+12.005,
+"We give the spacecraft one small, constant rotation rate, keep the roll angle at twenty degrees, and look at the yaw angle for different values of pitch."
+],
+[
+"m01-L2",
+"lock.9",
+"lock.9.ogg",
+12.005,
+17.62,
+"At sixty degrees of pitch, yaw changes by one point two degrees per second."
+],
+[
+"m01-L2",
+"lock.9",
+"lock.9.ogg",
+17.62,
+20.565,
+"At eighty degrees it is three point five."
+],
+[
+"m01-L2",
+"lock.9",
+"lock.9.ogg",
+20.565,
+24.695,
+"At eighty nine degrees it is already about thirty five."
+],
+[
+"m01-L2",
+"escape.1",
+"escape.1.ogg",
+9.755,
+0,
+"Maybe one of them has no lock."
+],
+[
+"m01-L2",
+"escape.4",
+"escape.4.ogg",
+16.86,
+0,
+"It uses four numbers, it has no bad point, and it is what our book recommends for estimating and controlling an attitude."
+],
+[
+"m01-L3",
+"open.4",
+"open.4.ogg",
+2.575,
+8.68,
+"Many people learn the rules, use a library, and never quite know what they are doing."
+],
+[
+"m01-L3",
+"open.4",
+"open.4.ogg",
+8.68,
+13.705,
+"I think that is a pity, because you already have the most important idea."
+],
+[
+"m01-L3",
+"half.6",
+"half.6.ogg",
+7.325,
+10.595,
+"That arrow lies along the axis of the turn."
+],
+[
+"m01-L3",
+"half.6",
+"half.6.ogg",
+10.595,
+0,
+"The fourth number is called the scalar part, and we write it as q four."
+],
+[
+"m01-L3",
+"half.9",
+"half.9.ogg",
+0,
+5.505,
+"A quaternion is one turn about one axis, written with half of the angle."
+],
+[
+"m01-L3",
+"read.6",
+"read.6.ogg",
+2.25,
+4.88,
+"Draw a circle with radius one."
+],
+[
+"m01-L3",
+"read.6",
+"read.6.ogg",
+4.88,
+9.91,
+"Put the scalar part to the right, and the length of the vector part upwards."
+],
+[
+"m01-L3",
+"read.6",
+"read.6.ogg",
+15.675,
+0,
+"The spacecraft turns by ninety degrees, and the point moves by forty five."
+],
+[
+"m01-L3",
+"read.7",
+"read.7.ogg",
+0,
+7.33,
+"And because the point is on a circle with radius one, there is a rule that every attitude quaternion obeys."
+],
+[
+"m01-L3",
+"read.7",
+"read.7.ogg",
+11.91,
+15.075,
+"For the book, that is four times one quarter."
+],
+[
+"m01-L3",
+"read.10",
+"read.10.ogg",
+13.405,
+18.765,
+"If you do want the angle, the cosine of ten degrees is zero point nine eight."
+],
+[
+"m01-L3",
+"read.10",
+"read.10.ogg",
+18.765,
+0,
+"So half of the angle is ten degrees, and the turn is twenty."
+],
+[
+"m01-L3",
+"matrix.4",
+"matrix.4.ogg",
+2.54,
+10.205,
+"The cosine in front of the identity becomes q four squared, minus the length of the vector part squared."
+],
+[
+"m01-L3",
+"matrix.4",
+"matrix.4.ogg",
+10.205,
+20.575,
+"In the second piece, the sine and the axis melt together, and we get two times q four, times the cross product matrix of the vector part."
+],
+[
+"m01-L3",
+"matrix.4",
+"matrix.4.ogg",
+20.575,
+26.06,
+"In the last piece, one minus the cosine is two times the square of the sine."
+],
+[
+"m01-L3",
+"matrix.4",
+"matrix.4.ogg",
+26.06,
+0,
+"So it becomes two times the vector part with itself."
+],
+[
+"m01-L3",
+"matrix.5",
+"matrix.5.ogg",
+1.645,
+4.28,
+"All the sines and cosines are gone."
+],
+[
+"m01-L3",
+"matrix.9",
+"matrix.9.ogg",
+0,
+3.675,
+"The matrix comes from products of two quaternion numbers."
+],
+[
+"m01-L3",
+"double.3",
+"double.3.ogg",
+1.97,
+6.68,
+"Half of three hundred and sixty degrees is one hundred and eighty."
+],
+[
+"m01-L3",
+"double.3",
+"double.3.ogg",
+6.68,
+10.805,
+"The sine is zero, and the cosine is minus one."
+],
+[
+"m01-L3",
+"double.3",
+"double.3.ogg",
+10.805,
+15.28,
+"So the quaternion is zero, zero, zero, minus one."
+],
+[
+"m01-L3",
+"double.3",
+"double.3.ogg",
+15.28,
+0,
+"The attitude is the same as at the start, but the quaternion has the opposite sign."
+],
+[
+"m01-L3",
+"double.8",
+"double.8.ogg",
+2.025,
+5.91,
+"You could say that q four must never be negative."
+],
+[
+"m01-L3",
+"double.8",
+"double.8.ogg",
+9.455,
+18.67,
+"But when a spacecraft turns smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle."
+],
+[
+"m01-L3",
+"double.8",
+"double.8.ogg",
+18.67,
+25.805,
+"We are back at three free numbers, and with them comes the kind of trouble that all sets of three numbers have."
+],
+[
+"m01-L3",
+"back.4",
+"back.4.ogg",
+0,
+3.705,
+"But think of the special case that I asked you to remember."
+],
+[
+"m01-L3",
+"back.4",
+"back.4.ogg",
+3.705,
+0,
+"For which turns does this shortcut fail?"
+],
+[
+"m01-L3",
+"back.5",
+"back.5.ogg",
+0,
+7.775,
+"It fails at one hundred and eighty degrees, because there q four is zero, and you would divide by zero."
+],
+[
+"m01-L3",
+"back.5",
+"back.5.ogg",
+12.2,
+0,
+"If q four is very small, then a small error in it becomes a large error in the other three."
+],
+[
+"m01-L3",
+"chain.5",
+"chain.5.ogg",
+6.02,
+13.715,
+"The original one comes from the Irish mathematician Hamilton, who introduced quaternions in eighteen forty four."
+],
+[
+"m01-L3",
+"chain.5",
+"chain.5.ogg",
+13.715,
+20.49,
+"The other one is the product our book uses, because it is more useful for attitudes."
+],
+[
+"m01-L3",
+"error.2",
+"error.2.ogg",
+7.33,
+11.045,
+"But the difference of two quaternions is not a turn."
+],
+[
+"m01-L3",
+"error.3",
+"error.3.ogg",
+2.7,
+5.955,
+"With matrices, we used the transpose."
+],
+[
+"m01-L3",
+"error.3",
+"error.3.ogg",
+9.205,
+13.98,
+"Keep q four, and change the sign of the vector part."
+],
+[
+"m01-L3",
+"error.3",
+"error.3.ogg",
+13.98,
+20.03,
+"That turns the axis around, so it is the same angle in the opposite direction."
+],
+[
+"m01-L3",
+"error.7",
+"error.7.ogg",
+14.835,
+17.755,
+"It also brakes with the rotation rate."
+],
+[
+"m01-L3",
+"error.7",
+"error.7.ogg",
+17.755,
+0,
+"You will build a controller like that in Module seven."
+],
+[
+"m01-L4",
+"open.6",
+"open.6.ogg",
+12.215,
+19.35,
+"Move an attitude forward exactly when the rate is constant, and very accurately when it is not."
+],
+[
+"m01-L4",
+"open.6",
+"open.6.ogg",
+19.35,
+0,
+"And recognise two traps that let the attitude drift away without any warning."
+],
+[
+"m01-L4",
+"rate.3",
+"rate.3.ogg",
+4.545,
+11.58,
+"The gyros are bolted to the spacecraft, so they measure along b one, b two and b three."
+],
+[
+"m01-L4",
+"rate.3",
+"rate.3.ogg",
+22.785,
+0,
+"It will decide on which side we have to multiply."
+],
+[
+"m01-L4",
+"rate.4",
+"rate.4.ogg",
+2.885,
+7.735,
+"The gyros show zero point three, zero, and zero point four."
+],
+[
+"m01-L4",
+"rate.4",
+"rate.4.ogg",
+16.21,
+23.225,
+"The length of the arrow is the square root of zero point zero nine plus zero point one six."
+],
+[
+"m01-L4",
+"rate.4",
+"rate.4.ogg",
+23.225,
+25.375,
+"That is zero point five."
+],
+[
+"m01-L4",
+"rate.4",
+"rate.4.ogg",
+25.375,
+0,
+"So it turns by half a radian per second, which is about twenty nine degrees."
+],
+[
+"m01-L4",
+"rate.5",
+"rate.5.ogg",
+1.715,
+8.1,
+"Divide the arrow by its length, and you get zero point six, zero, zero point eight."
+],
+[
+"m01-L4",
+"rate.5",
+"rate.5.ogg",
+8.1,
+14.075,
+"So the axis lies between b one and b three, a little closer to b three."
+],
+[
+"m01-L4",
+"rate.5",
+"rate.5.ogg",
+16.29,
+0,
+"Most spacecraft turn far more slowly, but in a picture you can see it better."
+],
+[
+"m01-L4",
+"rate.7",
+"rate.7.ogg",
+11.065,
+16.845,
+"As soon as torques and masses come in, we call it dynamics, and that is Module two."
+],
+[
+"m01-L4",
+"rate.8",
+"rate.8.ogg",
+1.795,
+6.915,
+"Its direction is the axis of the turn, and its length is the speed."
+],
+[
+"m01-L4",
+"rate.8",
+"rate.8.ogg",
+6.915,
+0,
+"The gyros give you its three numbers along the body axes."
+],
+[
+"m01-L4",
+"small.4",
+"small.4.ogg",
+0,
+3.54,
+"It belongs on the left, because it is the newest turn."
+],
+[
+"m01-L4",
+"small.5",
+"small.5.ogg",
+17.875,
+20.82,
+"So the matrix is nearly the identity."
+],
+[
+"m01-L4",
+"exact.5",
+"exact.5.ogg",
+1.8,
+7.34,
+"The quaternion of the step has the length one, because it is a real turn."
+],
+[
+"m01-L4",
+"vary.4",
+"vary.4.ogg",
+3.715,
+11.385,
+"A famous method of this kind was presented around nineteen hundred, by Carl Runge and Wilhelm Kutta."
+],
+[
+"m01-L4",
+"vary.9",
+"vary.9.ogg",
+3.35,
+11.455,
+"You halve the step a few times, and you draw the error against the step, on axes that both count in powers of ten."
+],
+[
+"m01-L4",
+"coning.6",
+"coning.6.ogg",
+10.83,
+16.695,
+"The gyros worked perfectly, and the attitude is still wrong by forty four degrees."
+],
+[
+"m01-L4",
+"coning.6",
+"coning.6.ogg",
+16.695,
+0,
+"And the length of the quaternion is exactly one, so there is no warning."
+],
+[
+"m01-L4",
+"coning.9",
+"coning.9.ogg",
+0,
+5.32,
+"You can take shorter steps, so that the rate arrow has hardly moved within one step."
+],
+[
+"m01-L4",
+"recap.5",
+"recap.5.ogg",
+0,
+2.74,
+"With this lesson, Module one is complete."
+],
+[
+"m01-L4",
+"recap.5",
+"recap.5.ogg",
+2.74,
+10.605,
+"You can describe an attitude with a matrix, with angles and with a quaternion, and you can move it through time."
+],
+[
+"m02-L1",
+"matrix.6",
+"matrix.6.ogg",
+0,
+5.655,
+"Take a moment for that, because it is the reason for everything strange in this module."
+],
+[
+"m02-L1",
+"matrix.8",
+"matrix.8.ogg",
+4.185,
+13.01,
+"The first column is the angular momentum that you get when you turn about b one, at one radian per second."
+],
+[
+"m02-L1",
+"matrix.8",
+"matrix.8.ogg",
+13.01,
+16.57,
+"For our dumbbell, that is one, minus two, zero."
+],
+[
+"m02-L1",
+"def.8",
+"def.8.ogg",
+0,
+1.25,
+"Question three."
+],
+[
+"m02-L1",
+"def.8",
+"def.8.ogg",
+9.065,
+14.935,
+"But some authors mean the matrix elements themselves, and others mean their negatives."
+],
+[
+"m02-L1",
+"def.10",
+"def.10.ogg",
+7.59,
+19.795,
+"For the spacecraft that we'll build in the next chapters, its natural axis would be wrong by twenty six degrees, and even the three main numbers that we compute at the end would still be correct."
+],
+[
+"m02-L1",
+"shift.3",
+"shift.3.ogg",
+16.345,
+19.83,
+"And for one point, we know the rule from the chair."
+],
+[
+"m02-L1",
+"shift.3",
+"shift.3.ogg",
+19.83,
+0,
+"Mass times distance squared."
+],
+[
+"m02-L1",
+"shift.5",
+"shift.5.ogg",
+9.22,
+14.535,
+"That is no accident, because it is the definition, for one single piece."
+],
+[
+"m02-L1",
+"shift.10",
+"shift.10.ogg",
+8.565,
+10.96,
+"The distance is three metres."
+],
+[
+"m02-L1",
+"shift.10",
+"shift.10.ogg",
+10.96,
+0,
+"Can you simply add mass times three squared?"
+],
+[
+"m02-L1",
+"build.9",
+"build.9.ogg",
+0,
+1.35,
+"Look at the shares."
+],
+[
+"m02-L1",
+"build.9",
+"build.9.ogg",
+1.35,
+7.19,
+"The panel has only one sixth of the mass, but it makes sixty percent of this moment."
+],
+[
+"m02-L1",
+"build.11",
+"build.11.ogg",
+1.27,
+3.955,
+"I checked it in a second way."
+],
+[
+"m02-L1",
+"build.11",
+"build.11.ogg",
+14.335,
+0,
+"The grader in this lesson works in the same way, so your function can't hide a mistake."
+],
+[
+"m02-L1",
+"frame.8",
+"frame.8.ogg",
+10.4,
+15.235,
+"This sum is called the trace, and it is the same in every frame."
+],
+[
+"m02-L1",
+"frame.9",
+"frame.9.ogg",
+5.185,
+7.965,
+"Then the result isn't even symmetric."
+],
+[
+"m02-L1",
+"frame.9",
+"frame.9.ogg",
+7.965,
+14.975,
+"In our example, one of the two numbers would be fifteen, and its mirror image would be minus ten."
+],
+[
+"m02-L1",
+"axes.8",
+"axes.8.ogg",
+22.305,
+0,
+"For one two by two block, you will find the larger moment yourself, in derivation D two."
+],
+[
+"m02-L1",
+"axes.11",
+"axes.11.ogg",
+5.025,
+0,
+"Only when a body turns about one of them do momentum and rate point along the same line."
+],
+[
+"m02-L1",
+"traps.4",
+"traps.4.ogg",
+0,
+2.3,
+"You can test it with the determinant."
+],
+[
+"m02-L1",
+"traps.4",
+"traps.4.ogg",
+5.42,
+12.69,
+"For a left-handed frame, it is minus one, and then no real turn of the spacecraft can take you there."
+],
+[
+"m02-L1",
+"traps.4",
+"traps.4.ogg",
+20.69,
+0,
+"That one I leave to you, because it is an exercise in the lesson."
+],
+[
+"m02-L2",
+"open.2",
+"open.2.ogg",
+0,
+2.96,
+"For many turns, nothing special happened."
+],
+[
+"m02-L2",
+"torque.6",
+"torque.6.ogg",
+0,
+5.695,
+"But there is one condition, and it is the reason why this lesson isn't finished yet."
+],
+[
+"m02-L2",
+"observers.3",
+"observers.3.ogg",
+0,
+1.53,
+"Now turn it around."
+],
+[
+"m02-L2",
+"observers.3",
+"observers.3.ogg",
+1.53,
+6.29,
+"I hold a stick, and I keep it pointing at the front of my wooden horse."
+],
+[
+"m02-L2",
+"observers.6",
+"observers.6.ogg",
+8.615,
+14.975,
+"What the person at rest sees is what the turning person sees, plus omega cross the arrow."
+],
+[
+"m02-L2",
+"euler.8",
+"euler.8.ogg",
+0,
+1.565,
+"First, H."
+],
+[
+"m02-L2",
+"euler.8",
+"euler.8.ogg",
+1.565,
+4.735,
+"We multiply each rate by its moment."
+],
+[
+"m02-L2",
+"euler.8",
+"euler.8.ogg",
+4.735,
+11.815,
+"Zero point three times one is zero point three, and zero point four times three is one point two."
+],
+[
+"m02-L2",
+"euler.8",
+"euler.8.ogg",
+11.815,
+16.17,
+"So H is zero point three, zero, one point two."
+],
+[
+"m02-L2",
+"euler.8",
+"euler.8.ogg",
+16.17,
+0,
+"You see that it leans much more towards axis three than omega does."
+],
+[
+"m02-L2",
+"energy.2",
+"energy.2.ogg",
+0,
+2.26,
+"We've said it's safe for a rigid body."
+],
+[
+"m02-L2",
+"energy.7",
+"energy.7.ogg",
+0,
+3.955,
+"At some point, it reaches the separatrix and crosses it."
+],
+[
+"m02-L2",
+"energy.9",
+"energy.9.ogg",
+7.39,
+16.495,
+"If the moment is three times as large, the body turns three times more slowly, and it has only one third of its energy left."
+],
+[
+"m02-L2",
+"recap.1",
+"recap.1.ogg",
+0,
+2.755,
+"Let's look back at the wing nut once more."
+],
+[
+"m02-L2",
+"recap.1",
+"recap.1.ogg",
+2.755,
+4.955,
+"No hidden force was needed."
+],
+[
+"m02-L3",
+"round.5",
+"round.5.ogg",
+14.775,
+0,
+"That's called prolate."
+],
+[
+"m02-L3",
+"round.8",
+"round.8.ogg",
+0,
+4.985,
+"An axisymmetric body has two equal moments across its axis."
+],
+[
+"m02-L3",
+"body.5",
+"body.5.ogg",
+0,
+2.395,
+"So the first two gyros show two waves."
+],
+[
+"m02-L3",
+"body.7",
+"body.7.ogg",
+2.375,
+6.295,
+"What if all three moments are equal, as for a ball?"
+],
+[
+"m02-L3",
+"body.8",
+"body.8.ogg",
+1.305,
+5.205,
+"For a ball, every axis is a principal axis."
+],
+[
+"m02-L3",
+"space.3",
+"space.3.ogg",
+1.83,
+5.36,
+"H, omega, and the axis b three."
+],
+[
+"m02-L3",
+"space.3",
+"space.3.ogg",
+17.885,
+0,
+"Write H and omega in components, and you'll see it."
+],
+[
+"m02-L3",
+"space.10",
+"space.10.ogg",
+0,
+1.255,
+"Now the trap."
+],
+[
+"m02-L3",
+"exact.6",
+"exact.6.ogg",
+0,
+2.275,
+"But I can tell you how to think about it."
+],
+[
+"m02-L3",
+"stiff.1",
+"stiff.1.ogg",
+8.065,
+11.55,
+"Say zero point zero one newton metres."
+],
+[
+"m02-L3",
+"stiff.1",
+"stiff.1.ogg",
+11.55,
+13.115,
+"That's tiny."
+],
+[
+"m02-L3",
+"stiff.1",
+"stiff.1.ogg",
+13.115,
+0,
+"It acts for one hundred seconds, across the axis."
+],
+[
+"m02-L3",
+"recap.4",
+"recap.4.ogg",
+1.465,
+9.88,
+"In derivation D five you find the speed of the clock hand, and in D six the speed of the cone."
+],
+[
+"m02-L4",
+"open.1",
+"open.1.ogg",
+0,
+5.57,
+"Here is a small story about two satellites called Landsat four and Landsat six."
+],
+[
+"m02-L4",
+"state.5",
+"state.5.ogg",
+0,
+1.725,
+"Then we need one function."
+],
+[
+"m02-L4",
+"state.5",
+"state.5.ogg",
+18.135,
+0,
+"The torque, minus omega cross H, and then we solve with the inertia."
+],
+[
+"m02-L4",
+"step.6",
+"step.6.ogg",
+0,
+3.215,
+"The error has to become one thousand times smaller."
+],
+[
+"m02-L4",
+"step.6",
+"step.6.ogg",
+3.215,
+5.825,
+"With half the step, you get sixteen."
+],
+[
+"m02-L4",
+"step.6",
+"step.6.ogg",
+5.825,
+12.16,
+"With a quarter of the step, you get sixteen times sixteen, and that's two hundred and fifty six."
+],
+[
+"m02-L4",
+"step.6",
+"step.6.ogg",
+12.16,
+15.875,
+"With one eighth, it's four thousand and ninety six."
+],
+[
+"m02-L4",
+"step.6",
+"step.6.ogg",
+15.875,
+18.45,
+"So something between four and eight."
+],
+[
+"m02-L4",
+"stable.4",
+"stable.4.ogg",
+0,
+2.765,
+"How bad it is depends on the step."
+],
+[
+"m02-L4",
+"stable.4",
+"stable.4.ogg",
+2.765,
+8.155,
+"With steps of half a second, one hundred and twenty steps cover the same time."
+],
+[
+"m02-L4",
+"stable.4",
+"stable.4.ogg",
+8.155,
+11.9,
+"And now the radius is still zero point nine nine."
+],
+[
+"m02-L4",
+"double.6",
+"double.6.ogg",
+10.21,
+16.425,
+"They are called embedded methods, and the best known one is Runge Kutta Fehlberg."
+],
+[
+"m02-L4",
+"gravity.3",
+"gravity.3.ogg",
+0,
+1.285,
+"How tiny?"
+],
+[
+"m02-L4",
+"gravity.3",
+"gravity.3.ogg",
+1.285,
+12.085,
+"Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres."
+],
+[
+"m02-L4",
+"gravity.5",
+"gravity.5.ogg",
+0,
+0,
+"And if the rod is tilted, halfway between the two?"
+],
+[
+"m02-L4",
+"gravity.6",
+"gravity.6.ogg",
+10.135,
+13.425,
+"Together, they turn the rod until it's upright."
+],
+[
+"m02-L4",
+"gravity.6",
+"gravity.6.ogg",
+13.425,
+0,
+"So gravity acts like a very weak hand that wants to put every long body on its end."
+],
+[
+"m02-L4",
+"rest.1",
+"rest.1.ogg",
+2.465,
+8.46,
+"The satellite has the moments one hundred and forty, one hundred and sixty, and forty."
+],
+[
+"m02-L4",
+"rest.1",
+"rest.1.ogg",
+8.46,
+12.36,
+"So axis three is the easy one, the long axis."
+],
+[
+"m02-L4",
+"rest.1",
+"rest.1.ogg",
+12.36,
+0,
+"It flies at five hundred kilometres, and its long axis is tilted by twenty degrees away from the direction to the Earth."
+],
+[
+"m02-L4",
+"rest.2",
+"rest.2.ogg",
+2.045,
+9.985,
+"For the altitude, we add the radius of the Earth, and that gives six thousand eight hundred and seventy eight kilometres."
+],
+[
+"m02-L4",
+"rest.2",
+"rest.2.ogg",
+9.985,
+16.015,
+"Then three mu divided by the radius cubed is three point seven millionths."
+],
+[
+"m02-L4",
+"rest.2",
+"rest.2.ogg",
+16.015,
+0,
+"The unit is one over second squared."
+],
+[
+"m02-L4",
+"rest.3",
+"rest.3.ogg",
+2.435,
+9.855,
+"It has minus zero point three four along axis one, and zero point nine four along axis three."
+],
+[
+"m02-L4",
+"rest.3",
+"rest.3.ogg",
+16.11,
+19.865,
+"The result points along axis two, and only there."
+],
+[
+"m02-L4",
+"rest.3",
+"rest.3.ogg",
+19.865,
+0,
+"It's one hundred and eighteen millionths of a newton metre."
+],
+[
+"m02-L4",
+"recap.1",
+"recap.1.ogg",
+0,
+2.805,
+"Let's return to the two Landsat satellites."
+],
+[
+"m02-L4",
+"recap.3",
+"recap.3.ogg",
+8.485,
+13.895,
+"Its drift has to fall by about sixteen, each time you cut the step in half."
+],
+[
+"m02-L4",
+"recap.7",
+"recap.7.ogg",
+0,
+3.325,
+"In Module one, you learned to describe a motion."
+],
+[
+"m02-L4",
+"recap.7",
+"recap.7.ogg",
+3.325,
+6.54,
+"In Module two, you learned why it happens."
+],
+[
+"m03-L1",
+"open.8",
+"open.8.ogg",
+15.355,
+0,
+"And compute the shape of an orbit, its size, and the time for one round."
+],
+[
+"m03-L1",
+"fall.5",
+"fall.5.ogg",
+1.47,
+7.455,
+"At this height, gravity gives an acceleration of eight point seven metres per second squared."
+],
+[
+"m03-L1",
+"fall.5",
+"fall.5.ogg",
+10.935,
+0,
+"So it falls about four point three metres."
+],
+[
+"m03-L1",
+"model.3",
+"model.3.ogg",
+2.035,
+5.745,
+"Gravity pulls the satellite straight towards the centre."
+],
+[
+"m03-L1",
+"model.3",
+"model.3.ogg",
+9.1,
+0,
+"If you're twice as far away, the pull is only one quarter."
+],
+[
+"m03-L1",
+"plane.3",
+"plane.3.ogg",
+3.93,
+9.695,
+"But gravity pulls straight towards the centre, exactly along the arrow r."
+],
+[
+"m03-L1",
+"plane.3",
+"plane.3.ogg",
+9.695,
+13.795,
+"A force that pulls along the arrow has no lever arm."
+],
+[
+"m03-L1",
+"plane.3",
+"plane.3.ogg",
+13.795,
+16.835,
+"So it can't produce a torque around the centre."
+],
+[
+"m03-L1",
+"ellipse.2",
+"ellipse.2.ogg",
+0,
+2.425,
+"Each of the two pins is called a focus."
+],
+[
+"m03-L1",
+"evec.11",
+"evec.11.ogg",
+1.795,
+7.375,
+"For our orbit, p is about ten thousand eight hundred sixty kilometres."
+],
+[
+"m03-L1",
+"evec.11",
+"evec.11.ogg",
+7.375,
+13.185,
+"At ninety degrees, the cosine is zero, and the distance is simply p."
+],
+[
+"m03-L1",
+"energy.1",
+"energy.1.ogg",
+8.76,
+12.235,
+"If there is no friction, it does this forever."
+],
+[
+"m03-L1",
+"energy.1",
+"energy.1.ogg",
+12.235,
+15.225,
+"High means slow, and low means fast."
+],
+[
+"m03-L1",
+"energy.9",
+"energy.9.ogg",
+13.235,
+17.46,
+"It has a beautiful old name, the vis viva equation."
+],
+[
+"m03-L1",
+"energy.12",
+"energy.12.ogg",
+5.115,
+10.195,
+"Negative means that the satellite is caught, in a circle or an ellipse."
+],
+[
+"m03-L1",
+"period.1",
+"period.1.ogg",
+8.435,
+14.9,
+"It's two pi, times the square root of the semi major axis cubed, divided by mu."
+],
+[
+"m03-L1",
+"period.1",
+"period.1.ogg",
+14.9,
+0,
+"That's Kepler's third law."
+],
+[
+"m03-L1",
+"trust.7",
+"trust.7.ogg",
+2.625,
+6.905,
+"Let's say your energy is wrong by one part in a million."
+],
+[
+"m03-L2",
+"frame.6",
+"frame.6.ogg",
+0,
+5.565,
+"The y axis also lies in the equator, ninety degrees further to the east."
+],
+[
+"m03-L2",
+"frame.6",
+"frame.6.ogg",
+7.895,
+13.04,
+"Its origin is in the centre of the Earth, but it doesn't turn with the Earth."
+],
+[
+"m03-L2",
+"frame.6",
+"frame.6.ogg",
+13.04,
+16.035,
+"In this course, it's called E C I."
+],
+[
+"m03-L2",
+"frame.6",
+"frame.6.ogg",
+16.035,
+0,
+"That stands for Earth centred inertial."
+],
+[
+"m03-L2",
+"plane.5",
+"plane.5.ogg",
+21.805,
+24.05,
+"This is called retrograde."
+],
+[
+"m03-L2",
+"plane.5",
+"plane.5.ogg",
+24.05,
+28.545,
+"The largest possible value is one hundred eighty degrees."
+],
+[
+"m03-L2",
+"inside.7",
+"inside.7.ogg",
+2.805,
+5.76,
+"The semi major axis gives the size."
+],
+[
+"m03-L2",
+"back.5",
+"back.5.ogg",
+2.005,
+6.915,
+"The z component of h is thirty three thousand five hundred."
+],
+[
+"m03-L2",
+"back.5",
+"back.5.ogg",
+6.915,
+10.875,
+"The length of h is sixty seven thousand."
+],
+[
+"m03-L2",
+"back.5",
+"back.5.ogg",
+12.975,
+17.285,
+"The angle with the cosine one half is sixty degrees."
+],
+[
+"m03-L2",
+"trap.7",
+"trap.7.ogg",
+0,
+4.78,
+"Which question it is, that's your exercise, and it's a really nice one."
+],
+[
+"m03-L2",
+"trap.9",
+"trap.9.ogg",
+2.59,
+6.565,
+"The difference comes only in the thirteenth digit after the point."
+],
+[
+"m03-L2",
+"trap.9",
+"trap.9.ogg",
+6.565,
+10.015,
+"But the computer has room for about sixteen digits."
+],
+[
+"m03-L2",
+"trap.9",
+"trap.9.ogg",
+10.015,
+15.355,
+"So only three or four digits are left that know anything about your angle."
+],
+[
+"m03-L2",
+"trap.9",
+"trap.9.ogg",
+15.355,
+20.605,
+"If you go back with the arc cosine, the angle is wrong in the fifth digit."
+],
+[
+"m03-L2",
+"there.3",
+"there.3.ogg",
+11.975,
+19.345,
+"And the second axis, q, completes it, ninety degrees further in the direction of the motion."
+],
+[
+"m03-L2",
+"there.3",
+"there.3.ogg",
+19.345,
+0,
+"This is called the perifocal frame, and people often simply say P Q W."
+],
+[
+"m03-L2",
+"there.6",
+"there.6.ogg",
+18.98,
+0,
+"And that's what we expect at the lowest point."
+],
+[
+"m03-L2",
+"there.9",
+"there.9.ogg",
+4.685,
+9.73,
+"That's a three one three sequence, like the Euler angles in Module one."
+],
+[
+"m03-L2",
+"there.9",
+"there.9.ogg",
+9.73,
+16.325,
+"How you write these three matrices next to each other, in the right order, you'll work out in the lesson."
+],
+[
+"m03-L2",
+"there.9",
+"there.9.ogg",
+16.325,
+0,
+"You know what to watch out for."
+],
+[
+"m03-L2",
+"there.12",
+"there.12.ogg",
+2.055,
+7.63,
+"First, position and velocity in the perifocal frame, where they are simple."
+],
+[
+"m03-L2",
+"none.3",
+"none.3.ogg",
+3.665,
+8.485,
+"The plate lies flat, and it doesn't cut the equator in a line anymore."
+],
+[
+"m03-L2",
+"none.7",
+"none.7.ogg",
+3.415,
+11.375,
+"Take an orbit of seven thousand kilometres that is almost a circle, with an eccentricity of one millionth."
+],
+[
+"m03-L2",
+"none.7",
+"none.7.ogg",
+11.375,
+15.475,
+"The highest and the lowest point differ by only fourteen metres."
+],
+[
+"m03-L2",
+"none.7",
+"none.7.ogg",
+15.475,
+0,
+"Small omega is thirty degrees, and nu is one hundred and ten degrees."
+],
+[
+"m03-L2",
+"none.10",
+"none.10.ogg",
+10.52,
+14.015,
+"One of them is called the equinoctial elements."
+],
+[
+"m03-L3",
+"clock.1",
+"clock.1.ogg",
+10.395,
+0,
+"When the satellite is back at the lowest point, the hand has gone around once, and it's back at zero as well."
+],
+[
+"m03-L3",
+"clock.7",
+"clock.7.ogg",
+6.73,
+16.095,
+"And at the highest point, both are one hundred and eighty degrees, because half of the period is over, and half of the area as well."
+],
+[
+"m03-L3",
+"clock.7",
+"clock.7.ogg",
+16.095,
+18.685,
+"Everywhere else, they're different."
+],
+[
+"m03-L3",
+"clock.7",
+"clock.7.ogg",
+18.685,
+22.28,
+"On the way up, the satellite is ahead of the clock."
+],
+[
+"m03-L3",
+"clock.7",
+"clock.7.ogg",
+22.28,
+0,
+"On the way down, it's behind."
+],
+[
+"m03-L3",
+"circle.4",
+"circle.4.ogg",
+0,
+3.285,
+"And now look at the partner from the centre of the circle."
+],
+[
+"m03-L3",
+"circle.4",
+"circle.4.ogg",
+3.285,
+6.045,
+"Not from the Earth, but from the centre."
+],
+[
+"m03-L3",
+"circle.4",
+"circle.4.ogg",
+6.045,
+0,
+"The angle from the lowest point to the partner is called the eccentric anomaly, capital E."
+],
+[
+"m03-L3",
+"area.2",
+"area.2.ogg",
+0,
+4.285,
+"We do it on the circle first, and we press it flat at the end."
+],
+[
+"m03-L3",
+"area.2",
+"area.2.ogg",
+7.985,
+0,
+"So it doesn't matter for the share of the whole."
+],
+[
+"m03-L3",
+"area.6",
+"area.6.ogg",
+10.555,
+13.115,
+"The one half and the a squared cancel."
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+2.025,
+5.93,
+"When E is ninety degrees, where is the clock?"
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+5.93,
+7.99,
+"The sine is one."
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+7.99,
+12.71,
+"So we have to subtract e, that's zero point six nine."
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+15.405,
+18.195,
+"In degrees, it's about forty."
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+18.195,
+20.73,
+"Ninety minus forty is fifty."
+],
+[
+"m03-L3",
+"area.10",
+"area.10.ogg",
+20.73,
+0,
+"So the clock stands at fifty degrees, and that's one hour and forty minutes after the lowest point."
+],
+[
+"m03-L3",
+"newton.1",
+"newton.1.ogg",
+4.725,
+7.69,
+"If you know E, then M is easy."
+],
+[
+"m03-L3",
+"hyper.2",
+"hyper.2.ogg",
+9.365,
+0,
+"The number that belongs to it is called the hyperbolic anomaly, H."
+],
+[
+"m03-L3",
+"hyper.4",
+"hyper.4.ogg",
+14.615,
+20.765,
+"And the distance is a times one minus e times the hyperbolic cosine of H."
+],
+[
+"m03-L3",
+"hyper.4",
+"hyper.4.ogg",
+20.765,
+0,
+"Remember that a is negative here."
+],
+[
+"m03-L3",
+"hyper.7",
+"hyper.7.ogg",
+2.005,
+6.88,
+"The hyperbolic sine grows incredibly fast."
+],
+[
+"m03-L3",
+"hyper.7",
+"hyper.7.ogg",
+6.88,
+10.615,
+"If M is ten, and e is two, then H is about two point five."
+],
+[
+"m03-L3",
+"hyper.7",
+"hyper.7.ogg",
+10.615,
+15.11,
+"If M is twice as large, H is only three point one."
+],
+[
+"m03-L3",
+"move.4",
+"move.4.ogg",
+0.985,
+6.665,
+"The satellite stays in one plane, the plane of r zero and v zero."
+],
+[
+"m03-L3",
+"move.4",
+"move.4.ogg",
+13.975,
+0,
+"A certain amount of r zero, plus a certain amount of v zero."
+],
+[
+"m03-L3",
+"recap.7",
+"recap.7.ogg",
+18.56,
+21.6,
+"For that, we need a very good clock."
+],
+[
+"m03-L4",
+"clocks.7",
+"clocks.7.ogg",
+0,
+6.725,
+"In this way, U T C never differs from U T one by more than nine tenths of a second."
+],
+[
+"m03-L4",
+"clocks.7",
+"clocks.7.ogg",
+6.725,
+10.87,
+"In the picture, you see the real difference over twenty years."
+],
+[
+"m03-L4",
+"julian.3",
+"julian.3.ogg",
+2.88,
+4.955,
+"It's called the Julian date."
+],
+[
+"m03-L4",
+"julian.3",
+"julian.3.ogg",
+4.955,
+13.23,
+"It counts the days, and it began on the first of January in the year four thousand seven hundred and thirteen before Christ."
+],
+[
+"m03-L4",
+"julian.6",
+"julian.6.ogg",
+5.395,
+10.42,
+"Please remember this, because it's the first check of every Julian date."
+],
+[
+"m03-L4",
+"julian.6",
+"julian.6.ogg",
+10.42,
+0,
+"A calendar day starts with point five."
+],
+[
+"m03-L4",
+"julian.10",
+"julian.10.ogg",
+1.645,
+7.055,
+"The twentieth of March, twenty twenty six, at half past two in the afternoon."
+],
+[
+"m03-L4",
+"julian.10",
+"julian.10.ogg",
+7.055,
+0,
+"You add up the parts, and you get about two million four hundred and sixty one thousand days."
+],
+[
+"m03-L4",
+"star.3",
+"star.3.ogg",
+10.895,
+0,
+"It's noon."
+],
+[
+"m03-L4",
+"star.6",
+"star.6.ogg",
+2.985,
+5.93,
+"There they are, our missing four minutes."
+],
+[
+"m03-L4",
+"angle.6",
+"angle.6.ogg",
+7.34,
+12.875,
+"The first number is where the hand stood at the start, at J two thousand."
+],
+[
+"m03-L4",
+"angle.6",
+"angle.6.ogg",
+12.875,
+0,
+"In degrees, that's about two hundred and eighty."
+],
+[
+"m03-L4",
+"angle.7",
+"angle.7.ogg",
+7.93,
+13.275,
+"The first part is eight hundred and seventy six thousand six hundred hours."
+],
+[
+"m03-L4",
+"angle.7",
+"angle.7.ogg",
+13.275,
+0,
+"That's exactly one turn for each day in one hundred years."
+],
+[
+"m03-L4",
+"angle.10",
+"angle.10.ogg",
+2.075,
+4.67,
+"T is zero point two six."
+],
+[
+"m03-L4",
+"angle.10",
+"angle.10.ogg",
+4.67,
+8.54,
+"We get about eight hundred and thirty million seconds."
+],
+[
+"m03-L4",
+"angle.10",
+"angle.10.ogg",
+8.54,
+13.065,
+"That's nine thousand six hundred and two full turns, and a rest."
+],
+[
+"m03-L4",
+"angle.10",
+"angle.10.ogg",
+16.675,
+0,
+"What's left is thirty five point six degrees."
+],
+[
+"m03-L4",
+"ground.1",
+"ground.1.ogg",
+0,
+4.315,
+"Now we have two frames with the same centre, the centre of the Earth."
+],
+[
+"m03-L4",
+"ground.1",
+"ground.1.ogg",
+4.315,
+7.99,
+"The first one is E C I, and it stands still."
+],
+[
+"m03-L4",
+"ground.1",
+"ground.1.ogg",
+10.725,
+13.23,
+"It's called E C E F."
+],
+[
+"m03-L4",
+"ground.1",
+"ground.1.ogg",
+13.23,
+0,
+"That stands for Earth centred, Earth fixed."
+],
+[
+"m03-L4",
+"ground.2",
+"ground.2.ogg",
+0,
+9.01,
+"In E C E F, the x axis goes through Greenwich, to be exact, through the point on the equator directly south of it."
+],
+[
+"m03-L4",
+"ground.2",
+"ground.2.ogg",
+13.4,
+0,
+"And y is ninety degrees further to the east."
+],
+[
+"m03-L4",
+"ground.5",
+"ground.5.ogg",
+1.95,
+10.675,
+"It's seven thousand kilometres from the centre, exactly on the x axis, in the direction of the vernal equinox."
+],
+[
+"m03-L4",
+"ground.5",
+"ground.5.ogg",
+10.675,
+15.47,
+"In E C I, its numbers are seven thousand, zero, zero."
+],
+[
+"m03-L4",
+"ground.5",
+"ground.5.ogg",
+15.47,
+0,
+"And theta is thirty five point six degrees."
+],
+[
+"m03-L4",
+"speed.2",
+"speed.2.ogg",
+2.545,
+9.27,
+"It's a television satellite, forty two thousand kilometres from the centre, above the equator."
+],
+[
+"m03-L4",
+"speed.2",
+"speed.2.ogg",
+9.27,
+12.925,
+"It needs exactly as long for one round as the Earth."
+],
+[
+"m03-L4",
+"speed.5",
+"speed.5.ogg",
+0,
+3.655,
+"You know the missing piece from Module two, from the carousel."
+],
+[
+"m03-L4",
+"speed.5",
+"speed.5.ogg",
+3.655,
+9.975,
+"What the person at rest sees is what the turning person sees, plus omega cross the arrow."
+],
+[
+"m03-L4",
+"honest.6",
+"honest.6.ogg",
+0,
+3.69,
+"So the full way from the stars to the ground has four steps."
+],
+[
+"m03-L4",
+"honest.6",
+"honest.6.ogg",
+3.69,
+8.465,
+"Precession, nutation, the turn of the Earth, and polar motion."
+],
+[
+"m03-L4",
+"honest.9",
+"honest.9.ogg",
+0,
+3.2,
+"For learning, and for a line on a map, that's fine."
+],
+[
+"m03-L4",
+"honest.9",
+"honest.9.ogg",
+7.225,
+0,
+"Then you take a tested library with the full chain."
+],
+[
+"m03-L4",
+"shape.3",
+"shape.3.ogg",
+3.475,
+7.165,
+"That gives a slightly flat ball, an ellipsoid."
+],
+[
+"m03-L4",
+"shape.3",
+"shape.3.ogg",
+7.165,
+12.325,
+"The one that everybody uses is called W G S eighty four."
+],
+[
+"m03-L4",
+"shape.3",
+"shape.3.ogg",
+12.325,
+0,
+"G P S uses it too."
+],
+[
+"m03-L4",
+"shape.5",
+"shape.5.ogg",
+3.64,
+6.9,
+"That's the line at a right angle to the ground."
+],
+[
+"m03-L4",
+"shape.5",
+"shape.5.ogg",
+6.9,
+11.145,
+"If you follow it down, it misses the centre of the Earth."
+],
+[
+"m03-L4",
+"shape.11",
+"shape.11.ogg",
+0,
+1.435,
+"And z?"
+],
+[
+"m03-L4",
+"shape.11",
+"shape.11.ogg",
+3.095,
+6.395,
+"The line doesn't start in the centre of the Earth."
+],
+[
+"m03-L4",
+"shape.11",
+"shape.11.ogg",
+6.395,
+9.99,
+"So the z that you know from a ball isn't right."
+],
+[
+"m03-L4",
+"shape.11",
+"shape.11.ogg",
+9.99,
+15.09,
+"How to find the right one, that's derivation D eight, and it's yours."
+],
+[
+"m03-L4",
+"shape.14",
+"shape.14.ogg",
+2.785,
+0,
+"It's the angle of the line that stands at a right angle to the ground, not the angle of the line from the centre."
+],
+[
+"m03-L4",
+"local.4",
+"local.4.ogg",
+5.23,
+9.625,
+"It's the angular momentum, h, from lecture one."
+],
+[
+"m03-L4",
+"local.4",
+"local.4.ogg",
+9.625,
+0,
+"This axis is called C, for cross track."
+],
+[
+"m03-L4",
+"local.5",
+"local.5.ogg",
+10.63,
+12.795,
+"It's called I, for in track."
+],
+[
+"m03-L4",
+"local.7",
+"local.7.ogg",
+0,
+4.555,
+"The I arrow always stands at a right angle to R."
+],
+[
+"m03-L4",
+"local.12",
+"local.12.ogg",
+1.8,
+5.895,
+"The error of an orbit is given in R, I and C."
+],
+[
+"m03-L4",
+"local.12",
+"local.12.ogg",
+9.075,
+0,
+"And a satellite with a camera takes L V L H as the direction that it wants to hold."
+],
+[
+"m03-L4",
+"local.13",
+"local.13.ogg",
+0,
+4.665,
+"So R I C and L V L H fly along with the satellite."
+],
+[
+"m03-L4",
+"recap.5",
+"recap.5.ogg",
+16.78,
+0,
+"After that, you've got everything for the project of this module, your own two body propagator."
+],
+[
+"m04-L1",
+"miss.2",
+"miss.2.ogg",
+6.22,
+9.055,
+"The orbit is still almost an ellipse."
+],
+[
+"m04-L1",
+"miss.2",
+"miss.2.ogg",
+9.055,
+0,
+"But it's not exactly an ellipse any more, and the difference grows with time."
+],
+[
+"m04-L1",
+"miss.9",
+"miss.9.ogg",
+0,
+3.115,
+"To be honest, that number depends on the start."
+],
+[
+"m04-L1",
+"miss.9",
+"miss.9.ogg",
+7.175,
+14.77,
+"If I start the same circle farther north, the difference after one day is only about three hundred kilometres."
+],
+[
+"m04-L1",
+"cowell.9",
+"cowell.9.ogg",
+2.36,
+6.65,
+"The result is one path, for one satellite, with one start."
+],
+[
+"m04-L1",
+"cowell.9",
+"cowell.9.ogg",
+6.65,
+11.665,
+"If you change the start by a metre, you have to compute everything again."
+],
+[
+"m04-L1",
+"trust.7",
+"trust.7.ogg",
+1.21,
+8.57,
+"The orbit is a circle at four hundred and twenty kilometres, and there's no force except the pull of the point."
+],
+[
+"m04-L1",
+"trust.7",
+"trust.7.ogg",
+8.57,
+14.155,
+"After eighty minutes, the computed satellite is lower than one hundred kilometres."
+],
+[
+"m04-L1",
+"trust.11",
+"trust.11.ogg",
+7.67,
+12.775,
+"If the end point moves by more than you can accept, you weren't there yet."
+],
+[
+"m04-L1",
+"hill.3",
+"hill.3.ogg",
+6.11,
+11.13,
+"How much does the number change if you go a little bit along x?"
+],
+[
+"m04-L1",
+"hill.6",
+"hill.6.ogg",
+0,
+3.7,
+"In metres, that's eight point four metres per second squared."
+],
+[
+"m04-L1",
+"hill.6",
+"hill.6.ogg",
+3.7,
+7.03,
+"And that's exactly the pull of the Earth at this height."
+],
+[
+"m04-L1",
+"hill.6",
+"hill.6.ogg",
+7.03,
+0,
+"We've found the acceleration, and we only used two numbers from the map."
+],
+[
+"m04-L1",
+"belt.3",
+"belt.3.ogg",
+0,
+2.0,
+"You'd think that this cancels out."
+],
+[
+"m04-L1",
+"keep.4",
+"keep.4.ogg",
+12.335,
+0,
+"So we have to put it into our sum."
+],
+[
+"m04-L1",
+"test.5",
+"test.5.ogg",
+0,
+1.69,
+"But it has a blind spot."
+],
+[
+"m04-L1",
+"test.5",
+"test.5.ogg",
+1.69,
+10.105,
+"Imagine that you've typed a wrong value for J two, and you use it everywhere, in the pull and in the energy."
+],
+[
+"m04-L1",
+"recap.5",
+"recap.5.ogg",
+1.435,
+5.15,
+"In derivation D one, you take the gradient."
+],
+[
+"m04-L1",
+"recap.5",
+"recap.5.ogg",
+5.15,
+9.07,
+"In D two, you show why the energy stays constant."
+],
+[
+"m04-L1",
+"recap.5",
+"recap.5.ogg",
+12.03,
+17.015,
+"In the lesson, you'll also compare two solvers with different tolerances."
+],
+[
+"m04-L1",
+"recap.6",
+"recap.6.ogg",
+0,
+5.035,
+"And after that, you'll have an orbit that wobbles, and a plane that slowly turns."
+],
+[
+"m04-L2",
+"kiss.4",
+"kiss.4.ogg",
+4.605,
+8.065,
+"The word comes from Latin, and it means to kiss."
+],
+[
+"m04-L2",
+"kiss.8",
+"kiss.8.ogg",
+6.27,
+8.87,
+"But the node never comes back."
+],
+[
+"m04-L2",
+"kiss.8",
+"kiss.8.ogg",
+8.87,
+13.445,
+"After one month, it has moved by one hundred and fifty degrees."
+],
+[
+"m04-L2",
+"kinds.3",
+"kinds.3.ogg",
+1.605,
+5.945,
+"It also comes back, but it takes much longer than one turn."
+],
+[
+"m04-L2",
+"node.11",
+"node.11.ogg",
+2.495,
+5.775,
+"It turns it around the axis of the Earth."
+],
+[
+"m04-L2",
+"speed.4",
+"speed.4.ogg",
+3.535,
+9.385,
+"There are equations by Lagrange that turn this average into the rates of the elements."
+],
+[
+"m04-L2",
+"sun.6",
+"sun.6.ogg",
+0,
+5.585,
+"The Earth moves around the Sun, so from the Earth, the Sun seems to wander to the east."
+],
+[
+"m04-L2",
+"design.11",
+"design.11.ogg",
+0,
+5.37,
+"So a Sun synchronous orbit is always retrograde, a little past the poles."
+],
+[
+"m04-L2",
+"design.11",
+"design.11.ogg",
+5.37,
+0,
+"Between three hundred and one thousand two hundred kilometres, the inclination goes from about ninety seven to one hundred degrees."
+],
+[
+"m04-L2",
+"perigee.2",
+"perigee.2.ogg",
+0,
+2.545,
+"This time, I can show you the formula."
+],
+[
+"m04-L2",
+"perigee.7",
+"perigee.7.ogg",
+0,
+2.92,
+"Do you remember Molniya, from Module three?"
+],
+[
+"m04-L2",
+"frozen.6",
+"frozen.6.ogg",
+5.31,
+8.9,
+"And the eccentricity is about one thousandth."
+],
+[
+"m04-L2",
+"frozen.6",
+"frozen.6.ogg",
+13.555,
+0,
+"It means that its shape doesn't move any more."
+],
+[
+"m04-L2",
+"measure.5",
+"measure.5.ogg",
+1.44,
+6.965,
+"If two neighbouring points differ by more than half a turn, there was a jump."
+],
+[
+"m04-L2",
+"recap.1",
+"recap.1.ogg",
+0,
+2.94,
+"Let's go back to the pictures at half past ten."
+],
+[
+"m04-L2",
+"recap.1",
+"recap.1.ogg",
+9.765,
+0,
+"The mean elements leave out the wobble, and they show the drift."
+],
+[
+"m04-L2",
+"recap.4",
+"recap.4.ogg",
+1.83,
+5.57,
+"At sixty three point four degrees, it stands still."
+],
+[
+"m04-L2",
+"recap.4",
+"recap.4.ogg",
+5.57,
+7.74,
+"Molniya uses that."
+],
+[
+"m04-L2",
+"recap.4",
+"recap.4.ogg",
+7.74,
+0,
+"And in a frozen orbit, J three keeps it in place."
+],
+[
+"m04-L2",
+"recap.6",
+"recap.6.ogg",
+13.135,
+16.915,
+"But in the end, it wins against every low satellite."
+],
+[
+"m04-L3",
+"wind.3",
+"wind.3.ogg",
+1.87,
+7.215,
+"Take a satellite with a front of one square metre, at four hundred kilometres."
+],
+[
+"m04-L3",
+"wind.3",
+"wind.3.ogg",
+11.68,
+0,
+"That's as much as two litres of the air around you."
+],
+[
+"m04-L3",
+"wind.6",
+"wind.6.ogg",
+10.685,
+16.085,
+"The little letters r e l mean that it's the velocity relative to the air."
+],
+[
+"m04-L3",
+"wind.6",
+"wind.6.ogg",
+16.085,
+0,
+"We'll come back to that."
+],
+[
+"m04-L3",
+"weather.3",
+"weather.3.ogg",
+4.81,
+11.285,
+"It isn't highest at noon, but a bit later, between two and half past two in the afternoon."
+],
+[
+"m04-L3",
+"energy.2",
+"energy.2.ogg",
+7.085,
+12.525,
+"How much you lose per second is the dot product of the velocity and the force."
+],
+[
+"m04-L3",
+"energy.2",
+"energy.2.ogg",
+12.525,
+0,
+"Here, we take the acceleration, so it's the energy per kilogram."
+],
+[
+"m04-L3",
+"energy.5",
+"energy.5.ogg",
+2.81,
+5.875,
+"You know this formula since Module three."
+],
+[
+"m04-L3",
+"energy.5",
+"energy.5.ogg",
+5.875,
+9.065,
+"The energy is minus mu over two a."
+],
+[
+"m04-L3",
+"energy.5",
+"energy.5.ogg",
+12.41,
+0,
+"Then a has to become smaller."
+],
+[
+"m04-L3",
+"paradox.1",
+"paradox.1.ogg",
+0,
+3.015,
+"Now comes my favourite question in this lecture."
+],
+[
+"m04-L3",
+"paradox.1",
+"paradox.1.ogg",
+3.015,
+5.405,
+"The air brakes the satellite."
+],
+[
+"m04-L3",
+"paradox.2",
+"paradox.2.ogg",
+11.92,
+13.705,
+"And a gets smaller."
+],
+[
+"m04-L3",
+"paradox.6",
+"paradox.6.ogg",
+4.215,
+8.085,
+"You don't have it in cash, so you sell some of your height."
+],
+[
+"m04-L3",
+"paradox.11",
+"paradox.11.ogg",
+1.76,
+7.36,
+"If you see that a satellite comes a little too early each day, you know that it's sinking."
+],
+[
+"m04-L3",
+"life.12",
+"life.12.ogg",
+1.83,
+6.625,
+"This is the lifetime against the first height, for the same satellite."
+],
+[
+"m04-L3",
+"life.12",
+"life.12.ogg",
+6.625,
+10.415,
+"At three hundred kilometres, it's about forty days."
+],
+[
+"m04-L3",
+"life.12",
+"life.12.ogg",
+10.415,
+13.11,
+"At five hundred, it's five years."
+],
+[
+"m04-L3",
+"life.12",
+"life.12.ogg",
+13.11,
+16.105,
+"At six hundred, twenty six years."
+],
+[
+"m04-L3",
+"life.12",
+"life.12.ogg",
+16.105,
+0,
+"And at seven hundred, more than a hundred years."
+],
+[
+"m04-L3",
+"life.14",
+"life.14.ogg",
+0,
+4.195,
+"So you get the lifetime when you add up the time for each piece of height."
+],
+[
+"m04-L3",
+"range.11",
+"range.11.ogg",
+0,
+0.935,
+"How?"
+],
+[
+"m04-L3",
+"range.11",
+"range.11.ogg",
+4.605,
+7.81,
+"The mass stays the same, but the area grows."
+],
+[
+"m04-L3",
+"recap.1",
+"recap.1.ogg",
+9.25,
+0,
+"And it's the speed relative to the air, which turns with the Earth."
+],
+[
+"m04-L3",
+"recap.4",
+"recap.4.ogg",
+0,
+3.18,
+"Most of the lifetime is spent near the first height."
+],
+[
+"m04-L3",
+"recap.5",
+"recap.5.ogg",
+1.495,
+5.665,
+"In derivation D six, you find the speed of sinking."
+],
+[
+"m04-L3",
+"recap.5",
+"recap.5.ogg",
+5.665,
+8.59,
+"In D seven, you find the lifetime."
+],
+[
+"m04-L4",
+"open.1",
+"open.1.ogg",
+0,
+5.665,
+"At the beginning of two thousand and nine, two satellites crashed into each other in space."
+],
+[
+"m04-L4",
+"open.1",
+"open.1.ogg",
+5.665,
+8.465,
+"One was called Iridium thirty three."
+],
+[
+"m04-L4",
+"open.1",
+"open.1.ogg",
+8.465,
+12.555,
+"The other one was Cosmos twenty two fifty one."
+],
+[
+"m04-L4",
+"open.2",
+"open.2.ogg",
+0,
+3.44,
+"Now imagine that you're responsible for one satellite."
+],
+[
+"m04-L4",
+"open.4",
+"open.4.ogg",
+0,
+7.075,
+"The European Space Agency did exactly this for two of its satellites, E R S two and Envisat."
+],
+[
+"m04-L4",
+"card.10",
+"card.10.ogg",
+0,
+2.625,
+"And in line one, there's a second name."
+],
+[
+"m04-L4",
+"card.10",
+"card.10.ogg",
+2.625,
+5.41,
+"Ninety eight, sixty seven, A."
+],
+[
+"m04-L4",
+"card.10",
+"card.10.ogg",
+5.41,
+0,
+"That means the year nineteen ninety eight, launch number sixty seven of that year, piece A."
+],
+[
+"m04-L4",
+"orbit.11",
+"orbit.11.ogg",
+6.8,
+10.795,
+"At the distance of the station, that's about twelve metres."
+],
+[
+"m04-L4",
+"orbit.11",
+"orbit.11.ogg",
+16.1,
+0,
+"We'll need it when we talk about the real error."
+],
+[
+"m04-L4",
+"time.6",
+"time.6.ogg",
+0,
+1.415,
+"And here's a trap."
+],
+[
+"m04-L4",
+"time.6",
+"time.6.ogg",
+4.63,
+9.15,
+"Day one point zero is the first of January at midnight."
+],
+[
+"m04-L4",
+"mean.3",
+"mean.3.ogg",
+0,
+1.63,
+"How can that be?"
+],
+[
+"m04-L4",
+"mean.3",
+"mean.3.ogg",
+4.525,
+0,
+"And the format is exact to about twelve metres."
+],
+[
+"m04-L4",
+"mean.4",
+"mean.4.ogg",
+0,
+1.685,
+"Think of the tide at the sea."
+],
+[
+"m04-L4",
+"mean.4",
+"mean.4.ogg",
+15.12,
+0,
+"But they're not the same number."
+],
+[
+"m04-L4",
+"mean.13",
+"mean.13.ogg",
+10.615,
+0,
+"Give them to S G P four, and take the position that comes out."
+],
+[
+"m04-L4",
+"engine.1",
+"engine.1.ogg",
+0,
+5.445,
+"S G P four stands for simplified general perturbations, number four."
+],
+[
+"m04-L4",
+"engine.1",
+"engine.1.ogg",
+5.445,
+8.28,
+"It comes from the nineteen seventies."
+],
+[
+"m04-L4",
+"engine.12",
+"engine.12.ogg",
+3.165,
+10.73,
+"With an error of kilometres, you'd get warnings all the time, and nearly all of them would be false."
+],
+[
+"m04-L4",
+"engine.12",
+"engine.12.ogg",
+10.73,
+14.175,
+"So a T L E is good for a first look."
+],
+[
+"m04-L4",
+"engine.12",
+"engine.12.ogg",
+14.175,
+0,
+"But nobody should fly away from another satellite only because of two T L Es."
+],
+[
+"m04-L4",
+"track.11",
+"track.11.ogg",
+19.21,
+0,
+"It fits perfectly."
+],
+[
+"m04-L4",
+"pass.9",
+"pass.9.ogg",
+3.225,
+0,
+"The satellite spends most of the pass low in the sky, and that's just the part that you've cut off."
+],
+[
+"m04-L4",
+"pass.12",
+"pass.12.ogg",
+0,
+3.39,
+"All together, that's about seventy minutes in one day."
+],
+[
+"m04-L4",
+"pass.12",
+"pass.12.ogg",
+3.39,
+6.2,
+"With the mask, it's only twenty six."
+],
+[
+"m04-L4",
+"pass.14",
+"pass.14.ogg",
+0,
+5.97,
+"So a low satellite is above your horizon for only about ten minutes in one pass."
+],
+[
+"m04-L4",
+"pass.14",
+"pass.14.ogg",
+5.97,
+0,
+"An elevation mask cuts off the low part, and that costs you more than half of the time."
+],
+[
+"m04-L4",
+"recap.2",
+"recap.2.ogg",
+0,
+3.04,
+"The numbers are mean values, without the waves."
+],
+[
+"m04-L4",
+"recap.2",
+"recap.2.ogg",
+3.04,
+7.945,
+"They only work together with S G P four, and with nothing else."
+],
+[
+"m04-L4",
+"recap.2",
+"recap.2.ogg",
+7.945,
+0,
+"If you put them into your own program, you start with an error of kilometres."
+],
+[
+"m05-L1",
+"noise.1",
+"noise.1.ogg",
+7.46,
+9.66,
+"The value that you measured."
+],
+[
+"m05-L1",
+"marble.3",
+"marble.3.ogg",
+0,
+1.885,
+"Somebody says, that's easy."
+],
+[
+"m05-L1",
+"marble.3",
+"marble.3.ogg",
+1.885,
+4.905,
+"I take a curve which goes through all the points."
+],
+[
+"m05-L1",
+"marble.7",
+"marble.7.ogg",
+10.845,
+0,
+"The two numbers a and b are unknown, and we have eight measurements for them."
+],
+[
+"m05-L1",
+"marble.11",
+"marble.11.ogg",
+14.135,
+0,
+"Squares never cancel."
+],
+[
+"m05-L1",
+"solve.1",
+"solve.1.ogg",
+0,
+2.51,
+"How do you find the lowest point of a bowl?"
+],
+[
+"m05-L1",
+"solve.1",
+"solve.1.ogg",
+7.76,
+13.06,
+"So the slope along a is zero, and the slope along b is zero."
+],
+[
+"m05-L1",
+"solve.4",
+"solve.4.ogg",
+0,
+2.105,
+"So here are the two equations."
+],
+[
+"m05-L1",
+"solve.4",
+"solve.4.ogg",
+2.105,
+6.57,
+"Eight a plus thirty six b is twenty four."
+],
+[
+"m05-L1",
+"solve.4",
+"solve.4.ogg",
+6.57,
+11.395,
+"And thirty six a plus two hundred and four b is one hundred and thirty six."
+],
+[
+"m05-L1",
+"solve.5",
+"solve.5.ogg",
+2.86,
+7.165,
+"Then both begin with thirty six a, and you can subtract."
+],
+[
+"m05-L1",
+"solve.5",
+"solve.5.ogg",
+7.165,
+10.86,
+"What's left is forty two b equals twenty eight."
+],
+[
+"m05-L1",
+"solve.5",
+"solve.5.ogg",
+12.89,
+0,
+"And then a is zero."
+],
+[
+"m05-L1",
+"solve.7",
+"solve.7.ogg",
+11.445,
+0,
+"For the marble, those are the two numbers a and b."
+],
+[
+"m05-L1",
+"solve.10",
+"solve.10.ogg",
+1.555,
+4.82,
+"H has eight rows, or eight thousand."
+],
+[
+"m05-L1",
+"solve.10",
+"solve.10.ogg",
+4.82,
+11.5,
+"But H transpose times H is always just two by two, because there are two unknowns."
+],
+[
+"m05-L1",
+"solve.10",
+"solve.10.ogg",
+11.5,
+14.195,
+"For an orbit, it's six by six."
+],
+[
+"m05-L1",
+"solve.10",
+"solve.10.ogg",
+14.195,
+0,
+"You can measure for ten days, and the system that you solve stays small."
+],
+[
+"m05-L1",
+"weight.11",
+"weight.11.ogg",
+6.04,
+0,
+"You have to know your sensors before you know your answer."
+],
+[
+"m05-L1",
+"cloud.2",
+"cloud.2.ogg",
+9.165,
+11.625,
+"We get one a and one b."
+],
+[
+"m05-L1",
+"cloud.4",
+"cloud.4.ogg",
+7.02,
+0,
+"The two errors hold hands."
+],
+[
+"m05-L1",
+"cloud.13",
+"cloud.13.ogg",
+0,
+2.06,
+"We draw P as an ellipse."
+],
+[
+"m05-L1",
+"cloud.13",
+"cloud.13.ogg",
+9.69,
+12.51,
+"For a Gaussian cloud, the mean and P are all you need."
+],
+[
+"m05-L1",
+"cloud.15",
+"cloud.15.ogg",
+0,
+3.38,
+"A covariance matrix is the shape of a cloud."
+],
+[
+"m05-L1",
+"cloud.15",
+"cloud.15.ogg",
+3.38,
+6.47,
+"How wide it is stands on the diagonal."
+],
+[
+"m05-L1",
+"turn.8",
+"turn.8.ogg",
+0,
+2.1,
+"The rule isn't only for turning."
+],
+[
+"m05-L1",
+"turn.8",
+"turn.8.ogg",
+2.1,
+9.72,
+"A can be any matrix that doesn't change, also one that stretches, or one that makes two numbers out of six."
+],
+[
+"m05-L1",
+"trust.7",
+"trust.7.ogg",
+1.675,
+3.375,
+"There's no y."
+],
+[
+"m05-L1",
+"trust.8",
+"trust.8.ogg",
+2.61,
+6.375,
+"If one sensor is broken, P doesn't notice."
+],
+[
+"m05-L1",
+"trust.9",
+"trust.9.ogg",
+5.835,
+11.97,
+"There's a lower limit for every unbiased estimator, the limit of Cramer and Rao."
+],
+[
+"m05-L1",
+"make.4",
+"make.4.ogg",
+10.29,
+13.31,
+"It's called the Cholesky factor, L."
+],
+[
+"m05-L1",
+"make.5",
+"make.5.ogg",
+0,
+4.51,
+"Now you have z, you have L, and you have the rule from chapter six."
+],
+[
+"m05-L1",
+"make.5",
+"make.5.ogg",
+14.79,
+16.385,
+"It's one line."
+],
+[
+"m05-L1",
+"make.5",
+"make.5.ogg",
+16.385,
+0,
+"And then test it, with ten thousand points."
+],
+[
+"m05-L1",
+"make.6",
+"make.6.ogg",
+2.0,
+4.59,
+"Let rho go to exactly one."
+],
+[
+"m05-L1",
+"make.6",
+"make.6.ogg",
+9.045,
+0,
+"Such a P is called semi definite, and there, Cholesky stops with an error."
+],
+[
+"m05-L1",
+"make.8",
+"make.8.ogg",
+2.795,
+10.77,
+"If Cholesky suddenly stops in the middle of a long run, then your P isn't a real covariance anymore."
+],
+[
+"m05-L1",
+"digits.8",
+"digits.8.ogg",
+1.705,
+6.52,
+"When you build H transpose times H, you square this number."
+],
+[
+"m05-L1",
+"digits.8",
+"digits.8.ogg",
+10.415,
+0,
+"In double precision, it's over once the condition number of H reaches about ten million."
+],
+[
+"m05-L2",
+"open.1",
+"open.1.ogg",
+2.78,
+6.975,
+"The platform is six hundred metres away, and you're braking."
+],
+[
+"m05-L2",
+"open.1",
+"open.1.ogg",
+6.975,
+10.245,
+"You do about forty five metres per second."
+],
+[
+"m05-L2",
+"open.1",
+"open.1.ogg",
+10.245,
+0,
+"That's a hundred and sixty kilometres per hour."
+],
+[
+"m05-L2",
+"open.5",
+"open.5.ogg",
+0,
+2.97,
+"Rudolf Kalman published it in nineteen sixty."
+],
+[
+"m05-L2",
+"open.5",
+"open.5.ogg",
+2.97,
+9.94,
+"Two years before, Peter Swerling had written down almost the same equations, to find orbits."
+],
+[
+"m05-L2",
+"old.8",
+"old.8.ogg",
+0,
+2.08,
+"Now be sceptical for a moment."
+],
+[
+"m05-L2",
+"predict.9",
+"predict.9.ogg",
+5.135,
+0,
+"And the covariance goes through F from both sides, and then you add Q."
+],
+[
+"m05-L2",
+"gain.13",
+"gain.13.ogg",
+7.115,
+13.94,
+"So we add up the variances on the diagonal of P plus. This sum is called the trace."
+],
+[
+"m05-L2",
+"train.6",
+"train.6.ogg",
+0,
+0.87,
+"Faster."
+],
+[
+"m05-L2",
+"train.6",
+"train.6.ogg",
+0.87,
+3.945,
+"The prediction was thirty seven and a half."
+],
+[
+"m05-L2",
+"train.6",
+"train.6.ogg",
+3.945,
+6.585,
+"After the update, it's thirty nine."
+],
+[
+"m05-L2",
+"train.6",
+"train.6.ogg",
+6.585,
+11.225,
+"And the sigma of the place is down to four point nine metres."
+],
+[
+"m05-L2",
+"train.9",
+"train.9.ogg",
+2.51,
+5.875,
+"The third one is minus forty seven metres."
+],
+[
+"m05-L2",
+"train.9",
+"train.9.ogg",
+5.875,
+9.025,
+"The filter had expected about twenty there."
+],
+[
+"m05-L2",
+"train.9",
+"train.9.ogg",
+11.395,
+13.045,
+"It can happen."
+],
+[
+"m05-L2",
+"train.9",
+"train.9.ogg",
+13.045,
+0,
+"But if it happens again and again, you should ask questions."
+],
+[
+"m05-L2",
+"break.2",
+"break.2.ogg",
+2.5,
+8.04,
+"It's only true if K is the best gain, exactly the best one."
+],
+[
+"m05-L2",
+"break.4",
+"break.4.ogg",
+0,
+4.235,
+"Let's try it with our boat, and a gain that somebody just made up."
+],
+[
+"m05-L2",
+"break.10",
+"break.10.ogg",
+0,
+2.485,
+"The new sigma should be one centimetre."
+],
+[
+"m05-L2",
+"break.10",
+"break.10.ogg",
+2.485,
+5.1,
+"The short formula gives us zero."
+],
+[
+"m05-L2",
+"break.10",
+"break.10.ogg",
+5.1,
+6.95,
+"Exactly zero."
+],
+[
+"m05-L2",
+"break.10",
+"break.10.ogg",
+9.935,
+0,
+"And one of the corners isn't zero, so the matrix has even become a bit negative in one direction."
+],
+[
+"m05-L2",
+"break.11",
+"break.11.ogg",
+9.62,
+12.655,
+"And do you remember the Cholesky factor?"
+],
+[
+"m05-L2",
+"same.1",
+"same.1.ogg",
+0,
+2.24,
+"At the beginning, I claimed something."
+],
+[
+"m05-L2",
+"white.3",
+"white.3.ogg",
+0,
+5.455,
+"In a healthy filter, about ninety five out of a hundred are inside this band."
+],
+[
+"m05-L2",
+"white.3",
+"white.3.ogg",
+13.72,
+0,
+"We say that the innovations are white."
+],
+[
+"m05-L2",
+"white.5",
+"white.5.ogg",
+17.85,
+0,
+"That's why it's called innovation."
+],
+[
+"m05-L2",
+"recap.3",
+"recap.3.ogg",
+0,
+1.71,
+"Second beat, update."
+],
+[
+"m05-L3",
+"open.3",
+"open.3.ogg",
+7.815,
+0,
+"And who told the second one that there's so much wind?"
+],
+[
+"m05-L3",
+"film.4",
+"film.4.ogg",
+0,
+4.06,
+"Let's take the simplest thing that moves, a cart on a rail."
+],
+[
+"m05-L3",
+"film.4",
+"film.4.ogg",
+4.06,
+7.58,
+"It has a place, p, and a speed, v."
+],
+[
+"m05-L3",
+"film.6",
+"film.6.ogg",
+8.49,
+10.025,
+"We call it u."
+],
+[
+"m05-L3",
+"film.6",
+"film.6.ogg",
+10.025,
+13.155,
+"And a matrix B says where it goes in."
+],
+[
+"m05-L3",
+"grow.1",
+"grow.1.ogg",
+0,
+3.28,
+"Forget the cart for a moment, and think about money."
+],
+[
+"m05-L3",
+"grow.7",
+"grow.7.ogg",
+11.195,
+13.8,
+"And the answer has the same form."
+],
+[
+"m05-L3",
+"grow.7",
+"grow.7.ogg",
+13.8,
+0,
+"The state after one step is e to the A delta t, times the state before."
+],
+[
+"m05-L3",
+"grow.9",
+"grow.9.ogg",
+11.645,
+14.87,
+"Plus one sixth, to the power of three."
+],
+[
+"m05-L3",
+"grow.11",
+"grow.11.ogg",
+0,
+1.705,
+"Let's do it with the cart."
+],
+[
+"m05-L3",
+"hold.4",
+"hold.4.ogg",
+0,
+1.415,
+"Let's take our cart."
+],
+[
+"m05-L3",
+"hold.4",
+"hold.4.ogg",
+1.415,
+5.475,
+"It's at zero, and it rolls with one metre per second."
+],
+[
+"m05-L3",
+"hold.4",
+"hold.4.ogg",
+5.475,
+12.475,
+"Now we push for one second, and the push makes it faster by two metres per second, in each second."
+],
+[
+"m05-L3",
+"hold.4",
+"hold.4.ogg",
+12.475,
+0,
+"By itself, without the push, it would be at one metre."
+],
+[
+"m05-L3",
+"hold.7",
+"hold.7.ogg",
+9.18,
+12.185,
+"So this kick brings nineteen centimetres."
+],
+[
+"m05-L3",
+"hold.7",
+"hold.7.ogg",
+15.26,
+0,
+"It has almost no time left, and it brings only one centimetre."
+],
+[
+"m05-L3",
+"hold.9",
+"hold.9.ogg",
+9.285,
+12.07,
+"And what carries it to the end is phi."
+],
+[
+"m05-L3",
+"hold.11",
+"hold.11.ogg",
+0,
+4.925,
+"So the next state is phi times the old state, plus gamma times the command."
+],
+[
+"m05-L3",
+"hold.11",
+"hold.11.ogg",
+4.925,
+9.695,
+"For our cart, one metre by itself, and one metre from the push."
+],
+[
+"m05-L3",
+"hold.11",
+"hold.11.ogg",
+9.695,
+0,
+"It's at two metres now, and it does three metres per second."
+],
+[
+"m05-L3",
+"hold.13",
+"hold.13.ogg",
+0,
+1.445,
+"No, it's exact."
+],
+[
+"m05-L3",
+"hold.14",
+"hold.14.ogg",
+0,
+6.63,
+"So phi says what the system does by itself, and gamma says what a held command adds to it."
+],
+[
+"m05-L3",
+"hold.14",
+"hold.14.ogg",
+6.63,
+0,
+"And a kick counts by the time that it has left."
+],
+[
+"m05-L3",
+"trick.8",
+"trick.8.ogg",
+11.08,
+0,
+"Take the cart, and you can check it with our numbers."
+],
+[
+"m05-L3",
+"rain.8",
+"rain.8.ogg",
+1.205,
+6.46,
+"If somebody asks you, how much rain is there, you can't answer with litres."
+],
+[
+"m05-L3",
+"rain.8",
+"rain.8.ogg",
+6.46,
+9.54,
+"You can say, so many litres per hour."
+],
+[
+"m05-L3",
+"rain.15",
+"rain.15.ogg",
+0,
+2.685,
+"So Q c isn't a covariance."
+],
+[
+"m05-L3",
+"rain.15",
+"rain.15.ogg",
+11.935,
+0,
+"If you mix these two up, your filter is wrong by a lot."
+],
+[
+"m05-L3",
+"cloud.6",
+"cloud.6.ogg",
+6.12,
+0,
+"Take your time."
+],
+[
+"m05-L3",
+"cloud.10",
+"cloud.10.ogg",
+10.295,
+0,
+"No wind in the world makes such a cloud on this cart."
+],
+[
+"m05-L3",
+"cloud.13",
+"cloud.13.ogg",
+9.78,
+12.285,
+"So this Q isn't physics."
+],
+[
+"m05-L3",
+"loan.2",
+"loan.2.ogg",
+9.03,
+12.955,
+"Upper right, the wind, G Q c G transpose."
+],
+[
+"m05-L3",
+"loan.7",
+"loan.7.ogg",
+0,
+4.29,
+"That A, and G, and Q c don't change during the step."
+],
+[
+"m05-L3",
+"loan.7",
+"loan.7.ogg",
+4.29,
+6.88,
+"For the cart, that's always true."
+],
+[
+"m05-L3",
+"loan.9",
+"loan.9.ogg",
+0,
+5.005,
+"So you put in the physics and the time step, and you get out phi and Q d."
+],
+[
+"m05-L3",
+"loan.9",
+"loan.9.ogg",
+5.005,
+6.425,
+"One call."
+],
+[
+"m05-L3",
+"leash.14",
+"leash.14.ogg",
+10.895,
+0,
+"In module six, you build a whole gyro from them."
+],
+[
+"m05-L4",
+"ruler.5",
+"ruler.5.ogg",
+0,
+1.715,
+"Look at these two errors."
+],
+[
+"m05-L4",
+"ruler.8",
+"ruler.8.ogg",
+4.34,
+8.42,
+"People write N E E S for it, and they say nees."
+],
+[
+"m05-L4",
+"ruler.10",
+"ruler.10.ogg",
+0,
+0.77,
+"One."
+],
+[
+"m05-L4",
+"ruler.10",
+"ruler.10.ogg",
+8.84,
+14.475,
+"After the stretching, they're two independent numbers, and each one brings a one."
+],
+[
+"m05-L4",
+"ruler.10",
+"ruler.10.ogg",
+14.475,
+0,
+"So on average, you get two."
+],
+[
+"m05-L4",
+"hundred.2",
+"hundred.2.ogg",
+0,
+1.62,
+"Is a seven bad?"
+],
+[
+"m05-L4",
+"hundred.6",
+"hundred.6.ogg",
+7.09,
+0,
+"It still wobbles a bit, because a hundred isn't infinite."
+],
+[
+"m05-L4",
+"sure.9",
+"sure.9.ogg",
+5.005,
+9.44,
+"You run the hundred flights, and you look at where the average is."
+],
+[
+"m05-L4",
+"flight.10",
+"flight.10.ogg",
+0,
+3.08,
+"You multiply the neighbours, and take the average."
+],
+[
+"m05-L4",
+"lost.10",
+"lost.10.ogg",
+16.085,
+0,
+"It's called underweighting, and it flew on the Shuttle, and later on Orion."
+],
+[
+"m05-L4",
+"back.6",
+"back.6.ogg",
+9.73,
+0,
+"The most common one was found by Rauch, Tung and Striebel, in nineteen sixty five."
+],
+[
+"m05-L4",
+"back.12",
+"back.12.ogg",
+0,
+1.63,
+"No, there they're the same."
+],
+[
+"m05-L4",
+"recap.2",
+"recap.2.ogg",
+3.775,
+7.025,
+"With the truth, you take the error and P."
+],
+[
+"m05-L4",
+"recap.7",
+"recap.7.ogg",
+13.33,
+15.615,
+"Or of a satellite that turns."
+],
+[
+"m06-L1",
+"bend.7",
+"bend.7.ogg",
+10.145,
+0,
+"The curve has squeezed one side, and stretched the other."
+],
+[
+"m06-L1",
+"tangent.2",
+"tangent.2.ogg",
+1.665,
+6.63,
+"Zoom in on our braking curve, at fifty kilometres per hour."
+],
+[
+"m06-L1",
+"roads.2",
+"roads.2.ogg",
+7.99,
+12.155,
+"In module five, F and H were the world itself."
+],
+[
+"m06-L1",
+"roads.2",
+"roads.2.ogg",
+12.155,
+0,
+"Now they're only the straight lines that touch it."
+],
+[
+"m06-L1",
+"roads.9",
+"roads.9.ogg",
+15.67,
+0,
+"Only here, H is a slope."
+],
+[
+"m06-L1",
+"roads.10",
+"roads.10.ogg",
+1.97,
+0,
+"What happens if f and h are straight lines from the start?"
+],
+[
+"m06-L1",
+"radar.5",
+"radar.5.ogg",
+9.74,
+13.91,
+"The ratio alone can't tell the north west from the south east."
+],
+[
+"m06-L1",
+"radar.5",
+"radar.5.ogg",
+13.91,
+0,
+"With both signs, the function knows the right corner."
+],
+[
+"m06-L1",
+"radar.8",
+"radar.8.ogg",
+12.81,
+0,
+"So for our ship, f isn't curved at all, and F is exact."
+],
+[
+"m06-L1",
+"slopes.2",
+"slopes.2.ogg",
+14.06,
+0,
+"Mathematicians call it a Jacobian."
+],
+[
+"m06-L1",
+"slopes.7",
+"slopes.7.ogg",
+0,
+5.655,
+"A wrong sign in a Jacobian is one of the most common mistakes in this whole business."
+],
+[
+"m06-L1",
+"slopes.13",
+"slopes.13.ogg",
+12.3,
+0,
+"If they don't, you've just saved yourself a week."
+],
+[
+"m06-L1",
+"clock.6",
+"clock.6.ogg",
+1.23,
+3.555,
+"The error was three metres."
+],
+[
+"m06-L1",
+"clock.6",
+"clock.6.ogg",
+3.555,
+8.775,
+"In one single step, the estimate flies almost one kilometre away."
+],
+[
+"m06-L1",
+"clock.6",
+"clock.6.ogg",
+12.83,
+0,
+"A few seconds later, it's almost two kilometres off."
+],
+[
+"m06-L1",
+"clock.8",
+"clock.8.ogg",
+1.265,
+3.16,
+"It just sailed on."
+],
+[
+"m06-L1",
+"voyage.1",
+"voyage.1.ogg",
+3.72,
+0,
+"The first ship sails past the radar for two minutes, and the radar measures once per second."
+],
+[
+"m06-L1",
+"voyage.6",
+"voyage.6.ogg",
+2.11,
+7.2,
+"We fly the same mission one hundred times, with new noise each time."
+],
+[
+"m06-L1",
+"voyage.6",
+"voyage.6.ogg",
+14.235,
+17.0,
+"That's the NEES."
+],
+[
+"m06-L1",
+"banana.10",
+"banana.10.ogg",
+0,
+7.045,
+"So before you trust an E K F, ask how curved the world is inside your uncertainty."
+],
+[
+"m06-L1",
+"banana.10",
+"banana.10.ogg",
+10.265,
+13.97,
+"If you see a banana, you need another idea."
+],
+[
+"m06-L1",
+"sure.3",
+"sure.3.ogg",
+2.905,
+7.8,
+"Along the line of sight, it now claims a sigma of one point three metres."
+],
+[
+"m06-L1",
+"sure.3",
+"sure.3.ogg",
+7.8,
+12.3,
+"But we do this four thousand times, and we look at the real error."
+],
+[
+"m06-L1",
+"sure.3",
+"sure.3.ogg",
+12.3,
+0,
+"It's more than eight metres."
+],
+[
+"m06-L1",
+"sure.9",
+"sure.9.ogg",
+15.085,
+19.075,
+"So we write it in a longer way, called the Joseph form."
+],
+[
+"m06-L1",
+"sure.9",
+"sure.9.ogg",
+19.075,
+0,
+"It only adds things that can't be negative."
+],
+[
+"m06-L1",
+"recap.2",
+"recap.2.ogg",
+0,
+2.885,
+"The guess takes the curve, with f and h."
+],
+[
+"m06-L1",
+"recap.5",
+"recap.5.ogg",
+3.02,
+8.62,
+"The measurement, its Jacobian, the motion model, the prediction, and the update."
+],
+[
+"m06-L2",
+"open.2",
+"open.2.ogg",
+0,
+4.66,
+"There's still a box on board, with gyros and accelerometers in it."
+],
+[
+"m06-L2",
+"open.2",
+"open.2.ogg",
+4.66,
+7.605,
+"A gyro feels how fast the plane turns."
+],
+[
+"m06-L2",
+"open.7",
+"open.7.ogg",
+9.86,
+14.305,
+"We measure the errors with a clever trick, the Allan variance."
+],
+[
+"m06-L2",
+"walk.5",
+"walk.5.ogg",
+7.72,
+10.895,
+"Four times as long, and twice as far."
+],
+[
+"m06-L2",
+"walk.5",
+"walk.5.ogg",
+10.895,
+0,
+"You can see it here, with two thousand simulated gyros."
+],
+[
+"m06-L2",
+"paper.4",
+"paper.4.ogg",
+0.77,
+5.665,
+"It's always the same number, sigma v, in three different coats."
+],
+[
+"m06-L2",
+"sample.5",
+"sample.5.ogg",
+1.08,
+7.13,
+"The bias gets all the little pushes of eta u during one bucket."
+],
+[
+"m06-L2",
+"blocks.10",
+"blocks.10.ogg",
+17.005,
+21.73,
+"Then you get more than fourteen thousand changes from the same record."
+],
+[
+"m06-L2",
+"curve.9",
+"curve.9.ogg",
+6.575,
+9.095,
+"You read it on the rising line."
+],
+[
+"m06-L2",
+"floor.9",
+"floor.9.ogg",
+1.715,
+6.725,
+"If the drone brakes or climbs, then the push isn't straight up any more."
+],
+[
+"m06-L2",
+"floor.9",
+"floor.9.ogg",
+13.025,
+0,
+"If the length of the arrow isn't close to nine point eight one, something else is pushing, and we trust it less."
+],
+[
+"m06-L2",
+"floor.10",
+"floor.10.ogg",
+1.83,
+8.69,
+"If the drone speeds up with three metres per second squared, the arrow leans by seventeen degrees."
+],
+[
+"m06-L2",
+"floor.10",
+"floor.10.ogg",
+8.69,
+14.395,
+"But it gets only a little longer, from nine point eight one to ten point two six."
+],
+[
+"m06-L2",
+"floor.10",
+"floor.10.ogg",
+14.395,
+0,
+"So be strict with it."
+],
+[
+"m06-L2",
+"north.1",
+"north.1.ogg",
+0,
+4.595,
+"So for the yaw, we need a second arrow, and it must not point straight up."
+],
+[
+"m06-L2",
+"north.7",
+"north.7.ogg",
+4.595,
+0,
+"So calibrate first, and only then use it as a compass."
+],
+[
+"m06-L2",
+"stars.3",
+"stars.3.ogg",
+2.45,
+6.74,
+"The camera looks along a line, and we call it the boresight."
+],
+[
+"m06-L2",
+"stars.8",
+"stars.8.ogg",
+13.955,
+0,
+"Test it."
+],
+[
+"m06-L2",
+"recap.2",
+"recap.2.ogg",
+2.59,
+7.04,
+"Cut the record into blocks, and look how much the average changes."
+],
+[
+"m06-L3",
+"open.2",
+"open.2.ogg",
+0,
+2.26,
+"A satellite has the same problem."
+],
+[
+"m06-L3",
+"open.4",
+"open.4.ogg",
+2.48,
+5.2,
+"But every sensor lies a little bit."
+],
+[
+"m06-L3",
+"pairs.1",
+"pairs.1.ogg",
+16.32,
+0,
+"We call it b."
+],
+[
+"m06-L3",
+"pairs.9",
+"pairs.9.ogg",
+10.535,
+12.36,
+"It's the same spit."
+],
+[
+"m06-L3",
+"first.2",
+"first.2.ogg",
+0,
+3.495,
+"Let's watch what happens when the second arrow is wrong."
+],
+[
+"m06-L3",
+"first.2",
+"first.2.ogg",
+3.495,
+5.355,
+"I push it to the side."
+],
+[
+"m06-L3",
+"first.5",
+"first.5.ogg",
+0,
+1.53,
+"It's the sun sensor."
+],
+[
+"m06-L3",
+"first.7",
+"first.7.ogg",
+1.905,
+6.525,
+"It's the same satellite, the same sensors, and the same measurements."
+],
+[
+"m06-L3",
+"best.6",
+"best.6.ogg",
+0,
+7.23,
+"In nineteen sixty five, Grace Wahba wrote this down for the full attitude, in three dimensions."
+],
+[
+"m06-L3",
+"best.6",
+"best.6.ogg",
+7.23,
+10.86,
+"Take an arrow of the map, and turn it with A."
+],
+[
+"m06-L3",
+"best.6",
+"best.6.ogg",
+23.67,
+0,
+"Today, everybody calls it Wahba's problem."
+],
+[
+"m06-L3",
+"wish.1",
+"wish.1.ogg",
+6.245,
+9.41,
+"There are only three hundred and sixty degrees."
+],
+[
+"m06-L3",
+"wish.1",
+"wish.1.ogg",
+12.825,
+18.31,
+"If you try every degree of every angle, that's tens of millions of tries."
+],
+[
+"m06-L3",
+"wish.2",
+"wish.2.ogg",
+13.785,
+0,
+"It's the dot product."
+],
+[
+"m06-L3",
+"wish.4",
+"wish.4.ogg",
+20.66,
+0,
+"The attitude profile matrix."
+],
+[
+"m06-L3",
+"quest.1",
+"quest.1.ogg",
+0,
+7.59,
+"In nineteen seventy eight, Davenport's method worked for a big telescope in space, that looked for X rays."
+],
+[
+"m06-L3",
+"quest.1",
+"quest.1.ogg",
+7.59,
+11.33,
+"But one year later came a satellite called Magsat."
+],
+[
+"m06-L3",
+"quest.3",
+"quest.3.ogg",
+12.225,
+17.46,
+"So he starts there, and he takes one or two small steps with Newton's method."
+],
+[
+"m06-L3",
+"quest.3",
+"quest.3.ogg",
+17.46,
+0,
+"You know that method from module three, from the equation of Kepler."
+],
+[
+"m06-L3",
+"good.1",
+"good.1.ogg",
+4.945,
+7.5,
+"So how large is the error?"
+],
+[
+"m06-L3",
+"good.12",
+"good.12.ogg",
+0,
+3.135,
+"An arrow is blind for a turn around itself."
+],
+[
+"m06-L4",
+"open.6",
+"open.6.ogg",
+2.105,
+4.985,
+"The quaternion is from module one."
+],
+[
+"m06-L4",
+"open.6",
+"open.6.ogg",
+4.985,
+8.345,
+"The Kalman filter is from module five."
+],
+[
+"m06-L4",
+"open.6",
+"open.6.ogg",
+8.345,
+13.465,
+"The linearization, the gyro, and the arrows are from the last three lectures."
+],
+[
+"m06-L4",
+"open.7",
+"open.7.ogg",
+17.375,
+0,
+"And you know how to test if it works."
+],
+[
+"m06-L4",
+"add.1",
+"add.1.ogg",
+9.05,
+13.17,
+"The attitude, so that's a quaternion with four numbers."
+],
+[
+"m06-L4",
+"add.1",
+"add.1.ogg",
+13.17,
+16.605,
+"And the bias of the gyro, that's three numbers."
+],
+[
+"m06-L4",
+"add.8",
+"add.8.ogg",
+5.42,
+8.65,
+"It's wide, and it has almost no thickness."
+],
+[
+"m06-L4",
+"add.9",
+"add.9.ogg",
+5.14,
+9.855,
+"Three directions are free, and in the fourth one, it can't move."
+],
+[
+"m06-L4",
+"add.9",
+"add.9.ogg",
+9.855,
+12.285,
+"I tried it on the computer."
+],
+[
+"m06-L4",
+"add.9",
+"add.9.ogg",
+12.285,
+18.525,
+"With an attitude error of ten degrees, the pancake is nine times wider than it's thick."
+],
+[
+"m06-L4",
+"add.9",
+"add.9.ogg",
+18.525,
+22.245,
+"With one degree, it's more than ninety times wider."
+],
+[
+"m06-L4",
+"split.7",
+"split.7.ogg",
+11.58,
+0,
+"A little bit of roll, a little bit of pitch, a little bit of yaw."
+],
+[
+"m06-L4",
+"carry.1",
+"carry.1.ogg",
+9.58,
+11.615,
+"Let's start with carry."
+],
+[
+"m06-L4",
+"carry.7",
+"carry.7.ogg",
+6.305,
+12.185,
+"Let's say, the true bias is zero point one degrees per second larger than we think."
+],
+[
+"m06-L4",
+"secret.7",
+"secret.7.ogg",
+0,
+2.71,
+"In the matrix, this lean is one block."
+],
+[
+"m06-L4",
+"secret.7",
+"secret.7.ogg",
+8.965,
+10.93,
+"And the gain uses it."
+],
+[
+"m06-L4",
+"look.1",
+"look.1.ogg",
+12.73,
+17.96,
+"We take the arrow of the map, and we turn it with our estimated attitude."
+],
+[
+"m06-L4",
+"look.1",
+"look.1.ogg",
+17.96,
+0,
+"That's b hat."
+],
+[
+"m06-L4",
+"look.7",
+"look.7.ogg",
+13.295,
+17.275,
+"And then we have to invert a matrix that can't be inverted."
+],
+[
+"m06-L4",
+"look.7",
+"look.7.ogg",
+17.275,
+0,
+"The filter crashes, because we're too correct."
+],
+[
+"m06-L4",
+"look.8",
+"look.8.ogg",
+10.645,
+17.72,
+"But the filter that comes out is the same one as if you'd used only the two honest directions."
+],
+[
+"m06-L4",
+"look.8",
+"look.8.ogg",
+17.72,
+0,
+"So you may use the simple R, with a good conscience."
+],
+[
+"m06-L4",
+"look.9",
+"look.9.ogg",
+4.79,
+0,
+"The gain turns the gap into three small angles, and three corrections of the bias."
+],
+[
+"m06-L4",
+"reset.3",
+"reset.3.ogg",
+0,
+1.965,
+"In code, that's three lines."
+],
+[
+"m06-L4",
+"reset.3",
+"reset.3.ogg",
+14.2,
+0,
+"Here, dividing by the length is allowed, because it only cleans up a tiny rest."
+],
+[
+"m06-L4",
+"reset.7",
+"reset.7.ogg",
+15.815,
+17.88,
+"Not everyone agrees."
+],
+[
+"m06-L4",
+"reset.7",
+"reset.7.ogg",
+17.88,
+19.385,
+"I like that."
+],
+[
+"m06-L4",
+"trial.2",
+"trial.2.ogg",
+3.51,
+6.785,
+"And once per second, two arrows correct it."
+],
+[
+"m06-L4",
+"trial.8",
+"trial.8.ogg",
+5.025,
+7.99,
+"Thirty degrees of error, in each axis."
+],
+[
+"m06-L4",
+"trial.8",
+"trial.8.ogg",
+7.99,
+14.34,
+"I tried forty of those starts, and the worst one was wrong by more than eighty degrees."
+],
+[
+"m06-L4",
+"drone.1",
+"drone.1.ogg",
+18.985,
+21.55,
+"And on the map, down is easy."
+],
+[
+"m06-L4",
+"drone.1",
+"drone.1.ogg",
+21.55,
+0,
+"Zero, zero, one."
+],
+[
+"m06-L4",
+"recap.4",
+"recap.4.ogg",
+10.845,
+16.465,
+"When the bias lines find their places for the first time, that's a very good moment."
+],
+[
+"m06-L4",
+"recap.5",
+"recap.5.ogg",
+2.125,
+4.73,
+"For all of this, we used slopes."
+],
+[
+"m06-L5",
+"pizza.6",
+"pizza.6.ogg",
+0,
+2.78,
+"So here's a sentence that's worth writing down."
+],
+[
+"m06-L5",
+"pizza.6",
+"pizza.6.ogg",
+2.78,
+0,
+"If the curve bends, then the average of the outputs isn't the output of the average."
+],
+[
+"m06-L5",
+"scouts.1",
+"scouts.1.ogg",
+1.395,
+5.215,
+"It comes from two researchers, Julier and Uhlmann."
+],
+[
+"m06-L5",
+"scouts.1",
+"scouts.1.ogg",
+5.215,
+7.98,
+"They said, we have a curve and a bell."
+],
+[
+"m06-L5",
+"more.4",
+"more.4.ogg",
+0,
+2.79,
+"You've solved this already, in module five."
+],
+[
+"m06-L5",
+"more.4",
+"more.4.ogg",
+14.675,
+0,
+"The Cholesky factor."
+],
+[
+"m06-L5",
+"more.5",
+"more.5.ogg",
+4.89,
+9.025,
+"You go from the middle along the first column, and there's a scout."
+],
+[
+"m06-L5",
+"more.6",
+"more.6.ogg",
+8.825,
+12.91,
+"In our course, we always take the lower Cholesky factor."
+],
+[
+"m06-L5",
+"more.6",
+"more.6.ogg",
+12.91,
+0,
+"Then your points and the points of the grader are in the same order."
+],
+[
+"m06-L5",
+"more.9",
+"more.9.ogg",
+7.885,
+10.295,
+"They always stand for the same bell."
+],
+[
+"m06-L5",
+"knobs.8",
+"knobs.8.ogg",
+8.27,
+11.08,
+"For a bell, the papers suggest two."
+],
+[
+"m06-L5",
+"bend.4",
+"bend.4.ogg",
+1.565,
+6.2,
+"We need the average of the scouts, and their spread around this average."
+],
+[
+"m06-L5",
+"bend.6",
+"bend.6.ogg",
+0.77,
+9.215,
+"It's at nine hundred and sixty six metres. It moved towards the radar, because the two outer scouts are closer."
+],
+[
+"m06-L5",
+"bend.6",
+"bend.6.ogg",
+9.215,
+12.615,
+"I also took two hundred thousand random ships."
+],
+[
+"m06-L5",
+"bend.6",
+"bend.6.ogg",
+12.615,
+0,
+"Their middle is at nine hundred and sixty six, too."
+],
+[
+"m06-L5",
+"exact.2",
+"exact.2.ogg",
+0,
+1.96,
+"First, a straight line."
+],
+[
+"m06-L5",
+"exact.2",
+"exact.2.ogg",
+4.03,
+10.09,
+"The average is exact, and the covariance is exact, with every setting of the knobs."
+],
+[
+"m06-L5",
+"exact.4",
+"exact.4.ogg",
+0,
+2.045,
+"Second, a square, like our pizza."
+],
+[
+"m06-L5",
+"exact.4",
+"exact.4.ogg",
+12.655,
+15.69,
+"For the pizza, it's simply the variance."
+],
+[
+"m06-L5",
+"exact.4",
+"exact.4.ogg",
+15.69,
+0,
+"Nine hundred, plus forty."
+],
+[
+"m06-L5",
+"filter.3",
+"filter.3.ogg",
+0,
+2.475,
+"So we put five scouts around our guess."
+],
+[
+"m06-L5",
+"lane.6",
+"lane.6.ogg",
+1.295,
+6.66,
+"The far scout has the long distance, and the near scout has the short one."
+],
+[
+"m06-L5",
+"lane.6",
+"lane.6.ogg",
+6.66,
+10.535,
+"So they go together, and P x z is positive."
+],
+[
+"m06-L5",
+"lane.7",
+"lane.7.ogg",
+0,
+2.075,
+"Now the real echo comes in."
+],
+[
+"m06-L5",
+"lane.7",
+"lane.7.ogg",
+2.075,
+6.26,
+"Five hundred and sixty metres, with a sigma of twenty."
+],
+[
+"m06-L5",
+"lane.7",
+"lane.7.ogg",
+6.26,
+8.975,
+"That's fifty five more than expected."
+],
+[
+"m06-L5",
+"lane.7",
+"lane.7.ogg",
+8.975,
+11.355,
+"The gain is one point two."
+],
+[
+"m06-L5",
+"lane.7",
+"lane.7.ogg",
+11.355,
+0,
+"So we move the guess by sixty seven metres, to four hundred and sixty seven."
+],
+[
+"m06-L5",
+"limits.1",
+"limits.1.ogg",
+0,
+1.805,
+"Of course, there are traps."
+],
+[
+"m06-L5",
+"limits.1",
+"limits.1.ogg",
+4.455,
+9.47,
+"Let's say, one scout has a bearing of plus one hundred and seventy degrees."
+],
+[
+"m06-L5",
+"limits.1",
+"limits.1.ogg",
+9.47,
+13.01,
+"And another one has minus one hundred and seventy."
+],
+[
+"m06-L5",
+"limits.5",
+"limits.5.ogg",
+3.96,
+9.99,
+"John Crassidis and Landis Markley, the authors of our book, built such a filter."
+],
+[
+"m06-L5",
+"limits.8",
+"limits.8.ogg",
+1.705,
+9.305,
+"For each measurement, you need one matrix square root, and two n plus one calls of your sensor function."
+],
+[
+"m06-L5",
+"recap.2",
+"recap.2.ogg",
+0,
+1.575,
+"Each scout has a weight."
+],
+[
+"m06-L5",
+"recap.6",
+"recap.6.ogg",
+4.845,
+9.805,
+"You'll learn why some systems calm down on their own, and others fall over."
+],
+[
+"m06-L5",
+"recap.6",
+"recap.6.ogg",
+12.925,
+15.065,
+"See you in module seven."
+],
+[
+"m07-L1",
+"open.2",
+"open.2.ogg",
+4.135,
+8.195,
+"A rocket has its weight high up, and it's pushed from below."
+],
+[
+"m07-L1",
+"open.2",
+"open.2.ogg",
+12.37,
+15.445,
+"The engine can swivel a little to the sides."
+],
+[
+"m07-L1",
+"zoom.2",
+"zoom.2.ogg",
+11.235,
+0,
+"For almost every curved model, nobody can write down a formula for what happens next."
+],
+[
+"m07-L1",
+"zoom.3",
+"zoom.3.ogg",
+1.35,
+2.895,
+"It's a ball."
+],
+[
+"m07-L1",
+"nudge.6",
+"nudge.6.ogg",
+1.27,
+3.52,
+"You make one single step."
+],
+[
+"m07-L1",
+"nudge.6",
+"nudge.6.ogg",
+3.52,
+6.29,
+"You're ten centimetres higher now."
+],
+[
+"m07-L1",
+"nudge.6",
+"nudge.6.ogg",
+6.29,
+8.705,
+"But the watch wiggles by a metre."
+],
+[
+"m07-L1",
+"modes.1",
+"modes.1.ogg",
+1.34,
+5.54,
+"And I promised you that a few numbers tell the whole story."
+],
+[
+"m07-L1",
+"modes.1",
+"modes.1.ogg",
+10.62,
+14.045,
+"The car is five metres per second too fast."
+],
+[
+"m07-L1",
+"modes.8",
+"modes.8.ogg",
+14.06,
+0,
+"A little bit of wind is enough, and the growing mode does the rest."
+],
+[
+"m07-L1",
+"modes.9",
+"modes.9.ogg",
+0,
+3.355,
+"And sometimes a lambda has an imaginary part."
+],
+[
+"m07-L1",
+"modes.13",
+"modes.13.ogg",
+0,
+3.07,
+"Each eigenvalue of A is one mode."
+],
+[
+"m07-L1",
+"scale.2",
+"scale.2.ogg",
+3.24,
+5.94,
+"The push of the flour is the input."
+],
+[
+"m07-L1",
+"scale.2",
+"scale.2.ogg",
+14.6,
+0,
+"Then the acceleration, plus the speed, plus four times the position, is the push."
+],
+[
+"m07-L1",
+"scale.7",
+"scale.7.ogg",
+0,
+5.6,
+"So s squared, plus s, plus four, all times the position, is the push."
+],
+[
+"m07-L1",
+"scale.7",
+"scale.7.ogg",
+7.84,
+12.26,
+"G is one, divided by s squared plus s plus four."
+],
+[
+"m07-L1",
+"scale.11",
+"scale.11.ogg",
+10.98,
+0,
+"So the poles tell you, this scale swings, and it calms down."
+],
+[
+"m07-L1",
+"recap.4",
+"recap.4.ogg",
+13.195,
+0,
+"And then you'll see for yourself which number makes it fall."
+],
+[
+"m07-L2",
+"open.2",
+"open.2.ogg",
+0,
+1.945,
+"So you turn it back to cold."
+],
+[
+"m07-L2",
+"open.2",
+"open.2.ogg",
+1.945,
+3.325,
+"A lot."
+],
+[
+"m07-L2",
+"letters.6",
+"letters.6.ogg",
+0,
+2.73,
+"Now the car dips to about nineteen point two."
+],
+[
+"m07-L2",
+"letters.6",
+"letters.6.ogg",
+2.73,
+6.905,
+"Then it climbs back, and it stays at exactly twenty."
+],
+[
+"m07-L2",
+"letters.6",
+"letters.6.ogg",
+6.905,
+8.675,
+"And look at I."
+],
+[
+"m07-L2",
+"letters.6",
+"letters.6.ogg",
+12.665,
+15.605,
+"About five hundred and thirteen newtons."
+],
+[
+"m07-L2",
+"letters.8",
+"letters.8.ogg",
+6.545,
+10.76,
+"With P alone, it behaves like a mass on a spring."
+],
+[
+"m07-L2",
+"noise.1",
+"noise.1.ogg",
+4.985,
+0,
+"Let's begin with D, because it has two bad habits."
+],
+[
+"m07-L2",
+"noise.5",
+"noise.5.ogg",
+0,
+2.35,
+"So we give D a pair of soft gloves."
+],
+[
+"m07-L2",
+"noise.5",
+"noise.5.ogg",
+13.16,
+0,
+"In our example, only two hundred and fifty newtons are left."
+],
+[
+"m07-L2",
+"windup.9",
+"windup.9.ogg",
+12.565,
+0,
+"So whenever there's an I, there must be an answer to windup."
+],
+[
+"m07-L2",
+"minus.1",
+"minus.1.ogg",
+5.06,
+7.605,
+"Because the answer came late."
+],
+[
+"m07-L2",
+"minus.1",
+"minus.1.ogg",
+7.605,
+14.0,
+"So in the middle of the slope, where L goes through one, it's not enough to look at the height."
+],
+[
+"m07-L2",
+"minus.7",
+"minus.7.ogg",
+6.25,
+8.86,
+"There, the wave is half a wave late."
+],
+[
+"m07-L2",
+"minus.7",
+"minus.7.ogg",
+12.44,
+18.32,
+"So you could make the controller four times stronger, and only then you hit minus one."
+],
+[
+"m07-L2",
+"minus.9",
+"minus.9.ogg",
+0,
+4.17,
+"Now somebody wants a faster system, and doubles the gain."
+],
+[
+"m07-L2",
+"minus.12",
+"minus.12.ogg",
+0,
+3.725,
+"Half a wave late, with the same height, that's minus one."
+],
+[
+"m07-L2",
+"near.3",
+"near.3.ogg",
+0,
+1.355,
+"Look at the curve."
+],
+[
+"m07-L2",
+"near.6",
+"near.6.ogg",
+2.96,
+8.38,
+"It means that at this one speed, the loop makes the error twice as large."
+],
+[
+"m07-L2",
+"steps.3",
+"steps.3.ogg",
+0,
+2.74,
+"You can take the height at the beginning of the stripe."
+],
+[
+"m07-L2",
+"steps.8",
+"steps.8.ogg",
+0,
+2.08,
+"So Tustin is a good friend."
+],
+[
+"m07-L2",
+"steps.8",
+"steps.8.ogg",
+16.96,
+0,
+"That's called pre-warping."
+],
+[
+"m07-L2",
+"price.1",
+"price.1.ogg",
+11.63,
+14.265,
+"It's the hotel shower again."
+],
+[
+"m07-L2",
+"price.1",
+"price.1.ogg",
+14.265,
+0,
+"A late answer costs phase margin."
+],
+[
+"m07-L2",
+"recap.1",
+"recap.1.ogg",
+2.395,
+5.34,
+"You measure, you compare, and you push."
+],
+[
+"m07-L2",
+"recap.2",
+"recap.2.ogg",
+0,
+1.595,
+"You know three traps."
+],
+[
+"m07-L2",
+"recap.4",
+"recap.4.ogg",
+14.705,
+0,
+"Turn the tap a little, and wait."
+],
+[
+"m07-L3",
+"all.3",
+"all.3.ogg",
+2.9,
+5.625,
+"The gain on the angle is a P."
+],
+[
+"m07-L3",
+"all.3",
+"all.3.ogg",
+5.625,
+8.88,
+"The gain on the speed of the angle is a D."
+],
+[
+"m07-L3",
+"all.3",
+"all.3.ogg",
+8.88,
+12.485,
+"And the hand has a P and a D as well."
+],
+[
+"m07-L3",
+"all.3",
+"all.3.ogg",
+12.485,
+16.695,
+"So it's like two PD controllers, added together."
+],
+[
+"m07-L3",
+"all.4",
+"all.4.ogg",
+2.12,
+5.25,
+"It reminds us that we push against the error."
+],
+[
+"m07-L3",
+"all.4",
+"all.4.ogg",
+5.25,
+9.445,
+"Some papers write a plus, and hide the minus in the gain."
+],
+[
+"m07-L3",
+"all.6",
+"all.6.ogg",
+2.045,
+3.86,
+"We have a new matrix."
+],
+[
+"m07-L3",
+"all.6",
+"all.6.ogg",
+3.86,
+8.2,
+"Nature gave you A, and the machine gave you B."
+],
+[
+"m07-L3",
+"all.7",
+"all.7.ogg",
+8.955,
+11.395,
+"Now we slowly turn up K."
+],
+[
+"m07-L3",
+"reach.11",
+"reach.11.ogg",
+10.41,
+12.57,
+"You don't need a better K."
+],
+[
+"m07-L3",
+"places.8",
+"places.8.ogg",
+0,
+3.595,
+"There's a nice example in the book by \u00c5str\u00f6m and Murray."
+],
+[
+"m07-L3",
+"price.4",
+"price.4.ogg",
+4.43,
+9.335,
+"If you care a lot about the angle, its number in Q is large."
+],
+[
+"m07-L3",
+"price.4",
+"price.4.ogg",
+12.18,
+0,
+"If pushing is expensive, because you only have a little fuel, R is large."
+],
+[
+"m07-L3",
+"price.9",
+"price.9.ogg",
+1.85,
+5.87,
+"A cart on rails is one metre away from its place."
+],
+[
+"m07-L3",
+"price.10",
+"price.10.ogg",
+13.945,
+0,
+"So R is like the difference between a race and a Sunday drive."
+],
+[
+"m07-L3",
+"wind.7",
+"wind.7.ogg",
+14.93,
+0,
+"We don't even need to know the wind."
+],
+[
+"m07-L3",
+"guess.3",
+"guess.3.ogg",
+13.44,
+0,
+"And its state is x hat, our guess."
+],
+[
+"m07-L3",
+"guess.5",
+"guess.5.ogg",
+1.53,
+4.095,
+"This L is a gain matrix."
+],
+[
+"m07-L3",
+"guess.6",
+"guess.6.ogg",
+1.71,
+7.655,
+"Look at the error, the truth minus the guess. Its equation is very short."
+],
+[
+"m07-L3",
+"both.1",
+"both.1.ogg",
+0,
+6.215,
+"Now we have a K that needs the true state, and an observer that only gives a guess."
+],
+[
+"m07-L3",
+"both.3",
+"both.3.ogg",
+13.485,
+17.38,
+"Then you design L, as if there were no control."
+],
+[
+"m07-L3",
+"both.3",
+"both.3.ogg",
+17.38,
+0,
+"This is the separation principle."
+],
+[
+"m07-L3",
+"both.6",
+"both.6.ogg",
+0,
+2.875,
+"It's a famous result from nineteen seventy eight."
+],
+[
+"m07-L3",
+"both.6",
+"both.6.ogg",
+2.875,
+7.455,
+"For L Q G, there are no guaranteed margins at all."
+],
+[
+"m07-L3",
+"recap.4",
+"recap.4.ogg",
+4.18,
+10.05,
+"The test, the placement, the L Q R, the memory, and the observer."
+],
+[
+"m07-L3",
+"recap.4",
+"recap.4.ogg",
+10.05,
+0,
+"And at the end, you'll balance a stick on a cart, although you only see the cart."
+],
+[
+"m07-L4",
+"open.3",
+"open.3.ogg",
+6.725,
+0,
+"Now we have a body that can turn around any axis, and the turn can be huge."
+],
+[
+"m07-L4",
+"error.4",
+"error.4.ogg",
+5.465,
+8.36,
+"It points along the axis of the error."
+],
+[
+"m07-L4",
+"error.6",
+"error.6.ogg",
+0,
+2.925,
+"When the error grows, the arrow grows with it."
+],
+[
+"m07-L4",
+"error.6",
+"error.6.ogg",
+2.925,
+7.155,
+"At ninety degrees, its length is about zero point seven."
+],
+[
+"m07-L4",
+"error.6",
+"error.6.ogg",
+7.155,
+0,
+"And at one hundred and eighty degrees it's exactly one, and that's as long as it can get."
+],
+[
+"m07-L4",
+"half.6",
+"half.6.ogg",
+0,
+6.55,
+"Suppose you take the formulas from the textbook for a normal spring, and you use them without thinking."
+],
+[
+"m07-L4",
+"swing.7",
+"swing.7.ogg",
+4.075,
+7.06,
+"On the right, q four is plus one."
+],
+[
+"m07-L4",
+"swing.7",
+"swing.7.ogg",
+12.44,
+17.665,
+"The left one is a resting place too, but only like a pencil on its tip."
+],
+[
+"m07-L4",
+"swing.7",
+"swing.7.ogg",
+17.665,
+0,
+"The smallest push, and the satellite leaves."
+],
+[
+"m07-L4",
+"short.5",
+"short.5.ogg",
+0,
+3.74,
+"Imagine that you want to walk to the other side of a round lake."
+],
+[
+"m07-L4",
+"short.6",
+"short.6.ogg",
+0,
+3.28,
+"That's what can happen at one hundred and eighty degrees."
+],
+[
+"m07-L4",
+"short.6",
+"short.6.ogg",
+3.28,
+6.07,
+"There, q four is zero."
+],
+[
+"m07-L4",
+"short.6",
+"short.6.ogg",
+9.515,
+18.135,
+"So q four is a bit positive, and then a bit negative, and with every change the torque jumps to the other side."
+],
+[
+"m07-L4",
+"short.7",
+"short.7.ogg",
+0,
+6.985,
+"Here we turn a satellite slowly past the half turn, and we measure q four ten times per second."
+],
+[
+"m07-L4",
+"short.7",
+"short.7.ogg",
+8.885,
+13.55,
+"But in these twenty seconds, the sign flips more than ninety times."
+],
+[
+"m07-L4",
+"short.13",
+"short.13.ogg",
+0,
+3.335,
+"The sign of q four gives you the short way."
+],
+[
+"m07-L4",
+"gyro.3",
+"gyro.3.ogg",
+0,
+2.97,
+"We didn't say a word about it in our proof."
+],
+[
+"m07-L4",
+"gyro.4",
+"gyro.4.ogg",
+0.755,
+5.805,
+"This term is always at a right angle to the angular velocity."
+],
+[
+"m07-L4",
+"gyro.4",
+"gyro.4.ogg",
+13.02,
+0,
+"Our sum doesn't notice it."
+],
+[
+"m07-L4",
+"gyro.7",
+"gyro.7.ogg",
+0,
+4.565,
+"For our small satellite, at one degree per second, you can forget it."
+],
+[
+"m07-L4",
+"gyro.9",
+"gyro.9.ogg",
+7.215,
+11.115,
+"Without this extra term, it's almost seven degrees."
+],
+[
+"m07-L4",
+"limits.1",
+"limits.1.ogg",
+7.07,
+11.985,
+"In our simulation, it asked for almost two newton metres at the start."
+],
+[
+"m07-L4",
+"limits.8",
+"limits.8.ogg",
+2.38,
+6.44,
+"It was made for the rule as we wrote it, with the full torque."
+],
+[
+"m07-L5",
+"chain.5",
+"chain.5.ogg",
+0,
+2.065,
+"And drones work like this too."
+],
+[
+"m07-L5",
+"chain.5",
+"chain.5.ogg",
+2.065,
+8.605,
+"In P X four, a flight software that everybody can read, there are four loops."
+],
+[
+"m07-L5",
+"chain.8",
+"chain.8.ogg",
+5.435,
+0,
+"The inner loop is fast and carries them out."
+],
+[
+"m07-L5",
+"split.7",
+"split.7.ogg",
+11.25,
+0,
+"It flew almost sixty degrees past its target, because it braked too late."
+],
+[
+"m07-L5",
+"split.8",
+"split.8.ogg",
+9.805,
+13.18,
+"It turns, slows down in time, and stops."
+],
+[
+"m07-L5",
+"apart.10",
+"apart.10.ogg",
+9.73,
+16.605,
+"This lag costs phase, as you know from lecture two, and it sets the limit for the innermost loop."
+],
+[
+"m07-L5",
+"apart.10",
+"apart.10.ogg",
+16.605,
+0,
+"Every loop outside has to be slower than that."
+],
+[
+"m07-L5",
+"props.8",
+"props.8.ogg",
+8.335,
+10.74,
+"We call the factor k yaw."
+],
+[
+"m07-L5",
+"props.9",
+"props.9.ogg",
+4.485,
+10.24,
+"When all four push equally, the twists cancel, and the drone stands still in the air."
+],
+[
+"m07-L5",
+"props.10",
+"props.10.ogg",
+0,
+5.48,
+"And if you want to turn, you make one pair a bit faster, and the other pair a bit slower."
+],
+[
+"m07-L5",
+"props.10",
+"props.10.ogg",
+9.675,
+12.27,
+"But the twists don't cancel any more."
+],
+[
+"m07-L5",
+"mixer.6",
+"mixer.6.ogg",
+2.79,
+10.44,
+"If k yaw were zero, for example, no propeller could twist the drone, and there would be no way to turn it."
+],
+[
+"m07-L5",
+"mixer.6",
+"mixer.6.ogg",
+15.58,
+0,
+"With an X and real propellers, all four wishes are possible."
+],
+[
+"m07-L5",
+"weak.2",
+"weak.2.ogg",
+0,
+3.38,
+"Its arms are thirty one and a half centimetres long."
+],
+[
+"m07-L5",
+"weak.2",
+"weak.2.ogg",
+5.98,
+0,
+"And its factor k yaw is eight millimetres."
+],
+[
+"m07-L5",
+"weak.4",
+"weak.4.ogg",
+2.57,
+8.5,
+"The torque that tips the drone is this little bit, times thirty one and a half centimetres."
+],
+[
+"m07-L5",
+"weak.4",
+"weak.4.ogg",
+8.5,
+13.615,
+"The torque that turns it is the same little bit, times eight millimetres."
+],
+[
+"m07-L5",
+"weak.4",
+"weak.4.ogg",
+13.615,
+0,
+"That's thirty nine times less."
+],
+[
+"m07-L5",
+"weak.5",
+"weak.5.ogg",
+5.39,
+0,
+"For yaw, you have to push right next to the hinge."
+],
+[
+"m07-L5",
+"full.2",
+"full.2.ogg",
+1.59,
+6.01,
+"A lot of thrust, some roll, some pitch, and some yaw."
+],
+[
+"m07-L5",
+"full.2",
+"full.2.ogg",
+12.08,
+0,
+"But one motor should push with six point eight newtons."
+],
+[
+"m07-L5",
+"full.8",
+"full.8.ogg",
+1.365,
+6.105,
+"If the drone looks at the window a second later, nothing happens."
+],
+[
+"m07-L5",
+"full.8",
+"full.8.ogg",
+6.105,
+8.815,
+"P X four thinks the same way."
+],
+[
+"m07-L5",
+"empty.2",
+"empty.2.ogg",
+0,
+4.485,
+"To correct that, one side has to push more, and the other side less."
+],
+[
+"m07-L5",
+"empty.2",
+"empty.2.ogg",
+7.865,
+10.545,
+"Less than nothing isn't possible."
+],
+[
+"m07-L5",
+"empty.5",
+"empty.5.ogg",
+8.835,
+12.21,
+"But the drone gets more thrust than you ordered."
+],
+[
+"m07-L5",
+"empty.5",
+"empty.5.ogg",
+12.21,
+0,
+"P X four calls this air mode."
+],
+[
+"m07-L5",
+"recap.3",
+"recap.3.ogg",
+1.465,
+4.795,
+"Four motors, four wishes, one matrix."
+],
+[
+"m07-L5",
+"recap.3",
+"recap.3.ogg",
+4.795,
+0,
+"Yaw is the weak one, and so it's the first one that has to wait when a motor is full."
+],
+[
+"m07-L5",
+"recap.4",
+"recap.4.ogg",
+0,
+2.625,
+"And with that, Module seven is complete."
+],
+[
+"m07-L5",
+"recap.4",
+"recap.4.ogg",
+2.625,
+5.555,
+"You can describe a system with a matrix."
+],
+[
+"m07-L5",
+"recap.4",
+"recap.4.ogg",
+8.655,
+0,
+"You can feed back a whole state, point a satellite, and split a hard job into easy ones."
+],
+[
+"m08-L1",
+"fuel.8",
+"fuel.8.ogg",
+0,
+3.325,
+"Let's say that one thousand kilograms have to arrive."
+],
+[
+"m08-L1",
+"fuel.8",
+"fuel.8.ogg",
+3.325,
+8.495,
+"For one kilometre per second, you need four hundred kilograms of fuel."
+],
+[
+"m08-L1",
+"fuel.8",
+"fuel.8.ogg",
+8.495,
+11.12,
+"For two, it isn't eight hundred."
+],
+[
+"m08-L1",
+"fuel.8",
+"fuel.8.ogg",
+11.12,
+13.34,
+"It's nine hundred and seventy."
+],
+[
+"m08-L1",
+"fuel.8",
+"fuel.8.ogg",
+13.34,
+0,
+"And for four, it's two thousand nine hundred."
+],
+[
+"m08-L1",
+"speed.4",
+"speed.4.ogg",
+2.58,
+7.505,
+"There, the distance is always the same, and a equals r."
+],
+[
+"m08-L1",
+"speed.7",
+"speed.7.ogg",
+12.35,
+14.38,
+"Look at the formula."
+],
+[
+"m08-L1",
+"speed.7",
+"speed.7.ogg",
+14.38,
+0,
+"The r is the same for both."
+],
+[
+"m08-L1",
+"speed.8",
+"speed.8.ogg",
+1.895,
+6.235,
+"If a is larger, we subtract less, and the speed is higher."
+],
+[
+"m08-L1",
+"two.5",
+"two.5.ogg",
+7.985,
+11.36,
+"So its full length is r one plus r two."
+],
+[
+"m08-L1",
+"two.5",
+"two.5.ogg",
+11.36,
+13.34,
+"And a is half of that."
+],
+[
+"m08-L1",
+"two.5",
+"two.5.ogg",
+13.34,
+0,
+"In our case, fourteen thousand kilometres."
+],
+[
+"m08-L1",
+"two.9",
+"two.9.ogg",
+4.54,
+10.135,
+"But we started with seven point five five, and now we have four point three six."
+],
+[
+"m08-L1",
+"three.1",
+"three.1.ogg",
+0,
+3.775,
+"Walter Hohmann's way is the cheapest one with two kicks."
+],
+[
+"m08-L1",
+"three.2",
+"three.2.ogg",
+5.255,
+11.12,
+"Out there, you kick for the second time, and lift the lowest point up to the target circle."
+],
+[
+"m08-L1",
+"turn.1",
+"turn.1.ogg",
+12.66,
+0,
+"How do we turn the whole plane?"
+],
+[
+"m08-L1",
+"turn.3",
+"turn.3.ogg",
+11.2,
+14.16,
+"That's a triangle with two equal sides."
+],
+[
+"m08-L1",
+"turn.3",
+"turn.3.ogg",
+14.16,
+0,
+"So it's two times v, times the sine of half the angle."
+],
+[
+"m08-L1",
+"both.4",
+"both.4.ogg",
+0,
+1.56,
+"Kicks are arrows too."
+],
+[
+"m08-L1",
+"arrow.2",
+"arrow.2.ogg",
+0,
+2.18,
+"In the simple case, that's easy."
+],
+[
+"m08-L1",
+"arrow.2",
+"arrow.2.ogg",
+2.18,
+5.54,
+"Hohmann's kicks go exactly along the velocity."
+],
+[
+"m08-L1",
+"arrow.4",
+"arrow.4.ogg",
+0,
+1.265,
+"That's the trap."
+],
+[
+"m08-L1",
+"arrow.4",
+"arrow.4.ogg",
+1.265,
+9.345,
+"At this point, we have seven point seven seven kilometres per second, and the circle here needs six point six seven."
+],
+[
+"m08-L1",
+"arrow.4",
+"arrow.4.ogg",
+9.345,
+12.165,
+"The difference is only one point one."
+],
+[
+"m08-L1",
+"arrow.4",
+"arrow.4.ogg",
+14.75,
+0,
+"We're flying up, by twenty two degrees."
+],
+[
+"m08-L1",
+"arrow.5",
+"arrow.5.ogg",
+6.715,
+9.095,
+"And then, want minus have."
+],
+[
+"m08-L1",
+"budget.3",
+"budget.3.ogg",
+5.585,
+12.665,
+"Then you take the second kick, and calculate the fuel for it, again with the full mass at the start."
+],
+[
+"m08-L1",
+"budget.4",
+"budget.4.ogg",
+0,
+3.315,
+"At the second kick, the satellite isn't full any more."
+],
+[
+"m08-L1",
+"budget.4",
+"budget.4.ogg",
+7.51,
+0,
+"So the second kick needs less than you think."
+],
+[
+"m08-L1",
+"budget.6",
+"budget.6.ogg",
+0,
+4.335,
+"With two point seven five tonnes at the start, one tonne arrives."
+],
+[
+"m08-L1",
+"recap.6",
+"recap.6.ogg",
+2.715,
+8.25,
+"In real life, somebody tells you, be at this point, in exactly forty minutes."
+],
+[
+"m08-L1",
+"recap.6",
+"recap.6.ogg",
+8.25,
+10.38,
+"Two points and a time."
+],
+[
+"m09-L1",
+"world.6",
+"world.6.ogg",
+13.935,
+0,
+"For our rocket, gravity is the river."
+],
+[
+"m09-L1",
+"turn.5",
+"turn.5.ogg",
+1.32,
+5.185,
+"Nobody steers it, and still its way bends down."
+],
+[
+"m09-L1",
+"best.14",
+"best.14.ogg",
+1.11,
+5.445,
+"An early push upwards has a lot of time to become height."
+],
+[
+"m09-L1",
+"best.14",
+"best.14.ogg",
+13.385,
+16.88,
+"Exactly how, that's derivation D two."
+],
+[
+"m09-L1",
+"best.15",
+"best.15.ogg",
+6.71,
+0,
+"It starts steep, and it gets flat."
+],
+[
+"m09-L1",
+"law.1",
+"law.1.ogg",
+14.905,
+17.195,
+"That's the linear tangent law."
+],
+[
+"m09-L1",
+"law.7",
+"law.7.ogg",
+12.745,
+15.105,
+"That's the bilinear tangent law."
+],
+[
+"m09-L1",
+"law.8",
+"law.8.ogg",
+1.855,
+10.09,
+"The guidance of the Saturn five was called IGM, and the one of the Space Shuttle was called PEG."
+],
+[
+"m09-L1",
+"aim.11",
+"aim.11.ogg",
+0,
+1.445,
+"The second trap."
+],
+[
+"m09-L1",
+"aim.12",
+"aim.12.ogg",
+0,
+1.33,
+"The third trap."
+],
+[
+"m09-L1",
+"round.1",
+"round.1.ogg",
+2.535,
+4.64,
+"The Moon isn't flat."
+]
+]
