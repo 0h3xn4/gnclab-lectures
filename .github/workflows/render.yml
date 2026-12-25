@@ -1,6 +1,6 @@
 name: render
 # Renders lectures from the public course repository and stores the files as
-# assets of the "media" release (no video in git history), then builds the .apk.
+# assets of the "media" release (no video in git history), then builds the .apk if asked.
 # Standard runners are free in public repositories.
 on:
   workflow_dispatch:
@@ -14,6 +14,10 @@ on:
       voice_ref:
         description: Branch or commit of this repository with new narration packs (voice/mNN-LN/). Empty = the packs of the media release
         default: ""
+      app:
+        description: Build and publish the phone app afterwards (leave it off while lectures are under review)
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # release assets
@@ -137,5 +141,5 @@ jobs:
 
   apk:
     needs: render
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && inputs.app }}
     uses: ./.github/workflows/apk.yml
