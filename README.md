@@ -74,6 +74,11 @@ Workflows (standard GitHub runners are free in a public repository):
   in parallel. The job installs the renderer (`tools/setup-render.sh`), renders
   with `python -m gnclab.lecture_anim`, runs the audio audit, and uploads the
   files to the `media` release. Then it builds the .apk.
+  A lecture with a script file (`LN_*.script.md` in the course repository) gets
+  its voice from a narration pack: one audio file per passage plus word times.
+  Input `voice_ref` names the branch with new packs in `voice/mNN-LN/`. The
+  render stores the pack as `mNN-LN.voice.zip` in the `media` release and uses
+  it again when `voice_ref` is empty, so the branch is never merged.
 - **apk** (after `render`, by hand, on pushes to `main` that change the app,
   and on pull requests): checks out the course repository (input
   `course_ref`, default `main`), builds the course bundle (lesson Markdown to
