@@ -46,6 +46,7 @@ jobs:
           f="heard-${L%% *}.jsonl"
           case "$L" in
             S*) f="second-${L%% *}.jsonl"; python tools/listen2.py course whisper "$f" "${L##* }" 2>&1 | grep -v "INFO\|^ " || true;;
+            T*) f="third-${L##* }.jsonl"; python tools/listen3.py course whisper "$f" ${L#* } 2>&1 | grep -v "INFO\|^ " || true;;
             *) python tools/listen.py course whisper "$f" $L 2>&1 | grep -v "INFO\|^ " || true;;
           esac
           wc -l "$f"
