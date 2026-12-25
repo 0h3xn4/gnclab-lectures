@@ -115,5 +115,5 @@ npx http-server _site -p 8000   # the same app in a desktop browser (needs byte 
 
 ## Credits
 
-Narration voice: Phonon 31M by Gradium (Apache-2.0), voice "Preston".
+Narration: Kokoro-82M by hexgrad (Apache-2.0) and Chatterbox Turbo by Resemble AI (MIT).
 Lecture sources are cited in each lecture's "Sources" list.
