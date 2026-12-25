@@ -1,0 +1,49 @@
+name: listen
+# Listens to finished narration packs (temporary). voice-listen.txt: line 1 = course commit, then one line per job.
+on:
+  push:
+    paths: [voice-listen.txt]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.q.outputs.ref }}
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: q
+        run: |
+          echo "ref=$(head -1 voice-listen.txt)" >> "$GITHUB_OUTPUT"
+          echo "jobs=$(tail -n +2 voice-listen.txt | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+  listen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        lectures: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: 0h3xn4/adcs-gnc-self-study
+          ref: ${{ needs.plan.outputs.ref }}
+          path: course
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config >/dev/null
+          pip install -q -e "course[lectures]" faster-whisper==1.2.1 "av>=15,<19"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          L: ${{ matrix.lectures }}
+        run: |
+          f="heard-${L%% *}.jsonl"
+          python tools/listen.py course whisper "$f" $L 2>&1 | grep -v "INFO\|^ " || true
+          wc -l "$f"
+          gh release upload takes "$f" --clobber
