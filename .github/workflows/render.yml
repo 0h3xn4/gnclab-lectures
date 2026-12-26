@@ -1,6 +1,6 @@
 name: render
 # Renders lectures from the public course repository and stores the files as
-# assets of the "media" release (no video in git history), then builds the .apk.
+# assets of the "media" release (no video in git history), then builds the .apk if asked.
 # Standard runners are free in public repositories.
 on:
   workflow_dispatch:
@@ -11,6 +11,13 @@ on:
       course_ref:
         description: Branch or commit of 0h3xn4/adcs-gnc-self-study
         default: main
+      voice_ref:
+        description: Branch or commit of this repository with new narration packs (voice/mNN-LN/). Empty = the packs of the media release
+        default: ""
+      app:
+        description: Build and publish the phone app afterwards (leave it off while lectures are under review)
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # release assets
@@ -76,13 +83,31 @@ jobs:
           path: |
             course/lectures/build/phonon-models
             course/lectures/build/whisper
-          key: voice-models-v1
+          key: voice-models-${{ matrix.lecture.scripted && 'whisper' || 'v1' }}
       # Same Python as the machines the lectures were made and verified on.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Install renderer
-        run: tools/setup-render.sh course
+        run: tools/setup-render.sh course ${{ matrix.lecture.scripted && '--no-voice' || '' }}
+      # A lecture that follows a script takes its narration from a pack: from voice_ref
+      # when that has one, else the pack that the last render stored in the media release.
+      - name: Get the narration pack
+        if: ${{ matrix.lecture.scripted }}
+        env:
+          ASSET: ${{ matrix.lecture.asset }}
+          VOICE_REF: ${{ inputs.voice_ref }}
+        run: |
+          pack="course/lectures/build/voice/${ASSET%%-*}/${ASSET#*-}"
+          mkdir -p "$pack"
+          if [ -n "$VOICE_REF" ] && git fetch --depth 1 origin "$VOICE_REF" \
+             && git cat-file -e "FETCH_HEAD:voice/$ASSET/narration.json" 2>/dev/null; then
+            git archive "FETCH_HEAD:voice/$ASSET" | tar -x -C "$pack"
+          else
+            gh release download media -p "$ASSET.voice.zip" -D "$RUNNER_TEMP"
+            unzip -q "$RUNNER_TEMP/$ASSET.voice.zip" -d "$pack"
+          fi
+          ls "$pack" | wc -l
       - name: Render
         working-directory: course
         run: |
@@ -106,6 +131,8 @@ jobs:
           PY
           mkdir up
           for ext in mp4 vtt jpg json; do cp "out/$mod/$les.$ext" "up/$mod-$les.$ext"; done
+          pack="$PWD/course/lectures/build/voice/$mod/$les"
+          if [ -f "$pack/narration.json" ]; then (cd "$pack" && zip -q -r - .) > "up/$mod-$les.voice.zip"; fi
           gh release upload media up/* --clobber
           {
             echo "### ${{ matrix.lecture.id }}"; echo '```'; tail -n 20 render.log; echo '```'
@@ -114,5 +141,5 @@ jobs:
 
   apk:
     needs: render
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && inputs.app }}
     uses: ./.github/workflows/apk.yml

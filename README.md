@@ -73,7 +73,12 @@ Workflows (standard GitHub runners are free in a public repository):
   `m08 m07.L2`. Each lecture renders in its own job (about one hour), up to 20
   in parallel. The job installs the renderer (`tools/setup-render.sh`), renders
   with `python -m gnclab.lecture_anim`, runs the audio audit, and uploads the
-  files to the `media` release. Then it builds the .apk.
+  files to the `media` release. With `app` switched on, it then builds the .apk.
+  A lecture with a script file (`LN_*.script.md` in the course repository) gets
+  its voice from a narration pack: one audio file per passage plus word times.
+  Input `voice_ref` names the branch with new packs in `voice/mNN-LN/`. The
+  render stores the pack as `mNN-LN.voice.zip` in the `media` release and uses
+  it again when `voice_ref` is empty, so the branch is never merged.
 - **apk** (after `render`, by hand, on pushes to `main` that change the app,
   and on pull requests): checks out the course repository (input
   `course_ref`, default `main`), builds the course bundle (lesson Markdown to
@@ -110,5 +115,5 @@ npx http-server _site -p 8000   # the same app in a desktop browser (needs byte 
 
 ## Credits
 
-Narration voice: Phonon 31M by Gradium (Apache-2.0), voice "Preston".
+Narration: Chatterbox Turbo by Resemble AI (MIT).
 Lecture sources are cited in each lecture's "Sources" list.
