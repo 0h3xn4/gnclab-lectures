@@ -7,7 +7,7 @@ name: listen
 on:
   push:
     branches-ignore: [main]
-    paths: ["voice/**"]
+    paths: ["voice/**", ".github/workflows/listen.yml"]
 
 permissions:
   contents: read
@@ -23,7 +23,9 @@ jobs:
           fetch-depth: 2
       - id: p
         run: |
-          git diff --name-only --diff-filter=d HEAD^ HEAD -- voice | cut -d/ -f2 | sort -u \
+          # a change of this file listens to all packs of the branch
+          if git diff --quiet HEAD^ HEAD -- .github/workflows/listen.yml; then
+            git diff --name-only --diff-filter=d HEAD^ HEAD -- voice; else git ls-files voice; fi | cut -d/ -f2 | sort -u \
             | python3 -c 'import json,sys; print("packs="+json.dumps(sys.stdin.read().split()))' | tee -a "$GITHUB_OUTPUT"
 
   listen:
@@ -51,8 +53,10 @@ jobs:
           python-version: "3.13"
       - name: Install the recogniser
         run: |
-          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
-          pip install -q -e course faster-whisper "av>=15,<19"
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config >/dev/null
+          pip install -q -e "course[lectures]"
+          pip install -q --only-binary=:all: "av>=15,<19"
       - name: Listen
         run: python course/lectures/pipeline/listen.py whisper heard.jsonl "voice/${{ matrix.pack }}"
       - name: Result
