@@ -1,0 +1,63 @@
+name: listen
+# Second listening of new narration packs: does a listener hear the words of the script?
+# Runs when a branch gets a new or changed pack (voice/<asset>/). The result of
+# lectures/pipeline/listen.py is in the log and in the artifact heard-<asset>:
+# one line for each sentence that the small recogniser did not understand; "errors"
+# are the differences that the large one hears too. It changes nothing.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["voice/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packs: ${{ steps.p.outputs.packs }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: p
+        run: |
+          git diff --name-only --diff-filter=d HEAD^ HEAD -- voice | cut -d/ -f2 | sort -u \
+            | python3 -c 'import json,sys; print("packs="+json.dumps(sys.stdin.read().split()))' | tee -a "$GITHUB_OUTPUT"
+
+  listen:
+    needs: plan
+    if: needs.plan.outputs.packs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJSON(needs.plan.outputs.packs) }}
+    name: ${{ matrix.pack }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: 0h3xn4/adcs-gnc-self-study
+          path: course
+      - uses: actions/cache@v4
+        with:
+          path: whisper
+          key: listen-models-1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install the recogniser
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+          pip install -q -e course faster-whisper "av>=15,<19"
+      - name: Listen
+        run: python course/lectures/pipeline/listen.py whisper heard.jsonl "voice/${{ matrix.pack }}"
+      - name: Result
+        run: cat heard.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heard-${{ matrix.pack }}
+          path: heard.jsonl
