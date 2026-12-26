@@ -1,0 +1,1152 @@
+{
+ "id": "m07.L2",
+ "title": "PID and loop shaping",
+ "duration": 1484.3,
+ "chapters": [
+  {
+   "title": "Opening",
+   "start": 0.0
+  },
+  {
+   "title": "Around the loop",
+   "start": 107.8
+  },
+  {
+   "title": "Three letters",
+   "start": 218.3
+  },
+  {
+   "title": "Two problems with D",
+   "start": 402.9
+  },
+  {
+   "title": "The memory that never forgets",
+   "start": 536.5
+  },
+  {
+   "title": "Slow things and fast things",
+   "start": 695.2
+  },
+  {
+   "title": "The dangerous point",
+   "start": 847.3
+  },
+  {
+   "title": "One number for both",
+   "start": 1039.4
+  },
+  {
+   "title": "The computer takes over",
+   "start": 1143.5
+  },
+  {
+   "title": "What the steps cost",
+   "start": 1316.5
+  },
+  {
+   "title": "What stays",
+   "start": 1404.4
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 88.1,
+   "length": 3.5
+  },
+  {
+   "start": 286.0,
+   "length": 3.1
+  },
+  {
+   "start": 440.3,
+   "length": 3.0
+  },
+  {
+   "start": 577.1,
+   "length": 3.0
+  },
+  {
+   "start": 789.3,
+   "length": 3.0
+  },
+  {
+   "start": 892.0,
+   "length": 3.0
+  },
+  {
+   "start": 991.0,
+   "length": 3.0
+  },
+  {
+   "start": 1203.3,
+   "length": 3.0
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 57.6,
+   "cite": "FBS §11, p. 11-1",
+   "text": "And there's one recipe for it that runs almost everywhere. In refineries and paper mills, somebody counted more than eleven thousand controllers. Ninety seven percent of them used this recipe. It has three letters. P, I, D."
+  },
+  {
+   "time": 121.1,
+   "cite": "FBS §11.1, p. 11-2",
+   "text": "The driver gives a target. We call it r, for reference. The speedometer tells us the real speed, y. The computer takes r minus y. That's the error, e. If e is positive, we're too slow."
+  },
+  {
+   "time": 191.6,
+   "cite": "FBS §10.1, p. 10-2",
+   "text": "One more letter. If you go once around, you go through the controller and through the plant. So you multiply the two. C times G is called L, the loop transfer function. Almost everything in this lecture is a question about L."
+  },
+  {
+   "time": 218.3,
+   "cite": "FBS §11.1, p. 11-1",
+   "text": "Now the three letters. P stands for proportional. It looks at the error now. If you're one metre per second too slow, it gives some push. If you're two too slow, it gives twice as much. The factor is called k p."
+  },
+  {
+   "time": 289.0,
+   "cite": "FBS §11.1, p. 11-1",
+   "text": "Memory. That's the second letter, I, for integral. It adds up all the errors of the past. As long as the car is too slow, the sum grows, and so the push grows. It only stops growing when the error is zero."
+  },
+  {
+   "time": 323.6,
+   "cite": "FBS §11.1, p. 11-1",
+   "text": "And the third letter? D stands for derivative. It looks at how fast the error is changing. So it looks a little bit into the future. When you come to a red light, you don't brake at the line. You see how fast it comes closer, and you ease off early. That's D."
+  },
+  {
+   "time": 378.6,
+   "cite": "FBS §11.1, p. 11-2, Eq. (11.1)",
+   "text": "Put the three together, and you have the whole recipe. The push is k p times the error, plus k i times the sum of the errors, plus k d times the change of the error. That's PID."
+  },
+  {
+   "time": 412.6,
+   "cite": "FBS §11.5, p. 11-19",
+   "text": "The first one is noise. No speedometer is perfect. Let's say it shakes by one tenth of a metre per second, ten times in each second. You'd never notice it. For P, that's a push of fifty newtons, up and down. Nothing."
+  },
+  {
+   "time": 457.9,
+   "cite": "FBS §11.5, p. 11-19",
+   "text": "So the D part gets a pair of soft gloves. Before it looks at the signal, a small filter smooths the fast shaking. Slow changes pass, and fast ones don't get any larger from a certain point on. In our example, only two hundred and fifty newtons are left."
+  },
+  {
+   "time": 474.6,
+   "cite": "FBS §11.5, p. 11-19",
+   "text": "The filter has a time constant, tau d. A usual choice is to take k d divided by k p, and to divide that by a number between five and twenty. A small number means more smoothing, but D also answers later. Nothing is free."
+  },
+  {
+   "time": 491.1,
+   "cite": "FBS §11.5, p. 11-20",
+   "text": "The second bad habit is the kick. The driver presses a button, and the target jumps from twenty to twenty one. For D, that's a jump in the error. An infinitely fast change. So it hits the pedal like a hammer. Even with the filter, the first push is six times as large as with P alone."
+  },
+  {
+   "time": 512.0,
+   "cite": "FBS §11.5, p. 11-20, Eq. (11.15)",
+   "text": "The cure is simple. D doesn't look at the error. It looks at the measurement only, with a minus in front. The real speed cannot jump, so there's no kick. And against wind, hills and noise, the loop works exactly as before."
+  },
+  {
+   "time": 536.5,
+   "cite": "FBS §11.4, p. 11-15",
+   "text": "The next trap is the letter I. And this one is nasty, because everything works well in the tests. Then one day, the machine comes to a limit. Every motor has one. A pedal cannot go further down than to the floor."
+  },
+  {
+   "time": 552.4,
+   "cite": "FBS §11.4, pp. 11-15 to 11-16, Example 11.5",
+   "text": "Take our car again. Now the hill is steep, six degrees, and it takes one minute to climb it. The engine gives everything it has, one thousand two hundred newtons. That isn't quite enough. So the car gets slower, and it stays too slow."
+  },
+  {
+   "time": 620.0,
+   "cite": "FBS §11.4, p. 11-16",
+   "text": "How do you prevent it? You tell the memory the truth. The controller asks for something, and the pedal gives something. If the two aren't the same, you know that you're at the limit. Then you use this difference to push the sum back. That's called back calculation."
+  },
+  {
+   "time": 637.7,
+   "cite": "FBS §11.4, p. 11-16",
+   "text": "With that, the sum stays close to what the engine can really do. As soon as the car is fast enough, the pedal comes up. In our simulation, the speed goes to about twenty point seven. And then it's back at twenty."
+  },
+  {
+   "time": 651.9,
+   "cite": "FBS §11.4, Exercise 11.11, p. 11-26",
+   "text": "There's a second way, and it's even simpler. When a certain condition is true, you just stop adding. In your notebook, you'll do that when the pedal is on the floor, and the error wants to push it even further down."
+  },
+  {
+   "time": 708.5,
+   "cite": "FBS §6.3, p. 6-23",
+   "text": "We need waves for that. Send a slow, smooth wave into a linear system, and wait a moment. The same wave comes out. It has the same speed, but another height, and it comes a bit late. That's our coloured glass from the last lecture. So we can ask our question for each speed of the wave."
+  },
+  {
+   "time": 728.4,
+   "cite": "FBS §12.1, p. 12-3, Eq. (12.2)",
+   "text": "How much of the target's wave is left as an error? The answer is called S, the sensitivity. It's one, divided by one plus L. If L is large, S is small. So a strong loop follows well."
+  },
+  {
+   "time": 744.6,
+   "cite": "FBS §12.3, p. 12-14",
+   "text": "Let's put in a number. If L is one hundred, about one percent of the error is left. So you'd say, make L as large as you can, everywhere. Right?"
+  },
+  {
+   "time": 756.3,
+   "cite": "FBS §12.1, p. 12-3, Eq. (12.2); p. 12-4",
+   "text": "Now ask the other question. How much of the sensor's noise gets into the real motion? That's T. It's L, divided by one plus L. If L is large, T is almost one. So the car follows the target, but it also follows every wrong number of the speedometer."
+  },
+  {
+   "time": 776.7,
+   "cite": "FBS §12.1, p. 12-4",
+   "text": "And here's the bad news. Add S and T, and you always get one. So you cannot make both small. If you win on one side, you lose on the other. Is there a way out?"
+  },
+  {
+   "time": 792.3,
+   "cite": "FBS §12.3, p. 12-14",
+   "text": "Yes, because the two come at different speeds. The things that you want to follow are slow. A hill, the wind, a new target. The noise is fast. So we make L large for slow waves, and small for fast ones. We pay on each side only where it doesn't hurt."
+  },
+  {
+   "time": 811.3,
+   "cite": "FBS §12.3, p. 12-14",
+   "text": "Draw it, and you get a slope. High on the left, low on the right. This is called loop shaping. Somewhere on the way, L goes through one. That place is the gain crossover. To the left of it, the loop works. To the right of it, the loop has given up. So this place tells you how fast your system is."
+  },
+  {
+   "time": 879.6,
+   "cite": "FBS §10.1, p. 10-2",
+   "text": "Now think of our small minus sign. It turns the wave around as well. So what happens if the loop is half a wave late, and then the minus turns it around again?"
+  },
+  {
+   "time": 895.0,
+   "cite": "FBS §10.1, p. 10-2, Eq. (10.1)",
+   "text": "Then the two cancel. The wave comes back exactly as you sent it. The correction pushes in the wrong moment, and it makes the error larger. And if the wave comes back with the same height, it goes round and round forever. You have built a machine that shakes."
+  },
+  {
+   "time": 913.3,
+   "cite": "FBS §10.1, p. 10-2, Eq. (10.1)",
+   "text": "In numbers, that's one single point. Half a wave late, with the same height. That's minus one. So the danger has an address. If L is minus one, then one plus L is zero, and you divide by zero."
+  },
+  {
+   "time": 929.4,
+   "cite": "FBS §10.3, pp. 10-14 to 10-15",
+   "text": "So we make a picture. For each speed of the wave, L has a height and an angle. That's one dot. Do it for all speeds, and the dots make a curve. This is called the Nyquist plot. And our only question is, how close does this curve come to minus one?"
+  },
+  {
+   "time": 948.7,
+   "cite": "FBS §10.3, p. 10-15, Eq. (10.5)",
+   "text": "There are three ways to measure that. First, we look where the curve crosses the axis on the left. There, the wave is half a wave late. In this example, the height there is about a quarter. So you could make the controller four times stronger, and only then you hit minus one. This factor is the gain margin."
+  },
+  {
+   "time": 970.8,
+   "cite": "FBS §10.3, p. 10-15, Eq. (10.6)",
+   "text": "Second, we look where the height is exactly one. It's not half a wave late yet. In our example, there are fifty four degrees left. So the answer could come fifty four degrees later. This is the phase margin."
+  },
+  {
+   "time": 985.2,
+   "cite": "FBS §10.3, p. 10-15",
+   "text": "Now somebody wants a faster system, and doubles the gain. What happens to the picture?"
+  },
+  {
+   "time": 994.0,
+   "cite": "FBS §10.3, p. 10-15",
+   "text": "Every dot moves away from the centre, twice as far. So the curve comes closer to minus one. The gain margin goes from four point three to two point one. And of the fifty four degrees, only twenty five are left. It's still stable. But it's the hotel shower, and it will swing for a long time."
+  },
+  {
+   "time": 1013.8,
+   "cite": "FBS §10.3, p. 10-17",
+   "text": "How much is enough? The book has a simple recommendation. A phase margin between thirty and sixty degrees. And a gain margin between two and five. These are reserves, for all the things that you didn't put into your model."
+  },
+  {
+   "time": 1047.7,
+   "cite": "FBS §10.3, Example 10.8, pp. 10-16 to 10-17",
+   "text": "The book shows an example with a phase margin of seventy degrees. And its curve never crosses the axis on the left, so the gain margin has no limit at all. That sounds perfect. But if you give this system a step, it rings for a very long time."
+  },
+  {
+   "time": 1065.2,
+   "cite": "FBS §10.3, Example 10.8, pp. 10-16 to 10-17",
+   "text": "Look at the curve. Where we measure the margins, it's far away from minus one. But in between, it makes a small loop, and it comes quite close. Imagine that you check the distance to a wall at the front and at the back of your car. And then you scratch it in the middle."
+  },
+  {
+   "time": 1081.9,
+   "cite": "FBS §10.3, pp. 10-14 to 10-16",
+   "text": "So the third way is the honest one. Take the shortest distance between the curve and minus one, wherever it is. And you already know this number. The distance is one plus L. And S is one divided by it. So where the curve is closest, S has its peak."
+  },
+  {
+   "time": 1099.6,
+   "cite": "FBS §10.3, pp. 10-16 to 10-17, Eq. (10.7)",
+   "text": "This peak is called M s, the sensitivity peak. Keep it below two, and you get something for free. The gain margin is at least two, and the phase margin is at least twenty nine degrees. So one number takes care of both."
+  },
+  {
+   "time": 1143.5,
+   "cite": "FBS §11.5, p. 11-22",
+   "text": "So far, our controller worked all the time, without a break. A computer cannot do that. It wakes up, it reads the sensor, it calculates, and it sends the push. Then it sleeps until the next round. And until then, the push stays as it was."
+  },
+  {
+   "time": 1174.8,
+   "cite": "Chen et al. §II-A, p. 2, Eq. (7)",
+   "text": "You can take the height at the beginning of each stripe. That's called forward Euler. You can take the height at the end. That's backward Euler. Or you take a straight line between the two. That's the Tustin method. In the notebook, you'll find a small formula for each of them."
+  },
+  {
+   "time": 1244.8,
+   "cite": "Chen et al. §II-B, pp. 3–4, Eqs. (14) and (15)",
+   "text": "What about the other two? Look at our map. The whole left side is stable. Backward Euler puts all of it into a small disc, inside the circle. So it's always stable. Tustin fills the circle exactly. Stable stays stable, and unstable stays unstable."
+  },
+  {
+   "time": 1264.0,
+   "cite": "Chen et al. §II-C, p. 4, Eqs. (16) and (19)",
+   "text": "The Tustin method is a good friend. But it has one habit that you should know. It bends the frequencies. Slow waves are fine. But very fast ones end up in the wrong place. If one frequency is important to you, you can correct it. That's called pre-warping."
+  },
+  {
+   "time": 1283.3,
+   "cite": "FBS §6.3, p. 6-27, Eqs. (6.27) and (6.28)",
+   "text": "And for the plant, there's an exact way. Our push stays constant during each step. So nothing is unknown, and you can calculate the next state exactly, with the exponential of the matrix A. You've met it in module five. This is called the zero order hold."
+  },
+  {
+   "time": 1333.9,
+   "cite": "NTRS 19760023114, §1.1, pp. 2–3",
+   "text": "In the nineteen seventies, researchers studied this for NASA. They took the autopilot of a jet with four engines. It was an analog machine, without any steps. And they asked, what happens if we replace it by a computer?"
+  },
+  {
+   "time": 1349.1,
+   "cite": "NTRS 19760023114, Tables 1.1 and 1.2, p. 13",
+   "text": "With one hundred rounds per second, almost nothing changed. But with ten rounds per second, the phase margin went from twenty seven down to twenty one degrees. And the overshoot went from twenty seven up to forty one percent. The same controller, with the same numbers. It only got slower eyes."
+  },
+  {
+   "time": 1369.4,
+   "cite": "NTRS 19760023114, §1.0, p. 2",
+   "text": "Their advice is still good today. First decide how much phase margin you can afford to lose. From that, you get the speed of your computer. And not the other way around."
+  }
+ ],
+ "narration": [
+  {
+   "id": "open.1",
+   "start": 0.0,
+   "end": 18.748,
+   "text": "You're in a hotel, and you want to take a shower. You turn on the water, and it's cold. So you turn the tap towards hot. Nothing happens. You turn it further. Still cold. You turn it all the way. And then the hot water arrives, and you jump out of the shower.",
+   "tone": "normal",
+   "wav": "c2a1001dc91a7658.wav",
+   "source": "copy"
+  },
+  {
+   "id": "open.2",
+   "start": 19.533,
+   "end": 39.796,
+   "text": "So you turn it back to cold. Quite a lot. And ten seconds later, you're standing in ice water. Hot, cold, hot, cold. Everybody has done this. And you've done nothing stupid. You looked at the error, and you corrected it. But the answer came too late, and you pushed too hard.",
+   "tone": "normal",
+   "wav": "e4235c7a4c0c4a3f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "open.3",
+   "start": 40.333,
+   "end": 57.054,
+   "text": "In the last lecture, we only watched a system. We found out if it calms down on its own, or falls over. Now we take the tap in our hand. We measure, we compare, and we correct, again and again. That's called feedback.",
+   "tone": "normal",
+   "wav": "2a96dae3e185b2d3.wav",
+   "source": "copy"
+  },
+  {
+   "id": "open.4",
+   "start": 57.6,
+   "end": 74.487,
+   "text": "And there's one recipe for it that runs almost everywhere. In refineries and paper mills, somebody counted more than eleven thousand controllers. Ninety seven percent of them used this recipe. It has three letters. P, I, D.",
+   "tone": "normal",
+   "wav": "3f0b623ebecd5a2f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "open.5",
+   "start": 75.317,
+   "end": 88.114,
+   "text": "The recipe fits on one line. But the shower shows that feedback can also make things worse. So how do you know that your loop will calm down? And how far away are you from the ice water?",
+   "tone": "question",
+   "wav": "4ab36f119673ca1c.wav",
+   "source": "copy"
+  },
+  {
+   "id": "open.6",
+   "start": 91.583,
+   "end": 106.923,
+   "text": "After this lecture, you know what P, I and D do, and you know three traps between the textbook and the real machine. You can say how far a loop is from trouble, with a few numbers. And you know what happens when a computer does the job in steps.",
+   "tone": "key",
+   "wav": "a41c0db14ee94403.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.1",
+   "start": 107.833,
+   "end": 120.563,
+   "text": "Let's go back to our car. It should drive at twenty metres per second, and a computer holds the pedal. That's called cruise control. Let's follow the signal once around.",
+   "tone": "normal",
+   "wav": "1aa3bc8a4110e2ec.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.2",
+   "start": 121.1,
+   "end": 136.285,
+   "text": "The driver gives a target. We call it r, for reference. The speedometer tells us the real speed, y. The computer takes r minus y. That's the error, e. If e is positive, we're too slow.",
+   "tone": "normal",
+   "wav": "220ead4e9777ae2e.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.3",
+   "start": 136.767,
+   "end": 155.566,
+   "text": "The error goes into the controller, C. It decides what to do, and that's the push, u. The push goes into the car. We call the car the plant, G. That word sounds strange, but it comes from factories. The plant is the thing that you control.",
+   "tone": "normal",
+   "wav": "4bdee96fb909d8cf.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.4",
+   "start": 156.133,
+   "end": 173.768,
+   "text": "And out of the car comes the new speed. It goes back to the start, and it's compared again. So it's a circle. That's why we call it a loop. And look at the minus sign. If we're too fast, the push gets smaller. The loop always works against the error.",
+   "tone": "normal",
+   "wav": "f12fd519e72de0ed.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.5",
+   "start": 174.517,
+   "end": 190.975,
+   "text": "That small minus is the most important sign in this whole module. Turn it into a plus, and the car gets faster because it's too fast. I promise you, one day you'll have this mistake in your code. It's easy to see. The first test runs away at once.",
+   "tone": "plain",
+   "wav": "11fe886cb328e222.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.6",
+   "start": 191.633,
+   "end": 206.596,
+   "text": "One more letter. If you go once around, you go through the controller and through the plant. So you multiply the two. C times G is called L, the loop transfer function. Almost everything in this lecture is a question about L.",
+   "tone": "normal",
+   "wav": "57ca8843aa4a2599.wav",
+   "source": "copy"
+  },
+  {
+   "id": "loop.7",
+   "start": 207.55,
+   "end": 217.428,
+   "text": "Measure, compare, push, and again. The error is the target minus the measurement. And once around the loop, that's L, the controller times the plant.",
+   "tone": "key",
+   "wav": "3f3044f66a70debf.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.1",
+   "start": 218.3,
+   "end": 235.91,
+   "text": "Now the three letters. P stands for proportional. It looks at the error now. If you're one metre per second too slow, it gives some push. If you're two too slow, it gives twice as much. The factor is called k p.",
+   "tone": "normal",
+   "wav": "3ba1245d19f95603.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.2",
+   "start": 236.567,
+   "end": 254.623,
+   "text": "Let's try it. Our car comes to a hill. It's not steep, three degrees. But the hill pulls the car back with more than five hundred newtons. We take five hundred newtons of push for each metre per second of error. What does the car do?",
+   "tone": "normal",
+   "wav": "4bb0ac03ed9fdcb8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.3",
+   "start": 255.3,
+   "end": 275.69,
+   "text": "It gets slower, and then it holds. But it holds at nineteen. Not at twenty. It never comes back. And if you think about it, it cannot. At twenty, the error would be zero, and then P gives nothing. But the hill still pulls. So P needs a small error, just to do its work.",
+   "tone": "normal",
+   "wav": "504789dd6f8f5e2d.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.4",
+   "start": 276.283,
+   "end": 286.003,
+   "text": "You could make k p larger. With twice as much, half of the error is left. But it never becomes zero. So what's missing?",
+   "tone": "question",
+   "wav": "ccd82aca36fb8373.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.5",
+   "start": 289.033,
+   "end": 304.695,
+   "text": "Memory. That's the second letter, I, for integral. It adds up all the errors of the past. As long as the car is too slow, the sum grows, and so the push grows. It only stops growing when the error is zero.",
+   "tone": "normal",
+   "wav": "d059e9c3dc9efe33.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.6",
+   "start": 305.2,
+   "end": 323.009,
+   "text": "Now the car dips to about nineteen point two. Then it climbs back, and it stays at exactly twenty. And look at I. It has found out how hard the hill pulls, all by itself. About five hundred and thirteen newtons. Nobody told it about the hill.",
+   "tone": "normal",
+   "wav": "077480c440152ee4.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.7",
+   "start": 323.567,
+   "end": 343.308,
+   "text": "And the third letter? D stands for derivative. It looks at how fast the error is changing. So it looks a little bit into the future. When you come to a red light, you don't brake at the line. You see how fast it comes closer, and you ease off early. That's D.",
+   "tone": "normal",
+   "wav": "c62721d8cf151bf2.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.8",
+   "start": 344.0,
+   "end": 361.3,
+   "text": "You really need it for a satellite. It should turn a camera to a target, and nothing slows it down. With P alone, it behaves like a mass on a spring. It arrives with full speed, it goes past, it comes back, and so on, forever.",
+   "tone": "normal",
+   "wav": "6086285d075a49ec.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.9",
+   "start": 362.067,
+   "end": 377.994,
+   "text": "Now add D. As long as it turns, D pushes against the turning. It works like friction. So the satellite comes in, and it slows down, and it stops. In the words of the last lecture, D moves the poles to the left.",
+   "tone": "normal",
+   "wav": "7af61219da1ae001.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.10",
+   "start": 378.567,
+   "end": 392.47,
+   "text": "Put the three together, and you have the whole recipe. The push is k p times the error, plus k i times the sum of the errors, plus k d times the change of the error. That's PID.",
+   "tone": "normal",
+   "wav": "4eb43b86c27d03f7.wav",
+   "source": "copy"
+  },
+  {
+   "id": "letters.11",
+   "start": 393.583,
+   "end": 401.91,
+   "text": "P looks at now. I remembers the past, and it takes away the last error. D looks at what comes next, and it calms the motion.",
+   "tone": "key",
+   "wav": "566c4b81b0bef6bb.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.1",
+   "start": 402.867,
+   "end": 411.997,
+   "text": "On paper, we're finished. In a real machine, the trouble starts now. Let's begin with D, because it has two bad habits.",
+   "tone": "normal",
+   "wav": "89d4a525c7164528.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.2",
+   "start": 412.633,
+   "end": 429.704,
+   "text": "The first one is noise. No speedometer is perfect. Let's say it shakes by one tenth of a metre per second, ten times in each second. You'd never notice it. For P, that's a push of fifty newtons, up and down. Nothing.",
+   "tone": "normal",
+   "wav": "b9548eae7254bc65.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.3",
+   "start": 430.417,
+   "end": 440.207,
+   "text": "And for D? It doesn't ask how large the shaking is. It asks how fast it changes. What do you think, is that more or less than for P?",
+   "tone": "question",
+   "wav": "ce14080214dbd1cc.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.4",
+   "start": 443.333,
+   "end": 457.218,
+   "text": "Much more. With a k d of five hundred, it's more than three thousand newtons, up and down, ten times in a second. That doesn't help the car at all, and it's bad for the engine. The faster the noise, the louder D shouts.",
+   "tone": "normal",
+   "wav": "23daff4406d2ef05.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.5",
+   "start": 457.867,
+   "end": 474.287,
+   "text": "So the D part gets a pair of soft gloves. Before it looks at the signal, a small filter smooths the fast shaking. Slow changes pass, and fast ones don't get any larger from a certain point on. In our example, only two hundred and fifty newtons are left.",
+   "tone": "normal",
+   "wav": "e112692599e326b3.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.6",
+   "start": 474.633,
+   "end": 490.524,
+   "text": "The filter has a time constant, tau d. A usual choice is to take k d divided by k p, and to divide that by a number between five and twenty. A small number means more smoothing, but D also answers later. Nothing is free.",
+   "tone": "normal",
+   "wav": "76a0601b10b01296.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.7",
+   "start": 491.133,
+   "end": 511.394,
+   "text": "The second bad habit is the kick. The driver presses a button, and the target jumps from twenty to twenty one. For D, that's a jump in the error. An infinitely fast change. So it hits the pedal like a hammer. Even with the filter, the first push is six times as large as with P alone.",
+   "tone": "normal",
+   "wav": "4900fe159c7493ed.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.8",
+   "start": 511.967,
+   "end": 527.169,
+   "text": "The cure is simple. D doesn't look at the error. It looks at the measurement only, with a minus in front. The real speed cannot jump, so there's no kick. And against wind, hills and noise, the loop works exactly as before.",
+   "tone": "normal",
+   "wav": "5dd8ee3a0ee694f7.wav",
+   "source": "copy"
+  },
+  {
+   "id": "noise.9",
+   "start": 528.317,
+   "end": 535.559,
+   "text": "D makes noise louder, so give it a filter. And D kicks when the target jumps, so let it look at the measurement, and not at the error.",
+   "tone": "key",
+   "wav": "47b710a6ee949610.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.1",
+   "start": 536.533,
+   "end": 551.622,
+   "text": "The next trap is the letter I. And this one is nasty, because everything works well in the tests. Then one day, the machine comes to a limit. Every motor has one. A pedal cannot go further down than to the floor.",
+   "tone": "normal",
+   "wav": "33b15f2650f5d3e8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.2",
+   "start": 552.4,
+   "end": 568.668,
+   "text": "Take our car again. Now the hill is steep, six degrees, and it takes one minute to climb it. The engine gives everything it has, one thousand two hundred newtons. That isn't quite enough. So the car gets slower, and it stays too slow.",
+   "tone": "normal",
+   "wav": "62b7febc2ef62c4f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.3",
+   "start": 569.517,
+   "end": 576.997,
+   "text": "The pedal is on the floor. There's nothing more to give. But the letter I doesn't know that. What does it do in this minute?",
+   "tone": "question",
+   "wav": "d518f3074933764b.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.4",
+   "start": 580.033,
+   "end": 600.972,
+   "text": "It keeps adding. The car is too slow, so more. Still too slow, so even more. It asks for two thousand newtons, three thousand, four thousand. Nobody can deliver that, but the sum keeps growing. This is called windup. It's like a rubber band that gets longer and longer.",
+   "tone": "normal",
+   "wav": "ecf7a45cc4d5ff44.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.5",
+   "start": 601.333,
+   "end": 619.5,
+   "text": "Then you reach the top, and the road is flat again. The car should ease off now. But I still has this huge sum. So the pedal stays on the floor for seven more seconds. The car shoots up to more than twenty six metres per second. That's a speeding ticket.",
+   "tone": "normal",
+   "wav": "8e70c6f467be22d5.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.6",
+   "start": 619.967,
+   "end": 637.237,
+   "text": "How do you prevent it? You tell the memory the truth. The controller asks for something, and the pedal gives something. If the two aren't the same, you know that you're at the limit. Then you use this difference to push the sum back. That's called back calculation.",
+   "tone": "normal",
+   "wav": "498b6cf28fb757e9.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.7",
+   "start": 637.733,
+   "end": 651.254,
+   "text": "With that, the sum stays close to what the engine can really do. As soon as the car is fast enough, the pedal comes up. In our simulation, the speed goes to about twenty point seven. And then it's back at twenty.",
+   "tone": "normal",
+   "wav": "5d2da6523310f279.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.8",
+   "start": 651.867,
+   "end": 665.761,
+   "text": "There's a second way, and it's even simpler. When a certain condition is true, you just stop adding. In your notebook, you'll do that when the pedal is on the floor, and the error wants to push it even further down.",
+   "tone": "normal",
+   "wav": "261f2afde691dc48.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.9",
+   "start": 666.483,
+   "end": 682.679,
+   "text": "Think of a satellite with small wheels, and you ask it to turn very far. The wheels are at their limit for minutes. Without this protection, it would swing past the target again and again. So whenever there's an I, there must be an answer to windup.",
+   "tone": "plain",
+   "wav": "0dc1f3037c97b199.wav",
+   "source": "copy"
+  },
+  {
+   "id": "windup.10",
+   "start": 683.65,
+   "end": 694.35,
+   "text": "Every actuator has a limit. At the limit, the integral keeps growing, and later you pay for it. So tell the integral what the actuator really did, or stop adding.",
+   "tone": "key",
+   "wav": "871778a3712c4dbb.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.1",
+   "start": 695.233,
+   "end": 707.645,
+   "text": "Now we know the parts. Let's step back, and look at the whole loop. We ask two questions. How well does it follow the target? And how much of the noise gets through?",
+   "tone": "normal",
+   "wav": "563ec96891c08c06.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.2",
+   "start": 708.467,
+   "end": 727.827,
+   "text": "We need waves for that. Send a slow, smooth wave into a linear system, and wait a moment. The same wave comes out. It has the same speed, but another height, and it comes a bit late. That's our coloured glass from the last lecture. So we can ask our question for each speed of the wave.",
+   "tone": "normal",
+   "wav": "d794509875580d47.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.3",
+   "start": 728.367,
+   "end": 744.04,
+   "text": "How much of the target's wave is left as an error? The answer is called S, the sensitivity. It's one, divided by one plus L. If L is large, S is small. So a strong loop follows well.",
+   "tone": "normal",
+   "wav": "d8326f767a305038.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.4",
+   "start": 744.6,
+   "end": 755.753,
+   "text": "Let's put in a number. If L is one hundred, about one percent of the error is left. So you'd say, make L as large as you can, everywhere. Right?",
+   "tone": "normal",
+   "wav": "dd304f6fc9d04806.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.5",
+   "start": 756.333,
+   "end": 775.765,
+   "text": "Now ask the other question. How much of the sensor's noise gets into the real motion? That's T. It's L, divided by one plus L. If L is large, T is almost one. So the car follows the target, but it also follows every wrong number of the speedometer.",
+   "tone": "normal",
+   "wav": "452fac165548644b.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.6",
+   "start": 776.817,
+   "end": 789.31,
+   "text": "And here's the bad news. Add S and T, and you always get one. So you cannot make both small. If you win on one side, you lose on the other. Is there a way out?",
+   "tone": "question",
+   "wav": "b886fd2797a20155.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.7",
+   "start": 792.333,
+   "end": 810.725,
+   "text": "Yes, because the two come at different speeds. The things that you want to follow are slow. A hill, the wind, a new target. The noise is fast. So we make L large for slow waves, and small for fast ones. We pay on each side only where it doesn't hurt.",
+   "tone": "normal",
+   "wav": "76d9f098e857a01f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.8",
+   "start": 811.267,
+   "end": 833.797,
+   "text": "Draw it, and you get a slope. High on the left, low on the right. This is called loop shaping. Somewhere on the way, L goes through one. That place is the gain crossover. To the left of it, the loop works. To the right of it, the loop has given up. So this place tells you how fast your system is.",
+   "tone": "normal",
+   "wav": "ad19bee3c1747e15.wav",
+   "source": "copy"
+  },
+  {
+   "id": "shape.9",
+   "start": 834.917,
+   "end": 846.387,
+   "text": "S is what's left of the error, and T is what follows the target and the noise. Together, they're always one. So make L large for slow things, and small for fast things.",
+   "tone": "key",
+   "wav": "9bc27e70dfe90e55.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.1",
+   "start": 847.267,
+   "end": 863.737,
+   "text": "Now back to the shower. Why did it go hot, cold, hot, cold? Because the answer came late. So in the middle of the slope, where L goes through one, it's not enough to look at the height. We have to look at the delay, too.",
+   "tone": "normal",
+   "wav": "c46082034fde1c18.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.2",
+   "start": 864.467,
+   "end": 879.224,
+   "text": "How do we measure the delay of a wave? As an angle. One full wave is three hundred and sixty degrees. If the answer comes half a wave late, that's one hundred and eighty degrees. And then, up becomes down.",
+   "tone": "normal",
+   "wav": "1735e6c5c79e0597.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.3",
+   "start": 879.75,
+   "end": 891.961,
+   "text": "Now think of our small minus sign. It turns the wave around as well. So what happens if the loop is half a wave late, and then the minus turns it around again?",
+   "tone": "question",
+   "wav": "ce689be6fcb5edb9.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.4",
+   "start": 895.033,
+   "end": 912.592,
+   "text": "Then the two cancel. The wave comes back exactly as you sent it. The correction pushes in the wrong moment, and it makes the error larger. And if the wave comes back with the same height, it goes round and round forever. You have built a machine that shakes.",
+   "tone": "normal",
+   "wav": "626413c0d8c3fe3a.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.5",
+   "start": 913.267,
+   "end": 928.783,
+   "text": "In numbers, that's one single point. Half a wave late, with the same height. That's minus one. So the danger has an address. If L is minus one, then one plus L is zero, and you divide by zero.",
+   "tone": "normal",
+   "wav": "725b373d41dae1c0.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.6",
+   "start": 929.4,
+   "end": 948.132,
+   "text": "So we make a picture. For each speed of the wave, L has a height and an angle. That's one dot. Do it for all speeds, and the dots make a curve. This is called the Nyquist plot. And our only question is, how close does this curve come to minus one?",
+   "tone": "normal",
+   "wav": "efe5c44e54453606.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.7",
+   "start": 948.7,
+   "end": 970.189,
+   "text": "There are three ways to measure that. First, we look where the curve crosses the axis on the left. There, the wave is half a wave late. In this example, the height there is about a quarter. So you could make the controller four times stronger, and only then you hit minus one. This factor is the gain margin.",
+   "tone": "normal",
+   "wav": "fcb736854c2c3905.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.8",
+   "start": 970.8,
+   "end": 984.66,
+   "text": "Second, we look where the height is exactly one. It's not half a wave late yet. In our example, there are fifty four degrees left. So the answer could come fifty four degrees later. This is the phase margin.",
+   "tone": "normal",
+   "wav": "4b3259cc32402821.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.9",
+   "start": 985.383,
+   "end": 990.943,
+   "text": "Now somebody wants a faster system, and doubles the gain. What happens to the picture?",
+   "tone": "question",
+   "wav": "cf004a848748d9b8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.10",
+   "start": 993.967,
+   "end": 1013.218,
+   "text": "Every dot moves away from the centre, twice as far. So the curve comes closer to minus one. The gain margin goes from four point three to two point one. And of the fifty four degrees, only twenty five are left. It's still stable. But it's the hotel shower, and it will swing for a long time.",
+   "tone": "normal",
+   "wav": "e67c9922978e1ed3.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.11",
+   "start": 1013.767,
+   "end": 1029.287,
+   "text": "How much is enough? The book has a simple recommendation. A phase margin between thirty and sixty degrees. And a gain margin between two and five. These are reserves, for all the things that you didn't put into your model.",
+   "tone": "normal",
+   "wav": "9840ba3f228f6d2e.wav",
+   "source": "copy"
+  },
+  {
+   "id": "minus.12",
+   "start": 1030.35,
+   "end": 1038.519,
+   "text": "A delay of half a wave, with the same height, that's minus one. The margins tell you how far your loop is away from this point.",
+   "tone": "key",
+   "wav": "e3566815466d103b.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.1",
+   "start": 1039.4,
+   "end": 1047.168,
+   "text": "Two margins, then. If both of them are good, are you safe? Usually, yes. But not always.",
+   "tone": "normal",
+   "wav": "ca2eb25ef2a0cd6c.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.2",
+   "start": 1047.7,
+   "end": 1064.624,
+   "text": "The book shows an example with a phase margin of seventy degrees. And its curve never crosses the axis on the left, so the gain margin has no limit at all. That sounds perfect. But if you give this system a step, it rings for a very long time.",
+   "tone": "normal",
+   "wav": "afbfe70293b8abb8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.3",
+   "start": 1065.2,
+   "end": 1081.221,
+   "text": "Look at the curve. Where we measure the margins, it's far away from minus one. But in between, it makes a small loop, and it comes quite close. Imagine that you check the distance to a wall at the front and at the back of your car. And then you scratch it in the middle.",
+   "tone": "normal",
+   "wav": "5014198f1428d2ca.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.4",
+   "start": 1081.867,
+   "end": 1099.015,
+   "text": "So the third way is the honest one. Take the shortest distance between the curve and minus one, wherever it is. And you already know this number. The distance is one plus L. And S is one divided by it. So where the curve is closest, S has its peak.",
+   "tone": "normal",
+   "wav": "c0a7b73ba2ddf4df.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.5",
+   "start": 1099.567,
+   "end": 1114.359,
+   "text": "This peak is called M s, the sensitivity peak. Keep it below two, and you get something for free. The gain margin is at least two, and the phase margin is at least twenty nine degrees. So one number takes care of both.",
+   "tone": "normal",
+   "wav": "95ee981d8622e25c.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.6",
+   "start": 1114.983,
+   "end": 1132.813,
+   "text": "You might think, a peak of two, is that bad? It means that at this one speed, the loop makes the error twice as large. Without control, you'd be better off there. Almost every loop has a zone like this. Your job is to keep it small.",
+   "tone": "plain",
+   "wav": "98065541cabf2dbe.wav",
+   "source": "copy"
+  },
+  {
+   "id": "near.7",
+   "start": 1133.883,
+   "end": 1142.636,
+   "text": "Two margins measure at two places. The sensitivity peak looks everywhere. It's one divided by the shortest distance to minus one.",
+   "tone": "key",
+   "wav": "cef39cae342f741d.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.1",
+   "start": 1143.533,
+   "end": 1158.5,
+   "text": "So far, our controller worked all the time, without a break. A computer cannot do that. It wakes up, it reads the sensor, it calculates, and it sends the push. Then it sleeps until the next round. And until then, the push stays as it was.",
+   "tone": "normal",
+   "wav": "dba89d4f061001d8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.2",
+   "start": 1159.1,
+   "end": 1174.188,
+   "text": "So you have to turn your controller into steps. The sum is easy to imagine. You take the area under a curve, and you cut it into stripes. But how high is each stripe? There are three popular answers.",
+   "tone": "normal",
+   "wav": "2d232f8759b5475f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.3",
+   "start": 1174.8,
+   "end": 1195.29,
+   "text": "You can take the height at the beginning of each stripe. That's called forward Euler. You can take the height at the end. That's backward Euler. Or you take a straight line between the two. That's the Tustin method. In the notebook, you'll find a small formula for each of them.",
+   "tone": "normal",
+   "wav": "db94d7e60c9e1323.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.4",
+   "start": 1195.917,
+   "end": 1203.317,
+   "text": "They look almost the same, and for small stripes, they are. So why should you care which one you take?",
+   "tone": "question",
+   "wav": "59b5431df4dc55c6.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.5",
+   "start": 1206.3,
+   "end": 1223.632,
+   "text": "Because one of them can blow up. Take something fast that dies out, with a pole at minus thirty. It's perfectly stable. Now do it with forward Euler, with a step of one tenth of a second. The factor for each step is one, minus thirty times one tenth. That's minus two.",
+   "tone": "normal",
+   "wav": "dbac84a45fafdfbd.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.6",
+   "start": 1224.333,
+   "end": 1244.231,
+   "text": "You remember the circle from the last lecture. In steps, the factor must be inside. Minus two is outside. So in each round, the value gets twice as large, and it changes its sign. The real thing dies out, and your program explodes. The step was too long for it.",
+   "tone": "normal",
+   "wav": "6ae14fb8d457111a.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.7",
+   "start": 1244.767,
+   "end": 1263.383,
+   "text": "What about the other two? Look at our map. The whole left side is stable. Backward Euler puts all of it into a small disc, inside the circle. So it's always stable. Tustin fills the circle exactly. Stable stays stable, and unstable stays unstable.",
+   "tone": "normal",
+   "wav": "7bb2b54922cdfca1.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.8",
+   "start": 1263.967,
+   "end": 1282.734,
+   "text": "The Tustin method is a good friend. But it has one habit that you should know. It bends the frequencies. Slow waves are fine. But very fast ones end up in the wrong place. If one frequency is important to you, you can correct it. That's called pre-warping.",
+   "tone": "normal",
+   "wav": "9e96f06c07c0043f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.9",
+   "start": 1283.333,
+   "end": 1302.613,
+   "text": "And for the plant, there's an exact way. Our push stays constant during each step. So nothing is unknown, and you can calculate the next state exactly, with the exponential of the matrix A. You've met it in module five. This is called the zero order hold.",
+   "tone": "normal",
+   "wav": "b3af6996f60b9f98.wav",
+   "source": "copy"
+  },
+  {
+   "id": "steps.10",
+   "start": 1303.583,
+   "end": 1315.413,
+   "text": "Forward Euler is simple, but it can turn a stable thing into an unstable one. Backward Euler and Tustin cannot. And for a push that stays constant, there's an exact answer.",
+   "tone": "key",
+   "wav": "5ab665dc0570b8eb.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.1",
+   "start": 1316.533,
+   "end": 1333.335,
+   "text": "Let's put the last two ideas together. A computer holds its push until the next round. So the push is always a bit old. And what does old mean for a loop? It's the hotel shower again. A late answer costs phase margin.",
+   "tone": "normal",
+   "wav": "52631b88735174ec.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.2",
+   "start": 1333.867,
+   "end": 1348.547,
+   "text": "In the nineteen seventies, researchers studied this for NASA. They took the autopilot of a jet with four engines. It was an analog machine, without any steps. And they asked, what happens if we replace it by a computer?",
+   "tone": "normal",
+   "wav": "9c3978097ba1d00e.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.3",
+   "start": 1349.133,
+   "end": 1368.872,
+   "text": "With one hundred rounds per second, almost nothing changed. But with ten rounds per second, the phase margin went from twenty seven down to twenty one degrees. And the overshoot went from twenty seven up to forty one percent. The same controller, with the same numbers. It only got slower eyes.",
+   "tone": "normal",
+   "wav": "0246879743d01f32.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.4",
+   "start": 1369.367,
+   "end": 1380.398,
+   "text": "Their advice is still good today. First decide how much phase margin you can afford to lose. From that, you get the speed of your computer. And not the other way around.",
+   "tone": "normal",
+   "wav": "ec3900170f51e64b.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.5",
+   "start": 1381.083,
+   "end": 1393.265,
+   "text": "So never test only the smooth version of your controller. Put in the steps, put in the time that the computer needs to think, and then measure the margins again. That's the loop that will really fly.",
+   "tone": "plain",
+   "wav": "ab42ea6918f6ad09.wav",
+   "source": "copy"
+  },
+  {
+   "id": "price.6",
+   "start": 1394.55,
+   "end": 1403.508,
+   "text": "A computer always answers a bit late. That costs phase margin. So check the margins with the steps and the delays inside.",
+   "tone": "key",
+   "wav": "4fe5c4f209012766.wav",
+   "source": "copy"
+  },
+  {
+   "id": "recap.1",
+   "start": 1404.4,
+   "end": 1417.575,
+   "text": "Let's go once around the loop again. You measure, you compare, and you push. P does it for now. The I part does it for the past. And D does it for the future.",
+   "tone": "normal",
+   "wav": "7f84880c91c35a8f.wav",
+   "source": "copy"
+  },
+  {
+   "id": "recap.2",
+   "start": 1418.2,
+   "end": 1431.339,
+   "text": "You know three traps. D makes noise louder, so it gets a filter. D kicks when the target jumps, so it only looks at the measurement. And I keeps adding at the limit, so somebody must stop it.",
+   "tone": "normal",
+   "wav": "0827d20d51d465fb.wav",
+   "source": "copy"
+  },
+  {
+   "id": "recap.3",
+   "start": 1431.733,
+   "end": 1445.054,
+   "text": "Then you looked at the whole loop. L is large for slow things, and small for fast things. In between, stay away from minus one. And if you want only one number, take the peak of S.",
+   "tone": "normal",
+   "wav": "65a9eb6f2d5a45f0.wav",
+   "source": "copy"
+  },
+  {
+   "id": "recap.4",
+   "start": 1445.85,
+   "end": 1462.975,
+   "text": "Now it's your turn. In the notebook, you write your own PID, with all of these protections. You turn it into steps, and you measure its margins. And next time you're in a hotel, you know what to do. Turn the tap just a bit, and wait.",
+   "tone": "plain",
+   "wav": "ce20af696e9bc4a8.wav",
+   "source": "copy"
+  },
+  {
+   "id": "recap.5",
+   "start": 1463.75,
+   "end": 1483.62,
+   "text": "There's one thing that we've ignored. Our car had one number to control, and one pedal. But the broom has an angle, and a speed, and a hand that shouldn't run away. Do we need a PID for each of them? In the next lecture, we take all states at once. See you there.",
+   "tone": "plain",
+   "wav": "3443a6fa38ff4d07.wav",
+   "source": "copy"
+  }
+ ],
+ "late_cues": [],
+ "long_stills": [],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m07/L2.mp4",
+ "subtitles": "m07/L2.vtt",
+ "poster": "m07/L2.jpg",
+ "size_bytes": 25770943,
+ "source_blob": "ff1b9936bab4c0caab9555ffcbce7f40fb65fb91"
+}
