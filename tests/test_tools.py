@@ -43,9 +43,12 @@ class CatalogTest(unittest.TestCase):
         fake_render(self.site, "m07.L2", "Two")
         fake_render(self.site, "m09.L1", "Ascent")
         fake_render(self.site, "m09.L2", "No video", video=False)
+        fake_render(self.site, "h01.L3", "The first heartbeat")
         cat = build_catalog.build(self.site)
         mods = {m["id"]: m for m in cat["modules"]}
-        self.assertEqual(len(cat["modules"]), 10)
+        self.assertEqual(len(cat["modules"]), 11)                  # ten modules and the hardware series
+        self.assertEqual([lec["id"] for lec in mods["h01"]["lectures"]], ["h01.L3"])
+        self.assertEqual(sorted(n for v in mods["h01"]["labs"].values() for n in v), list(range(1, 10)))
         self.assertEqual([lec["id"] for lec in mods["m07"]["lectures"]], ["m07.L2", "m07.L10"])
         self.assertEqual([lec["id"] for lec in mods["m09"]["lectures"]], ["m09.L1"])
         lec = mods["m09"]["lectures"][0]
@@ -79,6 +82,13 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(self.plan("all"), (["m07.L1", "m07.L2", "m09.L1"], "true"))
         self.assertEqual(self.plan("m09"), (["m09.L1"], "true"))
         self.assertEqual(self.plan("m07.L2, m09.L1"), (["m07.L2", "m09.L1"], "true"))
+
+    def test_hardware_series(self):
+        p = self.course / "lectures/h01/L3_first_heartbeat.py"
+        p.parent.mkdir(parents=True)
+        p.write_text("# hardware\n")
+        self.assertEqual(self.plan("h01"), (["h01.L3"], "true"))
+        self.assertIn("h01.L3", self.plan("all")[0])
 
     def test_new_or_changed(self):
         blob = plan_renders.blob(self.course, "lectures/m07/L1_linear.py")

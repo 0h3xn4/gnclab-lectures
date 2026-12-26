@@ -1,6 +1,6 @@
 // Lectures tab: the list of video lectures and the player.
 import { ctx, go, screen } from "./app.js";
-import { el, bar, srOnly, fmt, mb, modNo, APP_NAME } from "./util.js";
+import { el, bar, srOnly, fmt, mb, groupTag, groupName, APP_NAME } from "./util.js";
 import { watch } from "./store.js";
 import { TIMING } from "./theme.js";
 
@@ -11,7 +11,7 @@ export const playerExtras = [];
 function lectureRow(lec, { showModule = false } = {}) {
   const p = watch.get(lec.id);
   const frac = p.done ? 1 : Math.min(1, (p.pos || 0) / (lec.duration || 1));
-  const sub = [fmt(lec.duration), showModule ? `Module ${modNo(lec.module)}` : null].filter(Boolean).join(" · ");
+  const sub = [fmt(lec.duration), showModule ? groupName(lec.module) : null].filter(Boolean).join(" · ");
   return el("button", { class: "lecture", onclick: () => go(`watch/${lec.id}`) },
     el("img", { src: lec.poster, alt: "", loading: "lazy", width: 112, height: 63 }),
     el("span", { class: "info" },
@@ -40,7 +40,7 @@ export function list() {
       ? `${done}/${mod.lectures.length} watched${mod.lectures.length < mod.lessons ? ` · ${mod.lessons - mod.lectures.length} to come` : ""}`
       : "coming soon";
     const d = el("details", { class: "module", open: open.has(mod.id) },
-      el("summary", {}, el("span", { class: "m-no" }, `M${modNo(mod.id)}`),
+      el("summary", {}, el("span", { class: "m-no" }, groupTag(mod.id)),
         el("span", { class: "m-title" }, mod.title), el("span", { class: "m-count" }, count)),
       mod.lectures.map((l) => lectureRow(l)));
     d.addEventListener("toggle", () => {
@@ -56,7 +56,7 @@ export function list() {
 export function player(id) {
   const lec = ctx.lectureById.get(id);
   if (!lec) return go("lectures");
-  const v = screen({ title: `M${modNo(lec.module)} · L${lec.n}`, back: "lectures" });
+  const v = screen({ title: `${groupTag(lec.module)} · L${lec.n}`, back: "lectures" });
   const p = watch.get(id);
   const video = el("video", { id: "video", controls: true, playsinline: true, preload: "metadata", poster: lec.poster },
     el("track", { kind: "subtitles", src: lec.subtitles, srclang: "en", label: "English" }));
@@ -72,7 +72,7 @@ export function player(id) {
 
   v.append(el("div", { class: "video-wrap" }, video),
     el("div", { class: "pad" },
-      el("p", { class: "muted small" }, `Module ${modNo(lec.module)}: ${lec.moduleTitle}`),
+      el("p", { class: "muted small" }, groupName(lec.module, lec.moduleTitle)),
       el("h2", { id: "p-title" }, lec.title),
       el("div", { class: "row" }, el("span", { class: "muted small" }, `${fmt(lec.duration)} · ${mb(lec.size_bytes)}`),
         el("span", { class: "grow" }), el("label", { class: "small" }, "Speed ", speed)),
@@ -121,7 +121,7 @@ export function player(id) {
   window.addEventListener("pagehide", savePos);
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: lec.title, artist: APP_NAME, album: `Module ${modNo(lec.module)}: ${lec.moduleTitle}`,
+      title: lec.title, artist: APP_NAME, album: groupName(lec.module, lec.moduleTitle),
       artwork: [{ src: lec.poster, sizes: "640x360", type: "image/jpeg" }],
     });
   }

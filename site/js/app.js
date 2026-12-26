@@ -31,7 +31,7 @@ const routes = [
   [/^(m\d\d\.L\d+)$/, "learn", (m) => learn.lesson(m[1])],
   [/^(m\d\d)\/project$/, "learn", (m) => learn.project(m[1])],
   [/^lectures$/, "lectures", () => lectures.list()],
-  [/^watch\/(m\d\d\.L\d+)$/, "lectures", (m) => lectures.player(m[1])],
+  [/^watch\/([mh]\d\d\.L\d+)$/, "lectures", (m) => lectures.player(m[1])],
   [/^progress$/, "progress", () => progressView.show()],
   [/^practice$/, "practice", () => practice.show()],
   [/^exams$/, "exams", () => exam.list()],
@@ -172,6 +172,8 @@ async function loadData() {
   for (const mod of catalog.modules) {
     for (const l of mod.lectures) {
       l.module = mod.id; l.moduleTitle = mod.title;
+      // a hardware video names the modules whose drone work it belongs to
+      if (mod.labs) l.labs = Object.keys(mod.labs).filter((m) => mod.labs[m].includes(l.n));
       ctx.lectures.push(l); ctx.lectureById.set(l.id, l);
     }
   }

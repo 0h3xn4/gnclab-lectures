@@ -162,6 +162,12 @@ export function module(id) {
       el("div", { class: "muted small" }, "Read the brief here. You build the project on a computer.")));
   }
   if (mod.hardware) more.append(el("p", { class: "muted small" }, `Hardware: ${mod.hardware}`));
+  for (const lec of ctx.lectures.filter((l) => l.labs?.includes(id))) {
+    more.append(el("button", { class: "card", onclick: () => go(`watch/${lec.id}`) },
+      el("div", { class: "kicker" }, "Drone video"),
+      el("div", { class: "t" }, lec.title),
+      el("div", { class: "muted small" }, `${fmt(lec.duration)} · for the drone work of this module`)));
+  }
   v.append(more);
 }
 // ---------- course tree (wide windows, UX audit AUX-05) ----------
