@@ -43,11 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           L: ${{ matrix.lectures }}
         run: |
-          f="heard-${L%% *}.jsonl"
-          case "$L" in
-            S*) f="second-${L%% *}.jsonl"; python tools/listen2.py course whisper "$f" "${L##* }" 2>&1 | grep -v "INFO\|^ " || true;;
-            T*) f="third-${L##* }.jsonl"; python tools/listen3.py course whisper "$f" ${L#* } 2>&1 | grep -v "INFO\|^ " || true;;
-            *) python tools/listen.py course whisper "$f" $L 2>&1 | grep -v "INFO\|^ " || true;;
-          esac
+          f="listen-$L.jsonl"
+          python course/lectures/pipeline/listen.py whisper "$f" "voice/$L" 2>&1 | grep -v "INFO\|^ " || true
           wc -l "$f"
           gh release upload takes "$f" --clobber
