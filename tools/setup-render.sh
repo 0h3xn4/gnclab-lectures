@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install everything that renders gnclab lectures (Ubuntu, CI or a cloud machine).
-# Usage: tools/setup-render.sh <path to adcs-gnc-self-study checkout>
+# Usage: tools/setup-render.sh <path to adcs-gnc-self-study checkout> [--no-voice]
+#   --no-voice: the narration comes from a narration pack, so no voice model is installed.
 # Afterwards: source <course>/lectures/build/render.env
 set -euo pipefail
 COURSE=$(cd "$1" && pwd)
@@ -17,13 +18,22 @@ if ! $SUDO apt-get update -qq; then
   $SUDO apt-get update -qq
 fi
 $SUDO apt-get install -y -qq --no-install-recommends ffmpeg texlive-latex-base texlive-latex-extra \
-  texlive-fonts-recommended texlive-science dvisvgm libcairo2-dev libpango1.0-dev pkg-config >/dev/null
+  texlive-fonts-recommended texlive-science dvisvgm fonts-inter libcairo2-dev libpango1.0-dev pkg-config >/dev/null
 
 # Course tool with the lecture extras. PyAV 19 breaks faster-whisper 1.2.1.
 python3 -m venv "$B/venv-gnclab"
 "$B/venv-gnclab/bin/pip" install -q --upgrade pip
 "$B/venv-gnclab/bin/pip" install -q -e "$COURSE[lectures]"
 "$B/venv-gnclab/bin/pip" install -q --only-binary=:all: "av>=15,<19"
+
+cat > "$B/render.env" <<ENV
+export PATH="$B/venv-gnclab/bin:\$PATH"
+export MPLBACKEND=Agg
+ENV
+if [ "${2:-}" = --no-voice ]; then
+  echo "setup done (no voice model): source $B/render.env"
+  exit 0
+fi
 
 # Phonon 31M voice (Apache-2.0) through the ptts command.
 python3 -m venv "$B/venv-phonon"
@@ -44,11 +54,9 @@ curl -sSf https://huggingface.co/api/models/gradium/phonon-voices \
   | python3 -c 'import json,sys; [print(s["rfilename"]) for s in json.load(sys.stdin)["siblings"] if s["rfilename"].startswith("voices/")]' \
   | while read -r f; do hf gradium/phonon-voices "$f" "$M/phonon-voices"; done
 
-cat > "$B/render.env" <<ENV
-export PATH="$B/venv-gnclab/bin:\$PATH"
+cat >> "$B/render.env" <<ENV
 export GNCLAB_TTS=phonon
 export GNCLAB_PTTS="$B/venv-phonon/bin/ptts"
 export GNCLAB_PHONON_MODELS="$M"
-export MPLBACKEND=Agg
 ENV
 echo "setup done: source $B/render.env"

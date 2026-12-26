@@ -49,7 +49,7 @@ export function list() {
     });
     wrap.append(d);
   }
-  wrap.append(el("p", { class: "foot muted small" }, "Voice: Phonon 31M (Apache-2.0)."));
+  wrap.append(el("p", { class: "foot muted small" }, "Voice: Chatterbox Turbo (MIT)."));
   v.append(wrap);
 }
 

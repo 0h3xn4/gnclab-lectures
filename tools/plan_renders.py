@@ -6,10 +6,12 @@ Usage: python3 tools/plan_renders.py <course checkout> <selection> <published di
 <selection>: "new-or-changed" (default), "all", or ids such as "m07.L1 m09"
 (a module id selects all its lectures).
 <published dir>: the mNN-LN.json files of the "media" release (may be empty).
-A lecture is "changed" when the git blob hash of its script differs from the
-"source_blob" stored at its last render.
+A lecture is "changed" when the hash of its source differs from the "source_blob"
+stored at its last render. The source is the scene file (.py) and, for a lecture
+that follows a script, also the script file (.script.md).
 Prints GitHub step outputs: matrix=<json list> and any=true|false.
 """
+import hashlib
 import json
 import subprocess
 import sys
@@ -26,7 +28,10 @@ def lectures(course: Path) -> list[dict]:
     for py in sorted((course / "lectures").glob("m[0-9][0-9]/L[0-9]*_*.py")):
         rel = py.relative_to(course).as_posix()
         mod, les = py.parent.name, py.name.split("_")[0]
-        out.append({"id": f"{mod}.{les}", "asset": f"{mod}-{les}", "script": rel, "blob": blob(course, rel)})
+        b, scripted = blob(course, rel), py.with_suffix(".script.md").exists()
+        if scripted:
+            b = hashlib.sha1(f"{b} {blob(course, rel[:-3] + '.script.md')}".encode()).hexdigest()
+        out.append({"id": f"{mod}.{les}", "asset": f"{mod}-{les}", "script": rel, "blob": b, "scripted": scripted})
     return out
 
 
