@@ -97,7 +97,7 @@ jobs:
       - name: Download the rendered lectures
         run: |
           mkdir -p media
-          gh release download media -D media || echo "no media release yet"
+          gh release download media -p '*.mp4' -p '*.vtt' -p '*.jpg' -p '*.json' -D media || echo "no media release yet"
       - name: Put the app, the lectures and the course into the APK assets
         run: tools/assemble_site.sh media android/app/src/main/assets/www course
       - uses: actions/setup-java@v5
