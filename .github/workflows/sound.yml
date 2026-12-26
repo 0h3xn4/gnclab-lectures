@@ -1,0 +1,48 @@
+name: sound
+# Gives finished videos a new sound track (temporary). voice-sound.txt: one asset (mNN-LN) per line; its new
+# narration pack is in voice/<asset>/. The pictures of the video are not rendered again (tools/new_sound.py).
+on:
+  push:
+    paths: [voice-sound.txt]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      assets: ${{ steps.q.outputs.assets }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: voice-sound.txt
+          sparse-checkout-cone-mode: false
+      - id: q
+        run: echo "assets=$(jq -Rsc 'split("\n") | map(select(length > 0))' voice-sound.txt)" >> "$GITHUB_OUTPUT"
+  sound:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        asset: ${{ fromJSON(needs.plan.outputs.assets) }}
+    name: ${{ matrix.asset }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      A: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            tools
+            voice/${{ matrix.asset }}
+      - run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          pip install -q numpy
+      - run: |
+          gh release download media -p "$A.mp4" -p "$A.json" -D old
+          python3 tools/new_sound.py old "voice/$A" up "$A" | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd "voice/$A" && zip -q -r - .) > "up/$A.voice.zip"
+          gh release upload media up/* --clobber
