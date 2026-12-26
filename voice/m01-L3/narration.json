@@ -11675,8 +11675,8 @@
   "back.9": {
    "file": "back.9.ogg",
    "source": "copy",
-   "sha": "b183677edb27",
-   "said": "To go from a matrix to a quaternion, find the largest of the four numbers first, and divide by that one. Never always by q four.",
+   "sha": "46d25b3cbc6a",
+   "said": "To go from a matrix to a quaternion, find the largest of the four numbers first, and divide by that one. Do not simply use q four every time.",
    "words": [
     [
      0.08,
@@ -11763,33 +11763,43 @@
      5.62
     ],
     [
-     6.43,
+     6.29,
+     6.45
+    ],
+    [
+     6.45,
      6.73
     ],
     [
-     6.83,
-     7.31
+     6.67,
+     7.05
     ],
     [
-     7.75,
-     7.89
+     7.03,
+     7.35
     ],
     [
-     7.91,
-     8.15
+     7.55,
+     7.75
     ],
     [
-     8.19,
-     8.39
+     7.77,
+     7.97
+    ],
+    [
+     8.13,
+     8.41
+    ],
+    [
+     8.41,
+     8.77
     ]
    ],
-   "seconds": 8.52,
-   "problems": [
-    "Never always by q four. :: sounds 2.0: j>-*"
-   ],
+   "seconds": 8.77,
+   "problems": [],
    "takes": [
     4,
-    5
+    2
    ]
   },
   "chain.1": {
