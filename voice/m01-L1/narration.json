@@ -201,7 +201,12 @@
     ]
    ],
    "seconds": 15.53,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0
+   ]
   },
   "open.2": {
    "file": "open.2.ogg",
@@ -379,7 +384,13 @@
     ]
    ],
    "seconds": 14.578,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "open.3": {
    "file": "open.3.ogg",
@@ -621,7 +632,14 @@
     ]
    ],
    "seconds": 23.091,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    3
+   ]
   },
   "open.4": {
    "file": "open.4.ogg",
@@ -815,7 +833,12 @@
     ]
    ],
    "seconds": 15.064,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "open.5": {
    "file": "open.5.ogg",
@@ -1089,7 +1112,14 @@
     ]
    ],
    "seconds": 23.719,
-   "problems": []
+   "problems": [],
+   "takes": [
+    4,
+    0,
+    0,
+    4,
+    0
+   ]
   },
   "open.6": {
    "file": "open.6.ogg",
@@ -1279,7 +1309,12 @@
     ]
    ],
    "seconds": 14.73,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "open.7": {
    "file": "open.7.ogg",
@@ -1524,6 +1559,13 @@
    "problems": [
     "This is lesson one of Module one. :: sounds 1.3: l>-",
     "In Module six you will build a filter that estimates the attitude from noisy sensors. :: sounds 3.3: ->ə l>- ->ɹ"
+   ],
+   "takes": [
+    0,
+    1,
+    8,
+    1,
+    0
    ]
   },
   "open.8": {
@@ -1734,7 +1776,13 @@
     ]
    ],
    "seconds": 17.69,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0
+   ]
   },
   "open.9": {
    "file": "open.9.ogg",
@@ -1976,7 +2024,14 @@
     ]
    ],
    "seconds": 20.231,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "frames.1": {
    "file": "frames.1.ogg",
@@ -2122,7 +2177,12 @@
     ]
    ],
    "seconds": 12.55,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    0
+   ]
   },
   "frames.2": {
    "file": "frames.2.ogg",
@@ -2332,7 +2392,14 @@
     ]
    ],
    "seconds": 17.488,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    3,
+    0
+   ]
   },
   "frames.3": {
    "file": "frames.3.ogg",
@@ -2566,7 +2633,13 @@
     ]
    ],
    "seconds": 18.62,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    1,
+    0
+   ]
   },
   "frames.4": {
    "file": "frames.4.ogg",
@@ -2764,7 +2837,13 @@
     ]
    ],
    "seconds": 16.41,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    1,
+    0
+   ]
   },
   "frames.5": {
    "file": "frames.5.ogg",
@@ -3050,7 +3129,14 @@
     ]
    ],
    "seconds": 23.451,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
   },
   "frames.6": {
    "file": "frames.6.ogg",
@@ -3310,6 +3396,13 @@
    "seconds": 24.402,
    "problems": [
     "Its axes are n one, n two and n three. :: sounds 2.6: ->d*"
+   ],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
    ]
   },
   "frames.7": {
@@ -3512,7 +3605,14 @@
     ]
    ],
    "seconds": 17.304,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "arrow.1": {
    "file": "arrow.1.ogg",
@@ -3730,7 +3830,14 @@
     ]
    ],
    "seconds": 17.25,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    4,
+    2,
+    0
+   ]
   },
   "arrow.2": {
    "file": "arrow.2.ogg",
@@ -3852,7 +3959,12 @@
     ]
    ],
    "seconds": 9.6,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    1
+   ]
   },
   "arrow.3": {
    "file": "arrow.3.ogg",
@@ -4148,6 +4260,14 @@
    "seconds": 24.649,
    "problems": [
     "Do the same for the second axis and for the third. :: sounds 2.6: ->ɑ ->ɑ"
+   ],
+   "takes": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
    ]
   },
   "arrow.4": {
@@ -4406,7 +4526,13 @@
     ]
    ],
    "seconds": 19.19,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0
+   ]
   },
   "arrow.5": {
    "file": "arrow.5.ogg",
@@ -4576,7 +4702,13 @@
     ]
    ],
    "seconds": 15.07,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    2,
+    0
+   ]
   },
   "arrow.6": {
    "file": "arrow.6.ogg",
@@ -4694,7 +4826,12 @@
     ]
    ],
    "seconds": 8.617,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "arrow.7": {
    "file": "arrow.7.ogg",
@@ -4940,7 +5077,13 @@
     ]
    ],
    "seconds": 19.59,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "arrow.8": {
    "file": "arrow.8.ogg",
@@ -5202,7 +5345,15 @@
     ]
    ],
    "seconds": 20.12,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "arrow.9": {
    "file": "arrow.9.ogg",
@@ -5524,7 +5675,16 @@
     ]
    ],
    "seconds": 26.264,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    6,
+    0,
+    0,
+    0
+   ]
   },
   "arrow.10": {
    "file": "arrow.10.ogg",
@@ -5690,7 +5850,12 @@
     ]
    ],
    "seconds": 13.487,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "build.1": {
    "file": "build.1.ogg",
@@ -5928,7 +6093,14 @@
     ]
    ],
    "seconds": 19.017,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "build.2": {
    "file": "build.2.ogg",
@@ -6218,7 +6390,15 @@
     ]
    ],
    "seconds": 25.47,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    3,
+    0,
+    6,
+    2,
+    3
+   ]
   },
   "build.3": {
    "file": "build.3.ogg",
@@ -6552,7 +6732,16 @@
     ]
    ],
    "seconds": 27.16,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "build.4": {
    "file": "build.4.ogg",
@@ -6722,7 +6911,13 @@
     ]
    ],
    "seconds": 11.92,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0
+   ]
   },
   "build.5": {
    "file": "build.5.ogg",
@@ -7008,7 +7203,14 @@
     ]
    ],
    "seconds": 26.19,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    4,
+    2,
+    1,
+    0
+   ]
   },
   "build.6": {
    "file": "build.6.ogg",
@@ -7262,7 +7464,13 @@
     ]
    ],
    "seconds": 20.152,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    1,
+    0
+   ]
   },
   "build.7": {
    "file": "build.7.ogg",
@@ -7484,7 +7692,14 @@
     ]
    ],
    "seconds": 15.869,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "build.8": {
    "file": "build.8.ogg",
@@ -7746,7 +7961,14 @@
     ]
    ],
    "seconds": 23.193,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
   },
   "build.9": {
    "file": "build.9.ogg",
@@ -7876,7 +8098,12 @@
     ]
    ],
    "seconds": 10.92,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    2
+   ]
   },
   "build.10": {
    "file": "build.10.ogg",
@@ -8110,7 +8337,13 @@
     ]
    ],
    "seconds": 19.831,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "build.11": {
    "file": "build.11.ogg",
@@ -8256,7 +8489,12 @@
     ]
    ],
    "seconds": 12.262,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "read.1": {
    "file": "read.1.ogg",
@@ -8446,7 +8684,12 @@
     ]
    ],
    "seconds": 14.21,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    2
+   ]
   },
   "read.2": {
    "file": "read.2.ogg",
@@ -8660,7 +8903,13 @@
     ]
    ],
    "seconds": 15.28,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    2,
+    2,
+    2
+   ]
   },
   "read.3": {
    "file": "read.3.ogg",
@@ -8922,7 +9171,16 @@
     ]
    ],
    "seconds": 24.743,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "read.4": {
    "file": "read.4.ogg",
@@ -9136,7 +9394,13 @@
     ]
    ],
    "seconds": 16.247,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    2
+   ]
   },
   "read.5": {
    "file": "read.5.ogg",
@@ -9270,7 +9534,12 @@
     ]
    ],
    "seconds": 10.22,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0
+   ]
   },
   "read.6": {
    "file": "read.6.ogg",
@@ -9499,6 +9768,12 @@
    "problems": [
     "So the panels face mostly along n two, and partly backwards along n one. :: hiccup at 2.68s (70 ms)",
     "So the panels face mostly along n two, and partly backwards along n one. :: sounds 3.4: l>- ŋ>m"
+   ],
+   "takes": [
+    0,
+    1,
+    7,
+    0
    ]
   },
   "read.7": {
@@ -9645,7 +9920,12 @@
     ]
    ],
    "seconds": 13.15,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "legal.1": {
    "file": "legal.1.ogg",
@@ -9911,7 +10191,13 @@
     ]
    ],
    "seconds": 21.209,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    3,
+    0,
+    0
+   ]
   },
   "legal.2": {
    "file": "legal.2.ogg",
@@ -10219,6 +10505,14 @@
    "seconds": 25.99,
    "problems": [
     "Zero point seven five plus zero point two five gives one. :: sounds 2.1: z>-"
+   ],
+   "takes": [
+    0,
+    0,
+    6,
+    0,
+    1,
+    0
    ]
   },
   "legal.3": {
@@ -10425,7 +10719,12 @@
     ]
    ],
    "seconds": 16.09,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "legal.4": {
    "file": "legal.4.ogg",
@@ -10719,7 +11018,15 @@
     ]
    ],
    "seconds": 23.996,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    3
+   ]
   },
   "legal.5": {
    "file": "legal.5.ogg",
@@ -10997,7 +11304,15 @@
     ]
    ],
    "seconds": 22.02,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "legal.6": {
    "file": "legal.6.ogg",
@@ -11183,7 +11498,13 @@
     ]
    ],
    "seconds": 15.341,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "legal.7": {
    "file": "legal.7.ogg",
@@ -11253,7 +11574,10 @@
     ]
    ],
    "seconds": 4.99,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0
+   ]
   },
   "legal.8": {
    "file": "legal.8.ogg",
@@ -11547,7 +11871,17 @@
     ]
    ],
    "seconds": 22.524,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "legal.9": {
    "file": "legal.9.ogg",
@@ -11651,6 +11985,10 @@
    "seconds": 7.64,
    "problems": [
     "So there are two tests for a real attitude matrix. :: sounds 2.5: ɚ>ɑ"
+   ],
+   "takes": [
+    7,
+    0
    ]
   },
   "turn.1": {
@@ -11933,7 +12271,14 @@
     ]
    ],
    "seconds": 24.121,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    2,
+    0,
+    0
+   ]
   },
   "turn.2": {
    "file": "turn.2.ogg",
@@ -12135,7 +12480,14 @@
     ]
    ],
    "seconds": 18.712,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ]
   },
   "turn.3": {
    "file": "turn.3.ogg",
@@ -12365,7 +12717,14 @@
     ]
    ],
    "seconds": 20.83,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    1,
+    0,
+    3
+   ]
   },
   "turn.4": {
    "file": "turn.4.ogg",
@@ -12665,6 +13024,14 @@
    "seconds": 26.983,
    "problems": [
     "And b three did not move, so row three is zero, zero, one. :: sounds 2.1: i>-"
+   ],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ]
   },
   "turn.5": {
@@ -12927,7 +13294,13 @@
     ]
    ],
    "seconds": 18.98,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "turn.6": {
    "file": "turn.6.ogg",
@@ -13241,7 +13614,16 @@
     ]
    ],
    "seconds": 24.563,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ]
   },
   "turn.7": {
    "file": "turn.7.ogg",
@@ -13527,7 +13909,17 @@
     ]
    ],
    "seconds": 25.56,
-   "problems": []
+   "problems": [],
+   "takes": [
+    4,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ]
   },
   "turn.8": {
    "file": "turn.8.ogg",
@@ -13891,6 +14283,15 @@
    "seconds": 32.83,
    "problems": [
     "On the WMAP spacecraft, for example, a correction to the star tracker measurements had the wrong sign. :: sounds 4.3: ə>-* l>-*"
+   ],
+   "takes": [
+    2,
+    8,
+    0,
+    1,
+    0,
+    1,
+    0
    ]
   },
   "turn.9": {
@@ -13993,7 +14394,11 @@
     ]
    ],
    "seconds": 7.75,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0
+   ]
   },
   "chain.1": {
    "file": "chain.1.ogg",
@@ -14323,7 +14728,15 @@
     ]
    ],
    "seconds": 27.02,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "chain.2": {
    "file": "chain.2.ogg",
@@ -14629,7 +15042,15 @@
     ]
    ],
    "seconds": 25.749,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "chain.3": {
    "file": "chain.3.ogg",
@@ -14895,7 +15316,15 @@
     ]
    ],
    "seconds": 20.36,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "chain.4": {
    "file": "chain.4.ogg",
@@ -15133,7 +15562,13 @@
     ]
    ],
    "seconds": 17.5,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0
+   ]
   },
   "chain.5": {
    "file": "chain.5.ogg",
@@ -15371,7 +15806,13 @@
     ]
    ],
    "seconds": 18.852,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "chain.6": {
    "file": "chain.6.ogg",
@@ -15609,7 +16050,13 @@
     ]
    ],
    "seconds": 18.808,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "chain.7": {
    "file": "chain.7.ogg",
@@ -15835,7 +16282,14 @@
     ]
    ],
    "seconds": 20.263,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "chain.8": {
    "file": "chain.8.ogg",
@@ -15985,7 +16439,12 @@
     ]
    ],
    "seconds": 12.01,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    1
+   ]
   },
   "chain.9": {
    "file": "chain.9.ogg",
@@ -16203,7 +16662,14 @@
     ]
    ],
    "seconds": 17.47,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    4,
+    0,
+    0
+   ]
   },
   "chain.10": {
    "file": "chain.10.ogg",
@@ -16313,7 +16779,11 @@
     ]
    ],
    "seconds": 8.625,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0
+   ]
   },
   "euler.1": {
    "file": "euler.1.ogg",
@@ -16519,7 +16989,12 @@
     ]
    ],
    "seconds": 15.662,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "euler.2": {
    "file": "euler.2.ogg",
@@ -16609,7 +17084,10 @@
     ]
    ],
    "seconds": 6.14,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1
+   ]
   },
   "euler.3": {
    "file": "euler.3.ogg",
@@ -16837,6 +17315,13 @@
    "seconds": 22.59,
    "problems": [
     "This is called Euler's theorem, after Leonhard Euler, who laid the foundations of this subject in the eighteenth century. :: sounds 5.6: ->ɹ eɪ>i ->ɹ θ>t"
+   ],
+   "takes": [
+    0,
+    1,
+    1,
+    0,
+    6
    ]
   },
   "euler.4": {
@@ -17119,7 +17604,16 @@
     ]
    ],
    "seconds": 26.268,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0
+   ]
   },
   "euler.5": {
    "file": "euler.5.ogg",
@@ -17445,7 +17939,17 @@
     ]
    ],
    "seconds": 29.39,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    2,
+    1,
+    0,
+    2,
+    0,
+    0,
+    2
+   ]
   },
   "euler.6": {
    "file": "euler.6.ogg",
@@ -17655,7 +18159,14 @@
     ]
    ],
    "seconds": 17.22,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
   },
   "euler.7": {
    "file": "euler.7.ogg",
@@ -17921,7 +18432,13 @@
     ]
    ],
    "seconds": 22.382,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0,
+    0,
+    1
+   ]
   },
   "euler.8": {
    "file": "euler.8.ogg",
@@ -18107,7 +18624,13 @@
     ]
    ],
    "seconds": 17.48,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    1,
+    0,
+    1
+   ]
   },
   "euler.9": {
    "file": "euler.9.ogg",
@@ -18389,7 +18912,14 @@
     ]
    ],
    "seconds": 22.84,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    2
+   ]
   },
   "euler.10": {
    "file": "euler.10.ogg",
@@ -18679,7 +19209,14 @@
     ]
    ],
    "seconds": 23.31,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    3,
+    0,
+    0,
+    0
+   ]
   },
   "euler.11": {
    "file": "euler.11.ogg",
@@ -18793,7 +19330,11 @@
     ]
    ],
    "seconds": 10.0,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0
+   ]
   },
   "back.1": {
    "file": "back.1.ogg",
@@ -19035,7 +19576,14 @@
     ]
    ],
    "seconds": 19.915,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
   },
   "back.2": {
    "file": "back.2.ogg",
@@ -19285,7 +19833,15 @@
     ]
    ],
    "seconds": 21.2,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0
+   ]
   },
   "back.3": {
    "file": "back.3.ogg",
@@ -19513,6 +20069,12 @@
    "seconds": 18.14,
    "problems": [
     "That means you can solve for the angle. :: sounds 1.3: v>-"
+   ],
+   "takes": [
+    3,
+    0,
+    1,
+    0
    ]
   },
   "back.4": {
@@ -19759,7 +20321,14 @@
     ]
    ],
    "seconds": 19.086,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "back.5": {
    "file": "back.5.ogg",
@@ -19863,6 +20432,11 @@
    "seconds": 10.35,
    "problems": [
     "Not nearly zero, but exactly zero. :: sounds 1.8: "
+   ],
+   "takes": [
+    6,
+    0,
+    4
    ]
   },
   "back.6": {
@@ -20153,7 +20727,15 @@
     ]
    ],
    "seconds": 25.323,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    4,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "back.7": {
    "file": "back.7.ogg",
@@ -20335,7 +20917,13 @@
     ]
    ],
    "seconds": 13.704,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "back.8": {
    "file": "back.8.ogg",
@@ -20577,7 +21165,14 @@
     ]
    ],
    "seconds": 19.593,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "back.9": {
    "file": "back.9.ogg",
@@ -20835,7 +21430,13 @@
     ]
    ],
    "seconds": 23.7,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "back.10": {
    "file": "back.10.ogg",
@@ -21093,7 +21694,13 @@
     ]
    ],
    "seconds": 20.811,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    0
+   ]
   },
   "back.11": {
    "file": "back.11.ogg",
@@ -21211,7 +21818,11 @@
     ]
    ],
    "seconds": 9.49,
-   "problems": []
+   "problems": [],
+   "takes": [
+    2,
+    0
+   ]
   },
   "recap.1": {
    "file": "recap.1.ogg",
@@ -21389,7 +22000,13 @@
     ]
    ],
    "seconds": 13.855,
-   "problems": []
+   "problems": [],
+   "takes": [
+    4,
+    0,
+    0,
+    0
+   ]
   },
   "recap.2": {
    "file": "recap.2.ogg",
@@ -21599,7 +22216,13 @@
     ]
    ],
    "seconds": 15.585,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0
+   ]
   },
   "recap.3": {
    "file": "recap.3.ogg",
@@ -21765,7 +22388,12 @@
     ]
    ],
    "seconds": 13.545,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0
+   ]
   },
   "recap.4": {
    "file": "recap.4.ogg",
@@ -21975,7 +22603,14 @@
     ]
    ],
    "seconds": 15.63,
-   "problems": []
+   "problems": [],
+   "takes": [
+    0,
+    0,
+    0,
+    0,
+    3
+   ]
   },
   "recap.5": {
    "file": "recap.5.ogg",
@@ -22217,7 +22852,17 @@
     ]
    ],
    "seconds": 22.22,
-   "problems": []
+   "problems": [],
+   "takes": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5
+   ]
   }
  }
 }
