@@ -66,8 +66,7 @@ DRONE_DISCLAIMER = (
     "Safety and law: drones can injure people, and lithium batteries can burn. This video cannot replace your own judgement. Read the "
     "safety section of each lab before you power anything. Rules and prices are as of December 2026 and for Germany. This is not legal "
     "advice: check the current rules where you live. No product shown is sponsored.")
-OWN = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b")      # the course itself
-SAME = re.compile(r"(§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
+SAME = re.compile(r"(constants table|§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
 
 
 def catalogue() -> dict[str, dict]:
@@ -109,19 +108,35 @@ def chapters(meta: dict) -> list[str]:
     return lines
 
 
+def own_source(part: str, lid: str) -> tuple[str, str] | None:
+    """What the video shows for our own material, and what it means. None: the part is not our own material."""
+    if m := re.match(r"m(\d\d)\.L(\d)\b", part):
+        return m[0], "Lecture of this course (m: module, L: lecture)"
+    for name, meaning in (("labs", "Lab instructions of this course, folder labs"),
+                          ("lesson", f"Written lesson of this lecture, folder lessons/{lid.split('.')[0]}"),
+                          ("hardware guide", "Guide of this course, hardware/drone.md"),
+                          ("buying guide", "Guide of this course, hardware/sourcing-germany.md")):
+        if re.match(name + r"\b", part):
+            return name, meaning
+    return None
+
+
 def sources(meta: dict) -> list[str]:
-    """Every source that the lecture cites, in full, in the order of the first use. Raises on a citation without an entry."""
+    """Every source of the lecture in the order of the first use: [the short name that the video shows], then the full
+    reference. Raises on a citation without an entry."""
     full = json.loads((ROOT / "tools" / "youtube-sources.json").read_text())
     keys = sorted(full, key=len, reverse=True)                  # "Chen et al. 2018" before "Chen et al."
-    out = []
+    names: dict[str, list[str]] = {}                            # full reference -> its short names in this video
     for cite in (c["cite"] for c in meta["sources"]):
         for part in filter(None, (x.strip() for x in cite.split(";"))):
             key = next((k for k in keys if re.match(re.escape(k) + r"(?!\w)", part)), None)
-            if key:
-                out.append(full[key])
-            elif not OWN.match(part) and not SAME.match(part):
+            hit = (key, full[key]) if key else own_source(part, meta["id"])
+            if hit:
+                short = names.setdefault(hit[1], [])
+                short += [hit[0]] if hit[0] not in short else []
+            elif not SAME.match(part):
                 raise SystemExit(f"{meta['id']}: the source '{part}' is not in tools/youtube-sources.json")
-    return list(dict.fromkeys(out))
+    return [" or ".join(f"[{n}]" for n in short) + f" {reference}" for reference, short in names.items()]
 
 
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
@@ -145,6 +160,11 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         practise = ("You learn the most when you write the code yourself. Each lecture has a short lesson and exercises, and the course "
                     f"checks your code at once:\n{COURSE}/tree/main/lessons/{folder}")
         last = "This is the last lecture of the course. The Drone GNC Lab on this channel uses the same methods on a real drone."
+    unnamed = any(SAME.match(x.strip()) for c in meta["sources"] for x in c["cite"].split(";"))
+    series = ("It has 42 lectures and this drone series. " if folder == "h01" else
+              "Engineers call this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 "
+              "lectures lead from the first rotation matrix to a complete simulated vehicle, and nine more videos bring the methods to a "
+              "small drone. ")
     parts = [
         f"{text['lead']}, explained step by step with animations.",     # the words that people search for come first
         text["about"],
@@ -152,23 +172,24 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         practise,
         f"Next in the playlist: {following}" if following else last,
         "Chapters\n" + "\n".join(chapters(meta)),
-        "About ADCS Academy\nThis channel teaches how a spacecraft knows where it points, and how it turns, flies and lands. Engineers call "
-        "this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 lectures lead from the "
-        "first rotation matrix to a complete simulated vehicle, and nine more videos bring the methods to a small drone. Lessons, "
-        f"exercises, exams, a textbook and apps are free and open source:\n{COURSE}",
-        "Sources\n" + "\n".join(f"- {x}" for x in sources(meta)) + "\nThe sources are also shown at the top right while the video runs.",
+        "About ADCS Academy\nThis channel teaches how a spacecraft knows where it points, and how it turns, flies and lands. "
+        f"{series}Lessons, exercises, exams, a textbook and apps are free and open source:\n{COURSE}",
+        "Sources\nThe short name at the top right of the video stands for:\n"
+        + "\n".join(f"- {x}" for x in sources(meta))
+        + "\nAfter the name, the video shows the place: § section, p. page, Ch. chapter, Eq. equation."
+        + (" A place without a name belongs to the source before it." if unnamed else ""),
         "Disclaimer\n" + (DRONE_DISCLAIMER + "\n" if folder == "h01" else "") + DISCLAIMER,
         "How this video was made\nThe narrator is an AI voice, modelled on the author's own voice with the author's consent. "
         "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
-        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
-        "Map outlines, where shown: Natural Earth.",
+        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet."
+        + ("" if folder == "h01" else " Map outlines, where shown: Natural Earth."),
         "Licence\nYou may share this video unchanged, with credit to ADCS Academy, and not for money (CC BY-NC-ND 4.0). "
-        "The code of the course has the MIT licence.",
+        "The course code has the MIT licence.",
         f"Questions and corrections are welcome in the comments or here:\n{COURSE}/issues",
     ]
     out = "\n\n".join(parts)
-    if len(out) > 5000 or re.search("[<>]", out):
-        raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
+    if len(out.encode()) > 5000 or re.search("[<>]", out):
+        raise SystemExit(f"{lid}: description too long ({len(out.encode())} bytes) or with < or >")
     return out
 
 

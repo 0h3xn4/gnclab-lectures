@@ -42,10 +42,14 @@ class TextTest(unittest.TestCase):
 
     def test_all_cited_sources_are_named_and_no_others(self):
         out = youtube.description("m01.L1", META, youtube.catalogue()["m01.L1"], None)
-        self.assertEqual(2, len(youtube.sources(META)))
+        self.assertEqual(4, len(youtube.sources(META)))
         self.assertIn("Markley", out)
         self.assertIn("Vallado", out)
         self.assertNotIn("Best Practices", out)
+        self.assertIn("\n- [M&C] F. L. Markley", out)              # the short name that the video shows, then the full source
+        self.assertIn("\n- [Vallado] D. A. Vallado", out)
+        self.assertIn("\n- [labs] Lab instructions", out)
+        self.assertIn("belongs to the source before it", out)
         self.assertNotIn("Next in the playlist", out)
 
     def test_the_last_lecture_and_the_last_drone_part_say_so(self):
@@ -54,7 +58,13 @@ class TextTest(unittest.TestCase):
 
     def test_the_longest_key_wins(self):
         cites = [{"cite": "Chen et al. 2018, p. 2; Chen et al., p. 1"}, {"cite": "§ 43 (2) LuftVG"}]
-        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x[:7] for x in youtube.sources({"id": "x", "sources": cites})])
+        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x.split("] ")[1][:7] for x in youtube.sources({"id": "x", "sources": cites})])
+
+    def test_two_short_names_of_one_source_share_a_line(self):
+        cites = [{"cite": "SciPy documentation, a"}, {"cite": "SciPy 1.18 documentation, b"}, {"cite": "m03.L1; m03.L2"}, {"cite": "SciPy documentation, c"}]
+        got = youtube.sources({"id": "m06.L3", "sources": cites})
+        self.assertEqual(["[SciPy documentation] or [SciPy 1.18 documentation] SciPy", "[m03.L1] or [m03.L2] Lecture of this course (m"],
+                         [x.split(":")[0] for x in got])
 
     def test_an_unknown_source_stops_the_build(self):
         with self.assertRaises(SystemExit):
