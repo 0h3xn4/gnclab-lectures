@@ -1,0 +1,12 @@
+# All reports go to the course repository, which has the forms.
+blank_issues_enabled: false
+contact_links:
+  - name: Mistake in the course or in a video
+    url: https://github.com/0h3xn4/adcs-gnc-self-study/issues/new?template=1-mistake.yml
+    about: Something in a lesson, video, check or exam is wrong or hard to understand.
+  - name: The app or the installation does not work
+    url: https://github.com/0h3xn4/adcs-gnc-self-study/issues/new?template=2-problem.yml
+    about: An installation problem, an error message, or an app that behaves in a wrong way.
+  - name: Question or idea
+    url: https://github.com/0h3xn4/adcs-gnc-self-study/issues/new?template=3-question.yml
+    about: Ask something about the course or the app, or suggest an improvement.
