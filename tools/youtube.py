@@ -25,7 +25,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COURSE = "https://github.com/0h3xn4/adcs-gnc-self-study"
+COURSE = "https://github.com/0h3xn4/adcs-academy"
 CHANNEL = "ADCS Academy"
 AI_NOTE = "Narrator: AI voice, modelled on the author's own voice"
 AI_SECONDS, END_SECONDS = 10, 20
