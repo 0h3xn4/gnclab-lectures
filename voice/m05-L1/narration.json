@@ -17111,157 +17111,168 @@
   "spin.5": {
    "file": "spin.5.ogg",
    "source": "copy",
-   "sha": "b789f6f77b0c",
-   "said": "At seven, the curve says one hundred and eighty degrees. At eight, it says eight hundred and thirty seven. So within one second, your satellite has turned around almost twice. And nobody has touched it.",
+   "sha": "17a53e492a24",
+   "said": "At seven, the curve says one hundred and eighty degrees. But at eight, the curve says eight hundred and thirty seven degrees. So within one second, your satellite has turned around almost twice. And nobody has touched it.",
    "words": [
     [
      0.0,
-     0.23
+     0.22
     ],
     [
-     0.19,
-     0.67
+     0.16,
+     0.6
     ],
     [
-     0.83,
-     0.97
+     0.54,
+     0.68
     ],
     [
-     0.97,
-     1.33
+     0.66,
+     1.04
     ],
     [
-     1.27,
-     1.55
+     0.98,
+     1.32
     ],
     [
-     1.55,
-     1.81
+     1.52,
+     1.8
     ],
     [
-     1.73,
-     2.01
+     1.78,
+     2.18
     ],
     [
-     1.95,
-     2.07
+     2.16,
+     2.28
     ],
     [
-     2.03,
-     2.29
+     2.26,
+     2.52
     ],
     [
-     2.25,
-     2.79
+     2.46,
+     2.96
     ],
     [
-     3.495,
-     3.715
+     3.59,
+     3.83
     ],
     [
-     3.775,
-     4.095
+     3.81,
+     4.03
     ],
     [
-     4.095,
-     4.315
+     4.07,
+     4.41
     ],
     [
-     4.235,
-     4.595
+     4.61,
+     4.75
     ],
     [
-     4.615,
-     4.895
+     4.73,
+     5.11
     ],
     [
-     4.895,
-     4.935
+     5.07,
+     5.41
     ],
     [
-     4.935,
-     4.955
+     5.71,
+     5.97
     ],
     [
-     4.955,
-     5.255
+     5.97,
+     6.49
     ],
     [
-     5.235,
-     5.655
+     6.41,
+     6.63
     ],
     [
-     6.295,
-     6.475
+     6.59,
+     6.95
     ],
     [
-     6.455,
-     6.775
+     6.91,
+     7.27
     ],
     [
-     6.735,
-     7.035
+     7.21,
+     7.67
     ],
     [
-     6.995,
-     7.595
+     8.335,
+     8.515
     ],
     [
-     7.735,
-     7.895
-    ],
-    [
-     7.895,
-     8.595
-    ],
-    [
-     8.595,
-     8.855
+     8.495,
+     8.875
     ],
     [
      8.855,
-     9.235
+     9.115
     ],
     [
-     9.155,
-     9.635
+     9.095,
+     9.595
     ],
     [
-     9.635,
-     10.015
+     9.835,
+     9.995
     ],
     [
-     9.935,
-     10.495
+     9.995,
+     10.595
     ],
     [
-     11.155,
-     11.355
+     10.555,
+     10.835
     ],
     [
-     11.335,
-     11.795
+     10.815,
+     11.135
     ],
     [
-     11.755,
-     11.995
+     11.055,
+     11.435
     ],
     [
-     11.975,
-     12.375
+     11.435,
+     11.815
     ],
     [
-     12.295,
-     12.555
+     11.775,
+     12.175
+    ],
+    [
+     12.7,
+     12.9
+    ],
+    [
+     12.84,
+     13.2
+    ],
+    [
+     13.16,
+     13.38
+    ],
+    [
+     13.34,
+     13.7
+    ],
+    [
+     13.62,
+     13.86
     ]
    ],
-   "seconds": 12.67,
+   "seconds": 13.91,
    "problems": [
-    "At seven, the curve says one hundred and eighty degrees. :: sounds 2.4: æ>- n>-",
-    "At eight, it says eight hundred and thirty seven. :: sounds 6.4: n>- ɪ>- æ>- n>-"
+    "At seven, the curve says one hundred and eighty degrees. :: sounds 2.4: æ>- n>-"
    ],
    "takes": [
-    0,
+    6,
     2,
     0,
     0
@@ -18437,8 +18448,8 @@
   "solve.3": {
    "file": "solve.3.ogg",
    "source": "copy",
-   "sha": "6fa33b4a9c57",
-   "said": "Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is six hundred and seventy two.",
+   "sha": "ae589813d9c2",
+   "said": "Let's put in our seven points. How many points are there? Seven. The sum of all times is twenty one. The sum of all times squared is ninety one. The sum of all angles is one hundred and sixty eight. And the sum of time times angle is the largest number here, six hundred and seventy two.",
    "words": [
     [
      0.01,
@@ -18521,142 +18532,156 @@
      8.52
     ],
     [
-     9.145,
-     9.285
+     9.15,
+     9.29
     ],
     [
-     9.245,
-     9.545
+     9.27,
+     9.59
     ],
     [
-     9.465,
-     9.685
+     9.53,
+     9.75
     ],
     [
-     9.665,
-     9.905
+     9.75,
+     9.97
     ],
     [
-     9.905,
-     10.245
+     9.97,
+     10.37
     ],
     [
-     10.185,
-     10.745
+     10.33,
+     10.89
     ],
     [
-     10.765,
-     10.945
+     10.91,
+     11.09
     ],
     [
-     10.905,
-     11.265
+     11.07,
+     11.45
     ],
     [
-     11.225,
-     11.525
+     11.41,
+     11.67
     ],
     [
-     12.225,
-     12.345
+     12.335,
+     12.455
     ],
     [
-     12.345,
-     12.685
+     12.455,
+     12.795
     ],
     [
-     12.665,
-     12.865
+     12.775,
+     12.975
     ],
     [
-     12.905,
-     13.125
+     13.015,
+     13.235
     ],
     [
-     13.125,
-     13.585
+     13.235,
+     13.695
     ],
     [
-     13.685,
-     13.865
+     13.795,
+     13.975
     ],
     [
-     13.825,
-     14.065
+     13.935,
+     14.175
     ],
     [
-     13.985,
-     14.365
+     14.095,
+     14.475
     ],
     [
-     14.285,
-     14.485
+     14.395,
+     14.595
     ],
     [
-     14.425,
-     14.845
+     14.535,
+     14.955
     ],
     [
-     14.885,
-     15.245
+     14.995,
+     15.355
     ],
     [
-     15.88,
-     16.08
+     15.99,
+     16.19
     ],
     [
-     16.0,
-     16.14
+     16.09,
+     16.23
     ],
     [
-     16.1,
-     16.4
+     16.19,
+     16.45
     ],
     [
-     16.32,
-     16.52
+     16.37,
+     16.55
     ],
     [
-     16.52,
-     16.52
+     16.51,
+     16.79
     ],
     [
-     16.52,
-     16.88
+     16.75,
+     17.07
     ],
     [
-     16.86,
-     17.2
+     17.07,
+     17.35
     ],
     [
-     17.48,
-     17.66
+     17.33,
+     17.53
     ],
     [
-     17.62,
-     17.94
+     17.49,
+     17.63
     ],
     [
-     17.9,
-     18.14
+     17.67,
+     18.19
     ],
     [
-     18.1,
-     18.22
+     18.13,
+     18.43
     ],
     [
-     18.14,
-     18.54
+     18.41,
+     18.61
     ],
     [
-     18.54,
-     18.72
+     19.37,
+     19.67
+    ],
+    [
+     19.59,
+     19.87
+    ],
+    [
+     19.81,
+     19.93
+    ],
+    [
+     19.87,
+     20.29
+    ],
+    [
+     20.27,
+     20.47
     ]
    ],
-   "seconds": 18.895,
-   "problems": [
-    "And the sum of time times angle is six hundred and seventy two. :: sounds 7.2: aɪ>- m>- z>- ɪ>- æ>- n>-"
-   ],
+   "seconds": 20.64,
+   "problems": [],
    "takes": [
     2,
     1,
@@ -18664,7 +18689,7 @@
     1,
     0,
     6,
-    0
+    7
    ]
   },
   "solve.4": {
