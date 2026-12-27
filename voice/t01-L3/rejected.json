@@ -1,1 +1,161 @@
-{}
+{
+ "Gyro A showed zero because it wasn't running at all.": [
+  4
+ ],
+ "The investigators found nothing broken on board.": [
+  0
+ ],
+ "The first one is about a simulator, and the second one is about the software on board.": [
+  0
+ ],
+ "We have no connection to the makers of Yamcs, and they haven't checked this lecture.": [
+  0
+ ],
+ "And I won't tell you that Yamcs would have saved SOHO, because nobody can know that.": [
+  5
+ ],
+ "What you see today, we have run ourselves, with version five point fourteen point three, and with a satellite that exists only in a computer.": [
+  0
+ ],
+ "Right after the door, a copy of the parcel goes into the archive, just as it came, still as bytes.": [
+  0
+ ],
+ "Gyro A is the reserve, and it's switched off, to save its life.": [
+  2
+ ],
+ "Yamcs doesn't calculate orbits, and it doesn't estimate attitudes.": [
+  2
+ ],
+ "And if we had read it the other way round?": [
+  2
+ ],
+ "Yamcs keeps both, and that's worth a lot when you search for a mistake.": [
+  5
+ ],
+ "It's called XTCE, and Yamcs stays very close to it.": [
+  0
+ ],
+ "So don't trust a dictionary, test it.": [
+  0,
+  1,
+  4
+ ],
+ "Yamcs follows it to the letter, also when it's wrong.": [
+  0
+ ],
+ "So Yamcs can compare the clock on board with the clock on the ground, again and again, and it draws a straight line through the pairs.": [
+  0
+ ],
+ "Now to our counter.": [
+  0
+ ],
+ "The counter has jumped, the old number is forty seven, the new number is fifty one.": [
+  0
+ ],
+ "If you've said four, you've counted the steps, not the pages in between.": [
+  0
+ ],
+ "Yamcs checks a value when it arrives.": [
+  1
+ ],
+ "A counter shows you gaps, a date of expiry shows you old values, and a quiet screen is not a healthy satellite.": [
+  1
+ ],
+ "Yamcs can calculate new parameters out of the ones that come in.": [
+  2
+ ],
+ "The computer on board calculates it, by adding up the rates of gyro B.": [
+  0
+ ],
+ "Feed it a case in which it has to ring, and do that again after each change.": [
+  0
+ ],
+ "We have a number for the error of a gyro.": [
+  2
+ ],
+ "Yamcs knows five such levels, from watch up to severe.": [
+  0
+ ],
+ "Should the alarm ring for it?": [
+  0
+ ],
+ "Gyro B comes back at the third packet, and Yamcs forgets the whole thing.": [
+  7
+ ],
+ "The value is back inside, and a human has seen it.": [
+  0
+ ],
+ "After SOHO, the investigators asked for something very similar.": [
+  0,
+  1
+ ],
+ "And a person with enough rights can still switch the check off.": [
+  1
+ ],
+ "It leaves, and Yamcs puts a green mark behind it.": [
+  3
+ ],
+ "Sent.": [
+  1
+ ],
+ "Yamcs knows such stages too.": [
+  3
+ ],
+ "Then we sent something that the satellite doesn't know, a command with the number ninety nine.": [
+  0
+ ],
+ "What does Yamcs write behind it, sent, or not sent?": [
+  2,
+  5,
+  0
+ ],
+ "Accepted never came, and after five seconds, it was red.": [
+  4
+ ],
+ "The proof that a command has worked always comes from above, in the telemetry.": [
+  4
+ ],
+ "Yamcs looks at the time and at the number of each packet.": [
+  0
+ ],
+ "Curves and tables are copies, they can be late, and they can be made again.": [
+  1
+ ],
+ "And the error of gyro B, small, in green.": [
+  7,
+  1,
+  2
+ ],
+ "Let me also say what Yamcs doesn't give you.": [
+  0
+ ],
+ "Sent isn't done.": [
+  0
+ ],
+ "In our normal numbers, that's one hundred and eighteen, and one.": [
+  0
+ ],
+ "One times two hundred and fifty six, plus one hundred and eighteen.": [
+  0
+ ],
+ "One hundred and eighteen times two hundred and fifty six, plus one.": [
+  5
+ ],
+ "In packet number three hundred and fifty two, after the twenty fourth byte.": [
+  3
+ ],
+ "One four hundredth.": [
+  0,
+  1
+ ],
+ "Yamcs writes a message at once.": [
+  0,
+  2
+ ],
+ "Sent is not the same as done.": [
+  0
+ ],
+ "The packet has the number three hundred and fifty two, and our entry comes after the twenty fourth byte.": [
+  8
+ ]
+}
