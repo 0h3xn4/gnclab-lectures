@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """YouTube versions of the lectures: video, thumbnail, subtitles, title and description.
 
-Usage: python3 tools/youtube.py build <media dir> <out dir> [ids ...]     # e.g. m01.L1 (default: all)
-       python3 tools/youtube.py texts <media dir> <out file>              # titles and descriptions of all lectures
+Usage: python3 tools/youtube.py build <course repo> <out dir> [ids ...]   # e.g. m01.L1 (default: all)
+       python3 tools/youtube.py texts <course repo> <out file>            # titles and descriptions of all lectures
        python3 tools/youtube.py brand <out dir>                           # channel picture and banner
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
-<media dir> holds mNN-LN.{mp4,vtt,json} as in the release "media". Needs ffmpeg, Pillow and the font
-Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube" with
-the videos, thumbnails and subtitles. The .json files of the videos are never published, so the
-titles and descriptions are not in the release: make them with "texts" where they are needed.
+<course repo> is a checkout of the course. "build" reads videos/mNN-LN.mp4 and .vtt there; both read the
+titles from the lecture scripts, and length, chapters and sources from gnclab/app/videos.txt. Needs
+ffmpeg, Pillow and the font Inter (package fonts-inter). The workflow youtube.yml runs it and fills the
+release "youtube" with the videos, thumbnails and subtitles. The titles and descriptions are not in the
+release: make them with "texts" where they are needed.
 
 What changes compared with the lecture in the app:
 - the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
@@ -27,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = "https://github.com/0h3xn4/adcs-academy"
@@ -111,7 +114,7 @@ def sources(meta: dict) -> list[str]:
     full = json.loads((ROOT / "tools" / "youtube-sources.json").read_text())
     keys = sorted(full, key=len, reverse=True)                  # "Chen et al. 2018" before "Chen et al."
     out = []
-    for cite in (c.get("cite") or "" for c in meta.get("citations", [])):
+    for cite in (c["cite"] for c in meta["sources"]):
         for part in filter(None, (x.strip() for x in cite.split(";"))):
             key = next((k for k in keys if re.match(re.escape(k) + r"(?!\w)", part)), None)
             if key:
@@ -319,21 +322,23 @@ def video(mp4: Path, duration: float, card: Path, note: Path, out: Path) -> dict
     return got
 
 
-def texts(media: Path) -> dict[str, dict]:
-    """Title and description of every lecture in <media dir>, and the title of the next one for the end card."""
+def details(course: Path) -> dict[str, dict]:
+    """Title, length, chapters and sources of every video of the course that has texts here, in the order of the course."""
+    titles, table = build_catalog.titles(course), build_catalog.table(course)
+    return {k: {"id": k, "title": titles[k], **table[k]} for k in catalogue() if k in table}
+
+
+def texts(course: Path) -> dict[str, dict]:
+    """Title and description of every video of the course, and the title of the next one for the end card."""
     entries = catalogue()
-    order, metas = list(entries), {}
-    for lid in order:
-        f = media / f"{lid.replace('.', '-')}.json"
-        if f.exists():
-            metas[lid] = json.loads(f.read_text())
+    order, metas = list(entries), details(course)
     out = {}
     for lid, meta in metas.items():
         after = order[order.index(lid) + 1] if lid != order[-1] else None
         if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
             after = None
         if after and after not in metas:
-            raise SystemExit(f"{lid}: {after} is missing in {media}, its title is needed for the end card")
+            raise SystemExit(f"{lid}: {after} is missing in the course, its title is needed for the end card")
         following = metas[after]["title"] if after else None
         title = video_title(lid, meta["title"])
         if len(title) > 100:
@@ -343,12 +348,12 @@ def texts(media: Path) -> dict[str, dict]:
     return out
 
 
-def build(media: Path, out: Path, ids: list[str]) -> None:
-    entries, info = catalogue(), texts(media)
+def build(course: Path, out: Path, ids: list[str]) -> None:
+    entries, metas, info, media = catalogue(), details(course), texts(course), course / "videos"
     out.mkdir(parents=True, exist_ok=True)
     for lid in ids or list(info):
         name = lid.replace(".", "-")
-        meta = json.loads((media / f"{name}.json").read_text())
+        meta = metas[lid]
         (out / f"{name}.vtt").write_text(clean_vtt((media / f"{name}.vtt").read_text()))
         thumbnail(lid, entries[lid], meta, media / f"{name}.mp4", out / f"{name}.jpg")
         with tempfile.TemporaryDirectory() as d:

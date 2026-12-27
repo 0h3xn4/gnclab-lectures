@@ -102,7 +102,7 @@ Workflows (standard GitHub runners are free in a public repository):
   course repository copies the .apk to its latest release (its workflow
   `android-app.yml`, hourly and after each release).
 - **youtube** (by hand; input `lectures`: `all` or ids): makes the YouTube
-  versions from the `media` release with `tools/youtube.py` and stores them in
+  versions from the videos in the course repository with `tools/youtube.py` and stores them in
   the release `youtube`: louder sound, a note that the narrator is an AI voice,
   an end card, a thumbnail and subtitles. It uploads nothing to YouTube. The
   titles and descriptions come from `tools/youtube.py texts`: with every source

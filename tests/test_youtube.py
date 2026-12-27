@@ -1,5 +1,4 @@
 """Tests for tools/youtube.py: the limits that YouTube sets, and our own rules (needs neither ffmpeg nor Pillow)."""
-import json
 import sys
 import tempfile
 import unittest
@@ -11,7 +10,7 @@ import youtube  # noqa: E402
 
 META = {"id": "m01.L1", "title": "Frames", "duration": 600.0,
         "chapters": [{"title": "Opening", "start": 0.4}, {"title": "1 · One", "start": 60.9}, {"title": "Recap", "start": 500.0}],
-        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "§2.2, p. 3; m01.L1; labs, Module 3"}]}
+        "sources": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "§2.2, p. 3; m01.L1; labs, Module 3"}]}
 
 
 class TextTest(unittest.TestCase):
@@ -55,11 +54,11 @@ class TextTest(unittest.TestCase):
 
     def test_the_longest_key_wins(self):
         cites = [{"cite": "Chen et al. 2018, p. 2; Chen et al., p. 1"}, {"cite": "§ 43 (2) LuftVG"}]
-        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x[:7] for x in youtube.sources({"id": "x", "citations": cites})])
+        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x[:7] for x in youtube.sources({"id": "x", "sources": cites})])
 
     def test_an_unknown_source_stops_the_build(self):
         with self.assertRaises(SystemExit):
-            youtube.sources({"id": "x", "citations": [{"cite": "Nobody 1999, p. 3"}]})
+            youtube.sources({"id": "x", "sources": [{"cite": "Nobody 1999, p. 3"}]})
 
     def test_angle_brackets_are_refused(self):
         with self.assertRaises(SystemExit):
@@ -90,17 +89,25 @@ class SubtitleTest(unittest.TestCase):
 
 
 class TextsTest(unittest.TestCase):
-    def test_texts_of_a_folder(self):
+    def test_texts_of_a_course(self):
         with tempfile.TemporaryDirectory() as d:
+            course, table = Path(d), ""
+            (course / "lectures" / "m10").mkdir(parents=True)
+            (course / "gnclab" / "app").mkdir(parents=True)
             for lid, title in (("m10.L3", "Code"), ("m10.L4", "Tests")):
-                (Path(d) / f"{lid.replace('.', '-')}.json").write_text(json.dumps({**META, "id": lid, "title": title}))
-            got = youtube.texts(Path(d))
+                (course / "lectures" / "m10" / f"{lid[4:]}.script.md").write_text(f"# {lid} {title}\n")
+                table += f"\n{lid} 600.0 1 blob script\n  chapter 0.0 A\n  chapter 60.9 B\n  chapter 500.0 C\n  source 5.0 M&C §2.1\n"
+            videos = course / "gnclab" / "app" / "videos.txt"
+            videos.write_text("# The videos\n" + table)
+            got = youtube.texts(course)
             self.assertEqual(["Tests", None], [got[k]["next"] for k in ("m10.L3", "m10.L4")])
             self.assertIn("Next in the playlist: Tests | Spacecraft ADCS & GNC Course 10.4", got["m10.L3"]["description"])
             self.assertEqual(620.0, got["m10.L4"]["duration"])
-            (Path(d) / "m10-L4.json").unlink()
+            self.assertIn("0:00 Introduction\n1:00 B\n8:20 C\n", got["m10.L4"]["description"])
+            self.assertIn("Markley", got["m10.L4"]["description"])
+            videos.write_text(table.split("\nm10.L4")[0])
             with self.assertRaises(SystemExit):
-                youtube.texts(Path(d))
+                youtube.texts(course)
 
 
 class PlanTest(unittest.TestCase):
