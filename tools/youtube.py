@@ -2,17 +2,21 @@
 """YouTube versions of the lectures: video, thumbnail, subtitles, title and description.
 
 Usage: python3 tools/youtube.py build <media dir> <out dir> [ids ...]     # e.g. m01.L1 (default: all)
+       python3 tools/youtube.py texts <media dir> <out file>              # titles and descriptions of all lectures
        python3 tools/youtube.py brand <out dir>                           # channel picture and banner
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
 <media dir> holds mNN-LN.{mp4,vtt,json} as in the release "media". Needs ffmpeg, Pillow and the font
-Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube".
+Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube" with
+the videos, thumbnails and subtitles. The .json files of the videos are never published, so the
+titles and descriptions are not in the release: make them with "texts" where they are needed.
 
 What changes compared with the lecture in the app:
 - the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
 - the first seconds say that the narrator is an AI voice (EU AI Act, Art. 50, asks for the
   disclosure at the first exposure at the latest);
-- 20 seconds are added at the end: the address of the course, and room for YouTube's end screen.
+- 20 seconds are added at the end: the address of the course, the disclaimer, and room for YouTube's
+  end screen.
 The lecture starts at 0:00, so chapter and subtitle times stay the same.
 """
 from __future__ import annotations
@@ -25,7 +29,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COURSE = "https://github.com/0h3xn4/adcs-gnc-self-study"
+COURSE = "https://github.com/0h3xn4/adcs-academy"
 CHANNEL = "ADCS Academy"
 AI_NOTE = "Narrator: AI voice, modelled on the author's own voice"
 AI_SECONDS, END_SECONDS = 10, 20
@@ -33,12 +37,18 @@ LOUDNESS, PEAK_DB = -16.0, -1.5                    # LUFS and dBTP
 FONTS = Path("/usr/share/fonts/opentype/inter")
 NAVY, WHITE, GREY, YELLOW, BLUE = "#0A192D", "#FFFFFF", "#AEB8C6", "#F9D56E", "#7FD1FF"
 
-BOOKS = {      # citation key -> the source in full. All others are in the claims table of the lecture.
-    "M&C": "F. L. Markley, J. L. Crassidis: Fundamentals of Spacecraft Attitude Determination and Control, Springer 2014",
-    "Vallado": "D. A. Vallado: Fundamentals of Astrodynamics and Applications, 4th ed., Microcosm Press 2013",
-    "FBS": "K. J. Åström, R. M. Murray: Feedback Systems, 2nd ed., Princeton University Press",
-    "NFBP": "J. R. Carpenter, C. N. D'Souza (eds.): Navigation Filter Best Practices, NASA/TP-2018-219822",
-}
+SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
+DISCLAIMER = (
+    "Disclaimer: this video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
+    "basis for decisions about real hardware, flights or safety. You use it at your own risk; liability is excluded as far as the law "
+    "allows. The authors, publishers, agencies and companies named here have not checked, approved or endorsed this video, and "
+    "ADCS Academy is not connected with them. Names and trademarks belong to their owners.")
+DRONE_DISCLAIMER = (
+    "Safety and law: drones can injure people, and lithium batteries can burn. This video cannot replace your own judgement. Read the "
+    "safety section of each lab before you power anything. Rules and prices are as of December 2026 and for Germany. This is not legal "
+    "advice: check the current rules where you live. No product shown is sponsored.")
+OWN = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b")      # the course itself
+SAME = re.compile(r"(§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
 
 
 def catalogue() -> dict[str, dict]:
@@ -80,28 +90,41 @@ def chapters(meta: dict) -> list[str]:
     return lines
 
 
+def sources(meta: dict) -> list[str]:
+    """Every source that the lecture cites, in full, in the order of the first use. Raises on a citation without an entry."""
+    full = json.loads((ROOT / "tools" / "youtube-sources.json").read_text())
+    keys = sorted(full, key=len, reverse=True)                  # "Chen et al. 2018" before "Chen et al."
+    out = []
+    for cite in (c.get("cite") or "" for c in meta.get("citations", [])):
+        for part in filter(None, (x.strip() for x in cite.split(";"))):
+            key = next((k for k in keys if re.match(re.escape(k) + r"(?!\w)", part)), None)
+            if key:
+                out.append(full[key])
+            elif not OWN.match(part) and not SAME.match(part):
+                raise SystemExit(f"{meta['id']}: the source '{part}' is not in tools/youtube-sources.json")
+    return list(dict.fromkeys(out))
+
+
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     folder = lid.split(".")[0]
-    cites = " ".join(c["cite"] for c in meta.get("citations", []) if c.get("cite"))
-    books = [f"- {full}" for key, full in BOOKS.items() if re.search(rf"(?<![\w&]){re.escape(key)}(?!\w)", cites)]
-    drone = lid[0] == "h"
     parts = [
         text["about"],
         "Learn by doing: lessons, exercises that check your own code, drills, exams, a textbook and apps, "
         f"free and open source:\n{COURSE}",
         "Chapters\n" + "\n".join(chapters(meta)),
-        "Sources\n" + "\n".join([*books, f"- All sources of this video, claim by claim: {COURSE}/tree/main/lectures/{folder}"]),
+        "Sources of this video\n" + "\n".join(f"- {x}" for x in sources(meta))
+        + f"\nWhich claim comes from which page: {COURSE}/tree/main/lectures/{folder}",
+        *([DRONE_DISCLAIMER] if lid[0] == "h" else []),
+        DISCLAIMER,
+        "How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent. "
+        "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
+        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
+        "Map outlines, where shown: Natural Earth.\nFound an error? Please open an issue in the course repository.",
+        "Licence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, not for money). "
+        "The code of the course has the MIT licence.\nLegal notice (Impressum): see the description of this channel.",
     ]
-    if drone:
-        parts.append("Safety: this video cannot replace your own judgement. Read the safety section of each lab before you "
-                     "power anything. Rules and prices are as of December 2026 and for Germany. This is not legal advice: "
-                     "check the current rules where you live.")
     if following:
-        parts.append(f"Next video: {following}")
-    parts.append("How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent "
-                 "(Chatterbox Turbo). Scripts and animations were made with the help of AI and checked against the sources. "
-                 "All pictures are drawn by our own code (Manim). Found an error? Please open an issue in the "
-                 "course repository.\nLegal notice (Impressum): see the description of this channel.")
+        parts.insert(3, f"Next video: {following}")
     out = "\n\n".join(parts)
     if len(out) > 5000 or re.search("[<>]", out):
         raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
@@ -157,11 +180,10 @@ def frame_at(mp4: Path, seconds: float):
 def thumbnail(lid: str, text: dict, meta: dict, mp4: Path, out: Path) -> None:
     """1280 x 720: big words on the left, a picture from the lecture on the right."""
     from PIL import Image, ImageDraw
-    passage, *box = text["thumb"]                              # passage id, then the part of the 1920 x 1080 frame
-    end = next((n["end"] for n in meta["narration"] if n["id"] == passage), None)
-    if end is None:
-        raise SystemExit(f"{lid}: the passage {passage} of the thumbnail does not exist any more")
-    frame = frame_at(mp4, end - .2)
+    second, *box = text["thumb"]                               # when in the lecture, then the part of the 1920 x 1080 frame
+    if second >= meta["duration"]:
+        raise SystemExit(f"{lid}: the thumbnail is at {second} s, after the end of the lecture")
+    frame = frame_at(mp4, second)
     part = frame.crop(box)
     scale = min(660 / part.width, 640 / part.height)
     part = part.resize((round(part.width * scale), round(part.height * scale)), Image.LANCZOS)
@@ -213,8 +235,9 @@ def end_card(out: Path, following: str | None) -> None:
     for i, line in enumerate(("Write the code. It is checked at once.", "Free course, open source:")):
         d.text((120, 490 + 62 * i), line, font=font(42), fill=WHITE, anchor="lm")
     d.text((120, 640), COURSE.removeprefix("https://"), font=font(42, "SemiBold"), fill=BLUE, anchor="lm")
-    for i, line in enumerate((AI_NOTE, "Sources: in the description")):
-        d.text((120, 900 + 48 * i), line, font=font(30), fill=GREY, anchor="lm")
+    small = [AI_NOTE, "Sources: on screen and in the description. Licence: CC BY-NC-ND 4.0", *wrap(d, SHORT_DISCLAIMER, font(30), 1000)]
+    for i, line in enumerate(small):
+        d.text((120, 1010 - 44 * (len(small) - 1 - i)), line, font=font(30), fill=GREY, anchor="lm")
     if following:
         d.text((1480, 250), "Next", font=font(44, "SemiBold"), fill=GREY, anchor="mm")
         lines = wrap(d, following, font(48, "Bold"), 640)
@@ -258,38 +281,44 @@ def video(mp4: Path, duration: float, card: Path, note: Path, out: Path) -> dict
     return got
 
 
-def build(media: Path, out: Path, ids: list[str]) -> None:
-    texts = catalogue()
-    order = list(texts)
-    out.mkdir(parents=True, exist_ok=True)
-    titles = {}
+def texts(media: Path) -> dict[str, dict]:
+    """Title and description of every lecture in <media dir>, and the title of the next one for the end card."""
+    entries = catalogue()
+    order, metas = list(entries), {}
     for lid in order:
         f = media / f"{lid.replace('.', '-')}.json"
         if f.exists():
-            titles[lid] = json.loads(f.read_text())["title"]
-    for lid in ids or order:
-        name = lid.replace(".", "-")
-        meta, text = json.loads((media / f"{name}.json").read_text()), texts[lid]
+            metas[lid] = json.loads(f.read_text())
+    out = {}
+    for lid, meta in metas.items():
         after = order[order.index(lid) + 1] if lid != order[-1] else None
         if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
             after = None
-        if after and after not in titles:
+        if after and after not in metas:
             raise SystemExit(f"{lid}: {after} is missing in {media}, its title is needed for the end card")
+        following = metas[after]["title"] if after else None
         title = video_title(lid, meta["title"])
         if len(title) > 100:
             raise SystemExit(f"{lid}: title longer than 100 characters")
-        info = {"id": lid, "title": title, "module": text["module"]["title"],
-                "description": description(lid, meta, text, video_title(after, titles[after]) if after else None),
-                "source_blob": meta.get("source_blob"), "lecture_duration": meta["duration"]}
+        out[lid] = {"id": lid, "title": title, "duration": meta["duration"] + END_SECONDS, "next": following,
+                    "description": description(lid, meta, entries[lid], video_title(after, following) if after else None)}
+    return out
+
+
+def build(media: Path, out: Path, ids: list[str]) -> None:
+    entries, info = catalogue(), texts(media)
+    out.mkdir(parents=True, exist_ok=True)
+    for lid in ids or list(info):
+        name = lid.replace(".", "-")
+        meta = json.loads((media / f"{name}.json").read_text())
         (out / f"{name}.vtt").write_text(clean_vtt((media / f"{name}.vtt").read_text()))
-        thumbnail(lid, text, meta, media / f"{name}.mp4", out / f"{name}.jpg")
+        thumbnail(lid, entries[lid], meta, media / f"{name}.mp4", out / f"{name}.jpg")
         with tempfile.TemporaryDirectory() as d:
             card, note = Path(d) / "card.png", Path(d) / "note.png"
-            end_card(card, titles[after] if after else None)
+            end_card(card, info[lid]["next"])
             note_picture(note)
-            info.update(video(media / f"{name}.mp4", meta["duration"], card, note, out / f"{name}.mp4"))
-        (out / f"{name}.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
-        print(f"{lid}: {info['duration']} s, {info['lufs']} LUFS, peak {info['peak']} dB, "
+            got = video(media / f"{name}.mp4", meta["duration"], card, note, out / f"{name}.mp4")
+        print(f"{lid}: {got['duration']} s, {got['lufs']} LUFS, peak {got['peak']} dB, "
               f"{(out / f'{name}.mp4').stat().st_size / 1e6:.0f} MB", flush=True)
 
 
@@ -332,6 +361,8 @@ def main(argv: list[str]) -> int:
         brand(Path(argv[1]))
     elif argv[:1] == ["plan"] and len(argv) == 2:
         print("groups=" + json.dumps(plan(argv[1])))
+    elif argv[:1] == ["texts"] and len(argv) == 3:
+        Path(argv[2]).write_text(json.dumps(list(texts(Path(argv[1])).values()), indent=1, ensure_ascii=False) + "\n")
     elif argv[:1] == ["build"] and len(argv) >= 3:
         build(Path(argv[1]), Path(argv[2]), argv[3:])
     else:
