@@ -1,6 +1,7 @@
 """Tests for tools/youtube.py: the limits that YouTube sets, and our own rules (needs neither ffmpeg nor Pillow)."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -67,6 +68,20 @@ class SubtitleTest(unittest.TestCase):
     def test_overlapping_cues_are_cut(self):
         got = youtube.clean_vtt("WEBVTT\n\n00:00:01.000 --> 00:00:03.050\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n")
         self.assertEqual("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n", got)
+
+
+class TextsTest(unittest.TestCase):
+    def test_texts_of_a_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            for lid, title in (("m10.L3", "Code"), ("m10.L4", "Tests")):
+                (Path(d) / f"{lid.replace('.', '-')}.json").write_text(json.dumps({**META, "id": lid, "title": title}))
+            got = youtube.texts(Path(d))
+            self.assertEqual(["Tests", None], [got[k]["next"] for k in ("m10.L3", "m10.L4")])
+            self.assertIn("Next video: Tests | Spacecraft ADCS & GNC Course 10.4", got["m10.L3"]["description"])
+            self.assertEqual(620.0, got["m10.L4"]["duration"])
+            (Path(d) / "m10-L4.json").unlink()
+            with self.assertRaises(SystemExit):
+                youtube.texts(Path(d))
 
 
 class PlanTest(unittest.TestCase):

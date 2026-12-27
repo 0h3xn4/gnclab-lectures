@@ -2,11 +2,14 @@
 """YouTube versions of the lectures: video, thumbnail, subtitles, title and description.
 
 Usage: python3 tools/youtube.py build <media dir> <out dir> [ids ...]     # e.g. m01.L1 (default: all)
+       python3 tools/youtube.py texts <media dir> <out file>              # titles and descriptions of all lectures
        python3 tools/youtube.py brand <out dir>                           # channel picture and banner
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
 <media dir> holds mNN-LN.{mp4,vtt,json} as in the release "media". Needs ffmpeg, Pillow and the font
-Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube".
+Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube" with
+the videos, thumbnails and subtitles. The .json files of the videos are never published, so the
+titles and descriptions are not in the release: make them with "texts" where they are needed.
 
 What changes compared with the lecture in the app:
 - the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
@@ -258,38 +261,44 @@ def video(mp4: Path, duration: float, card: Path, note: Path, out: Path) -> dict
     return got
 
 
-def build(media: Path, out: Path, ids: list[str]) -> None:
-    texts = catalogue()
-    order = list(texts)
-    out.mkdir(parents=True, exist_ok=True)
-    titles = {}
+def texts(media: Path) -> dict[str, dict]:
+    """Title and description of every lecture in <media dir>, and the title of the next one for the end card."""
+    entries = catalogue()
+    order, metas = list(entries), {}
     for lid in order:
         f = media / f"{lid.replace('.', '-')}.json"
         if f.exists():
-            titles[lid] = json.loads(f.read_text())["title"]
-    for lid in ids or order:
-        name = lid.replace(".", "-")
-        meta, text = json.loads((media / f"{name}.json").read_text()), texts[lid]
+            metas[lid] = json.loads(f.read_text())
+    out = {}
+    for lid, meta in metas.items():
         after = order[order.index(lid) + 1] if lid != order[-1] else None
         if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
             after = None
-        if after and after not in titles:
+        if after and after not in metas:
             raise SystemExit(f"{lid}: {after} is missing in {media}, its title is needed for the end card")
+        following = metas[after]["title"] if after else None
         title = video_title(lid, meta["title"])
         if len(title) > 100:
             raise SystemExit(f"{lid}: title longer than 100 characters")
-        info = {"id": lid, "title": title, "module": text["module"]["title"],
-                "description": description(lid, meta, text, video_title(after, titles[after]) if after else None),
-                "source_blob": meta.get("source_blob"), "lecture_duration": meta["duration"]}
+        out[lid] = {"id": lid, "title": title, "duration": meta["duration"] + END_SECONDS, "next": following,
+                    "description": description(lid, meta, entries[lid], video_title(after, following) if after else None)}
+    return out
+
+
+def build(media: Path, out: Path, ids: list[str]) -> None:
+    entries, info = catalogue(), texts(media)
+    out.mkdir(parents=True, exist_ok=True)
+    for lid in ids or list(info):
+        name = lid.replace(".", "-")
+        meta = json.loads((media / f"{name}.json").read_text())
         (out / f"{name}.vtt").write_text(clean_vtt((media / f"{name}.vtt").read_text()))
-        thumbnail(lid, text, meta, media / f"{name}.mp4", out / f"{name}.jpg")
+        thumbnail(lid, entries[lid], meta, media / f"{name}.mp4", out / f"{name}.jpg")
         with tempfile.TemporaryDirectory() as d:
             card, note = Path(d) / "card.png", Path(d) / "note.png"
-            end_card(card, titles[after] if after else None)
+            end_card(card, info[lid]["next"])
             note_picture(note)
-            info.update(video(media / f"{name}.mp4", meta["duration"], card, note, out / f"{name}.mp4"))
-        (out / f"{name}.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
-        print(f"{lid}: {info['duration']} s, {info['lufs']} LUFS, peak {info['peak']} dB, "
+            got = video(media / f"{name}.mp4", meta["duration"], card, note, out / f"{name}.mp4")
+        print(f"{lid}: {got['duration']} s, {got['lufs']} LUFS, peak {got['peak']} dB, "
               f"{(out / f'{name}.mp4').stat().st_size / 1e6:.0f} MB", flush=True)
 
 
@@ -332,6 +341,8 @@ def main(argv: list[str]) -> int:
         brand(Path(argv[1]))
     elif argv[:1] == ["plan"] and len(argv) == 2:
         print("groups=" + json.dumps(plan(argv[1])))
+    elif argv[:1] == ["texts"] and len(argv) == 3:
+        Path(argv[2]).write_text(json.dumps(list(texts(Path(argv[1])).values()), indent=1, ensure_ascii=False) + "\n")
     elif argv[:1] == ["build"] and len(argv) >= 3:
         build(Path(argv[1]), Path(argv[2]), argv[3:])
     else:

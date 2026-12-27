@@ -1,6 +1,7 @@
 name: youtube
 # Makes the YouTube versions of lectures from the "media" release and stores them as assets of the
-# release "youtube": mNN-LN.mp4, .jpg (thumbnail), .vtt (subtitles) and .json (title, description).
+# release "youtube": mNN-LN.mp4, .jpg (thumbnail) and .vtt (subtitles). No .json file is published:
+# titles and descriptions come from "tools/youtube.py texts".
 # It never uploads anything to YouTube. What changes, and why: tools/youtube.py.
 on:
   workflow_dispatch:
@@ -29,7 +30,12 @@ jobs:
       - name: Make sure the release exists
         run: |
           gh release view youtube >/dev/null 2>&1 || gh release create youtube --title "YouTube versions" --latest=false \
-            --notes "The lectures as they are uploaded to YouTube: video, thumbnail, subtitles, title and description. Written by the youtube workflow. For the lectures themselves use the release media."
+            --notes "The lectures as they are uploaded to YouTube: video, thumbnail, and subtitles. Written by the youtube workflow. For the lectures themselves use the release media."
+      - name: Remove .json files that older runs stored
+        run: |
+          for f in $(gh release view youtube --json assets --jq '.assets[].name | select(endswith(".json"))'); do
+            gh release delete-asset youtube "$f" --yes
+          done
       - id: plan
         env:
           WANTED: ${{ inputs.lectures }}

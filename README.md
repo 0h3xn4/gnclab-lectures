@@ -99,8 +99,8 @@ Workflows (standard GitHub runners are free in a public repository):
 - **youtube** (by hand; input `lectures`: `all` or ids): makes the YouTube
   versions from the `media` release with `tools/youtube.py` and stores them in
   the release `youtube`: louder sound, a note that the narrator is an AI voice,
-  an end card, a thumbnail, subtitles, and a title and a description with
-  chapters. It uploads nothing to YouTube. Texts and thumbnail pictures are in
+  an end card, a thumbnail and subtitles. It uploads nothing to YouTube. The
+  titles and descriptions come from `tools/youtube.py texts`. Texts and thumbnail pictures are in
   `tools/youtube.json`: when a lecture changes, check its entry there.
 - **check** (pull requests): syntax, JSON, tool tests.
 
