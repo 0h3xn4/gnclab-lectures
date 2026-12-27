@@ -86,7 +86,7 @@ export const skip = (token) => call("skip_problem", token);
 export const workedRound = (lessonId, round, seed = null) => call("worked_round", lessonId, round, seed);
 export const workedCheck = (token, n, text) => call("worked_check", token, n, text);
 export const derive = (id, expr) => call("check_derivation", id, expr);
-// Module exams (gnclab.exam): the answers stay in Python until examFinish.
+// Module exams (adcs_academy.exam): the answers stay in Python until examFinish.
 export const examStart = (moduleId, state, seed = null) => call("exam_start", moduleId, JSON.stringify(state), seed);
 export const examAnswer = (token, n, text) => call("exam_answer", token, n, text);
 export const examFinish = (token) => call("exam_finish", token);

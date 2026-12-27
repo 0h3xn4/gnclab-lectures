@@ -20,6 +20,8 @@ jobs:
           for f in tools/*.cjs tools/katex/*.cjs; do node --check "$f" || exit 1; done
       - name: JSON files parse
         run: for f in site/*.json site/*.webmanifest; do python3 -m json.tool "$f" >/dev/null || exit 1; done
+      - name: A progress file from before the new name loads
+        run: node tests/test_backup.mjs
       - name: Tool tests
         run: |
           pip install "markdown==3.11.4"

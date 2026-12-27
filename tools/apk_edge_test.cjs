@@ -14,7 +14,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   for (let i = 0; i < 30 && !wsUrl; i++) {
     try {
       const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
-      wsUrl = pages.find((x) => x.type === "page" && x.url.includes("gnclab.local"))?.webSocketDebuggerUrl;
+      wsUrl = pages.find((x) => x.type === "page" && x.url.includes("adcs-academy.local"))?.webSocketDebuggerUrl;
     } catch { /* not up yet */ }
     if (!wsUrl) await sleep(2000);
   }

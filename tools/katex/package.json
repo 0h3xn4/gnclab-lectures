@@ -1,5 +1,5 @@
 {
-  "name": "gnclab-app-build",
+  "name": "adcs-academy-app-build",
   "private": true,
   "description": "Build-time maths rendering for the app's lesson pages.",
   "dependencies": {

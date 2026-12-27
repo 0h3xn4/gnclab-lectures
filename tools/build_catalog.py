@@ -4,7 +4,7 @@
 Usage: python3 tools/build_catalog.py <site dir> <course repo>
 
 The course repository holds the videos and subtitles (videos/mNN-LN.mp4, .vtt), the posters
-(gnclab/app/static/posters/) and videos.txt with length, chapters and sources of each video.
+(adcs_academy/app/static/posters/) and videos.txt with length, chapters and sources of each video.
 They are copied to <site dir>/mNN/LN.*; modules.json must be in <site dir> already.
 """
 import json
@@ -25,9 +25,9 @@ def titles(course: Path) -> dict[str, str]:
 
 
 def table(course: Path) -> dict[str, dict]:
-    """gnclab/app/videos.txt of the course (format: gnclab/app/lectures.py)."""
+    """adcs_academy/app/videos.txt of the course (format: adcs_academy/app/lectures.py)."""
     out: dict[str, dict] = {}
-    for line in (course / "gnclab" / "app" / "videos.txt").read_text(encoding="utf-8").splitlines():
+    for line in (course / "adcs_academy" / "app" / "videos.txt").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         if line.startswith("  "):
@@ -53,7 +53,7 @@ def build(site: Path, course: Path) -> dict:
             m, les = lid.split(".")
             (site / m).mkdir(exist_ok=True)
             files = {"video": course / "videos" / f"{m}-{les}.mp4", "subtitles": course / "videos" / f"{m}-{les}.vtt",
-                     "poster": course / "gnclab" / "app" / "static" / "posters" / f"{m}-{les}.jpg"}
+                     "poster": course / "adcs_academy" / "app" / "static" / "posters" / f"{m}-{les}.jpg"}
             paths = {}
             for key, src in files.items():
                 paths[key] = f"{m}/{les}{src.suffix}"

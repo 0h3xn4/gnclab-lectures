@@ -14,7 +14,7 @@ async function connect() {
   for (let i = 0; i < 30; i++) {
     try {
       const pages = await (await fetch("http://127.0.0.1:9222/json")).json();
-      const p = pages.find((x) => x.type === "page" && x.url.includes(process.env.GNCLAB_PAGE_MATCH || "gnclab.local"));
+      const p = pages.find((x) => x.type === "page" && x.url.includes(process.env.ADCS_ACADEMY_PAGE_MATCH || "adcs-academy.local"));
       if (p) return p.webSocketDebuggerUrl;
     } catch { /* not up yet */ }
     await sleep(2000);
@@ -173,7 +173,7 @@ async function connect() {
   await run(`const box = document.querySelector(".derive-item"); box.scrollIntoView();
     box.querySelector("input").value = "phi + 12345"; box.querySelector("button").click(); return true;`);
   await until(`/Not equal|Could not read/.test(document.querySelector(".derive-item").innerText)`, 60000);
-  const tries = await run(`const s = JSON.parse(localStorage.getItem("gnclab:state")); return Object.values(s.derivations).reduce((a, d) => a + d.tries, 0);`);
+  const tries = await run(`const s = JSON.parse(localStorage.getItem("adcs-academy:state")); return Object.values(s.derivations).reduce((a, d) => a + d.tries, 0);`);
   if (tries !== 1) fail(`derivation try not recorded (${tries})`);
   shot("4-derive");
 
@@ -197,12 +197,12 @@ async function connect() {
 
   // Code exercise: the M01 L1 grader runs on the stub (every check fails: not implemented),
   // and the result is recorded.
-  await run(`localStorage.removeItem("gnclab:code"); location.hash = "#code/m01/L1"; return true;`);
+  await run(`localStorage.removeItem("adcs-academy:code"); location.hash = "#code/m01/L1"; return true;`);
   await until(`document.querySelector("textarea.code-editor") && document.querySelector("textarea.code-editor").value.includes("def skew")`);
   await run(`[...document.querySelectorAll("button")].find((b) => b.textContent === "Check L1").click(); return true;`);
   await until(`document.querySelector(".results")`, 600000);
   const graded = await run(`const t = document.querySelector(".results").innerText;
-    const s = JSON.parse(localStorage.getItem("gnclab:state")).lessons["m01.L1"];
+    const s = JSON.parse(localStorage.getItem("adcs-academy:state")).lessons["m01.L1"];
     return { head: t.split("\\n")[0], notImplemented: /not implemented yet/.test(t), grader: s && s.grader };`);
   console.log("grader m01.L1 on the stub:", JSON.stringify(graded));
   if (!/^0 of \d+ checks pass/.test(graded.head) || !graded.notImplemented) fail(`grader did not run as expected: ${graded.head}`);
@@ -217,7 +217,7 @@ async function connect() {
 
   // A check run that never ends (UX audit AUX-07): from 1 s a busy line with the time so
   // far, from 10 s a Stop button that ends it.
-  await run(`localStorage.setItem("gnclab:code", JSON.stringify({ m01: { text: "while True:\\n    pass\\n", t: 1 } }));
+  await run(`localStorage.setItem("adcs-academy:code", JSON.stringify({ m01: { text: "while True:\\n    pass\\n", t: 1 } }));
     location.hash = "#m01"; return true;`);
   await sleep(500);
   await run(`location.hash = "#code/m01/L1"; return true;`);
@@ -238,7 +238,7 @@ async function connect() {
   await until(`document.querySelector("textarea.code-editor")?.value.includes("def skew") && ${byText("Undo: bring back my code")}`);
   await run(`${byText("Undo: bring back my code")}.click(); return true;`);
   await until(`/while True/.test(document.querySelector("textarea.code-editor")?.value || "") && !${byText("Undo: bring back my code")}`);
-  await run(`localStorage.removeItem("gnclab:code"); localStorage.removeItem("gnclab:undo-code"); return true;`);
+  await run(`localStorage.removeItem("adcs-academy:code"); localStorage.removeItem("adcs-academy:undo-code"); return true;`);
   console.log("start again and undo: ok");
 
   // A grader that needs python-control (M07 L1) loads it.
@@ -360,12 +360,12 @@ async function connect() {
   console.log(`layout: checked ${11 + pages.length} screens`);
 
   // Light and dark (UX audit AUX-09): the page follows the phone's dark-theme setting at
-  // once, without a restart (uiMode is in configChanges; the app calls gnclabScheme).
+  // once, without a restart (uiMode is in configChanges; the app calls academyScheme).
   const night0 = /yes/.test(execSync("adb shell cmd uimode night").toString()) ? "yes" : "no";
   for (const [mode, scheme, bg] of [["yes", "dark", "rgb(17, 19, 24)"], ["no", "light", "rgb(243, 244, 249)"]]) {
     execSync(`adb shell cmd uimode night ${mode}`);
     await sleep(2500);                    // same page: a restart would break this connection
-    const got = await run(`return [typeof GnclabSystem, document.documentElement.dataset.scheme, getComputedStyle(document.body).backgroundColor];`);
+    const got = await run(`return [typeof AcademySystem, document.documentElement.dataset.scheme, getComputedStyle(document.body).backgroundColor];`);
     if (got[0] !== "object" || got[1] !== scheme || got[2] !== bg) fail(`night mode ${mode}: page shows ${JSON.stringify(got)}, wanted ${scheme} ${bg}`);
     shot(`9-scheme-${scheme}`);
   }
@@ -417,7 +417,7 @@ async function connect() {
   // they end it (the safe choice has the focus; Back with the question open keeps the exam);
   // after a restart it resumes on the same question.
   const btn = (t, scope = "") => `[...document.querySelectorAll("${scope} button")].find((b) => b.textContent === ${JSON.stringify(t)})`;
-  await run(`localStorage.removeItem("gnclab:exam-run"); location.hash = "#exam/m01"; return true;`);
+  await run(`localStorage.removeItem("adcs-academy:exam-run"); location.hash = "#exam/m01"; return true;`);
   await until(btn("Start the exam"));
   await run(`${btn("Start the exam")}.click(); return true;`);
   await until(`document.querySelector(".drill .prompt")`, 120000);
@@ -445,10 +445,10 @@ async function connect() {
   await run(`document.getElementById("back").click(); return true;`);
   await until(`document.querySelector("dialog.confirm[open]")`);
   await run(`${btn("Stop the exam", "dialog.confirm")}.click(); return true;`);
-  await until(`location.hash === "#exams" && !localStorage.getItem("gnclab:exam-run")`);
+  await until(`location.hash === "#exams" && !localStorage.getItem("adcs-academy:exam-run")`);
   console.log("exam guard and resume: ok");
 
-  // Module exam (the course's gnclab.exam): mark the first statement set all true, then
+  // Module exam (the course's adcs_academy.exam): mark the first statement set all true, then
   // "I don't know" to the end; the report names the gaps and the score is recorded.
   await run(`location.hash = "#exam/m01"; return true;`);
   await until(`[...document.querySelectorAll("button")].some((b) => b.textContent === "Start the exam")`);
@@ -469,7 +469,7 @@ async function connect() {
     await sleep(700);
   }
   await until(`document.querySelector("table.report")`, 120000);
-  const ex = await run(`const s = JSON.parse(localStorage.getItem("gnclab:state"));
+  const ex = await run(`const s = JSON.parse(localStorage.getItem("adcs-academy:state"));
     return { rows: document.querySelectorAll("table.report tbody tr").length, head: document.querySelector("#view h2").textContent, exams: s.exams };`);
   console.log("exam m01:", JSON.stringify(ex), "statement set marked:", marked);
   const score = Number((/Score ([0-9.]+)/.exec(ex.head) || [])[1]);

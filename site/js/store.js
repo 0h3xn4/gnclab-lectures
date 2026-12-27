@@ -1,22 +1,22 @@
 // Progress on this device. Two parts in localStorage:
-// - "gnclab:progress": lecture watch progress {lectureId: {pos, done, t}} (unchanged from the
+// - "adcs-academy:progress": lecture watch progress {lectureId: {pos, done, t}} (unchanged from the
 //   lectures app, so existing progress stays);
-// - "gnclab:state": course progress in the shape of gnclab's progress/state.json (format 2):
+// - "adcs-academy:state": course progress in the shape of the course's progress/state.json (format 2):
 //   concepts (Leitner boxes), lessons (read, grader runs), derivations, interview, exams.
-//   So the file can move between the app and `gnclab` on a computer.
+//   So the file can move between the app and `adcs-academy` on a computer.
 import { today, addDays } from "./util.js";
 
-const WATCH_KEY = "gnclab:progress";
-const STATE_KEY = "gnclab:state";
-export const INTERVALS = [0, 1, 3, 7, 16, 35, 80];   // days per Leitner box, as gnclab/state.py
+const WATCH_KEY = "adcs-academy:progress";
+const STATE_KEY = "adcs-academy:state";
+export const INTERVALS = [0, 1, 3, 7, 16, 35, 80];   // days per Leitner box, as adcs_academy/state.py
 export const PASS_MARK = 7.0;
-// Exam kinds that open the next module, as gnclab/state.py GATE_KINDS: "exam" (the offline
-// module exam, here and `gnclab exam`), "oral" (optional /examine in Claude Code on a
+// Exam kinds that open the next module, as adcs_academy/state.py GATE_KINDS: "exam" (the offline
+// module exam, here and `adcs-academy exam`), "oral" (optional /examine in Claude Code on a
 // computer), "written" (this app's exam before version 0.15 of the course; passes stay).
 export const GATE_KINDS = ["exam", "oral", "written"];
 export const STATE_VERSION = 2;
 // A concept is "learned" when it was answered correctly again on a review day, a day or more
-// after the first correct answer: Leitner box 2 or higher (as LEARNED_BOX in gnclab/progress.py).
+// after the first correct answer: Leitner box 2 or higher (as LEARNED_BOX in adcs_academy/progress.py).
 export const LEARNED_BOX = 2;
 
 const read = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
@@ -55,7 +55,7 @@ export function setRead(id, on) {
   });
 }
 
-// One drill answer: the Leitner rule of gnclab/state.py record_concept.
+// One drill answer: the Leitner rule of adcs_academy/state.py record_concept.
 // detail goes into the event log only (DID-23): source, kind, given, seconds.
 export function recordConcept(cid, correct, day = today(), detail = {}) {
   let boxBefore = 0, wasDue = true;
@@ -79,9 +79,9 @@ export function recordConcept(cid, correct, day = today(), detail = {}) {
 }
 
 // ---------- event log (DID-23): answers, attempts, time, review results ----------
-// "gnclab:log": a list of events like gnclab's progress/log.jsonl, newest last, at most
+// "adcs-academy:log": a list of events like the course's progress/log.jsonl, newest last, at most
 // LOG_MAX (the oldest go first). It is in the backup file.
-export const LOG_KEY = "gnclab:log";
+export const LOG_KEY = "adcs-academy:log";
 export const LOG_MAX = 5000;
 export function readLog() {
   try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
@@ -97,7 +97,7 @@ export function dueConcepts(day = today()) {
   return Object.entries(c).filter(([, e]) => e.due <= day).sort((a, b) => (a[1].due < b[1].due ? -1 : 1)).map(([id]) => id);
 }
 
-// Spaced review of derivations (DID-10), the same rule as gnclab.state.record_derivation:
+// Spaced review of derivations (DID-10), the same rule as adcs_academy.state.record_derivation:
 // a solved derivation gets a box and a due date; a wrong try after it was solved, or a
 // missed exam question, sets it back to box 1. Old entries (no box) wait for the next try.
 export function recordDerivation(id, correct, day = today()) {
@@ -147,14 +147,14 @@ export const examPassed = (module, state = load()) => gateExams(module, state).s
 
 // Where the learner is in each lesson: {lessonId: {k, n, title, off, t}}: the k-th of n
 // parts (headings) and the scroll offset after its heading.
-const POS_KEY = "gnclab:pos";
+const POS_KEY = "adcs-academy:pos";
 export const pos = {
   get(id) { return read(POS_KEY, {})[id] || null; },
   set(id, p) { const all = read(POS_KEY, {}); all[id] = { ...p, t: Date.now() }; write(POS_KEY, all); },
 };
 
 // The learner's code, one file per module: {moduleId: {text, t}}.
-const CODE_KEY = "gnclab:code";
+const CODE_KEY = "adcs-academy:code";
 export const code = {
   get(mid) { return read(CODE_KEY, {})[mid]?.text ?? null; },
   set(mid, text) { const all = read(CODE_KEY, {}); all[mid] = { text, t: Date.now() }; write(CODE_KEY, all); },
@@ -163,14 +163,14 @@ export const code = {
 
 // The code that "Start again from the stub" replaced, per module, for Undo. Kept until the next
 // start again of that module or the undo. Not in the progress file.
-const CODE_UNDO_KEY = "gnclab:undo-code";
+const CODE_UNDO_KEY = "adcs-academy:undo-code";
 export const codeUndo = {
   get(mid) { return read(CODE_UNDO_KEY, {})[mid] ?? null; },
   set(mid, text) { const all = read(CODE_UNDO_KEY, {}); all[mid] = { text, at: Date.now() }; write(CODE_UNDO_KEY, all); },
   clear(mid) { const all = read(CODE_UNDO_KEY, {}); delete all[mid]; write(CODE_UNDO_KEY, all); },
 };
 
-// ---------- weekly goal (DID-19), the same field as gnclab's state.json "goal" ----------
+// ---------- weekly goal (DID-19), the same field as the course's state.json "goal" ----------
 export function getGoal(state = load()) { return state.goal?.minutes_per_week || 0; }
 export function setGoal(minutes) {
   change((s) => { if (minutes > 0) s.goal = { minutes_per_week: Math.round(minutes), set: today() }; else delete s.goal; });
@@ -198,7 +198,7 @@ export function goalText(state = load()) {
   return `This week: ${done} of ${goal} min practised. ${done >= goal ? "Goal reached." : `${goal - done} min to go.`}`;
 }
 
-// ---------- reflection notes (DID-21), the same field as gnclab's state.json "reflections" ----------
+// ---------- reflection notes (DID-21), the same field as the course's state.json "reflections" ----------
 export function saveReflection(lessonId, text) {
   const t = String(text || "").trim().slice(0, 2000);
   change((s) => {

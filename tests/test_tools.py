@@ -17,11 +17,11 @@ def fake_video(course: Path, lid: str, title: str, script="abc"):
     """A finished video in the course repository."""
     mod, les = lid.split(".")
     for path, data in ((f"videos/{mod}-{les}.mp4", b"\0" * 1000), (f"videos/{mod}-{les}.vtt", b"WEBVTT\n"),
-                       (f"gnclab/app/static/posters/{mod}-{les}.jpg", b"jpg"),
+                       (f"adcs_academy/app/static/posters/{mod}-{les}.jpg", b"jpg"),
                        (f"lectures/{mod}/{les}_x.script.md", f"# {lid} {title}\n## a | b\n".encode())):
         (course / path).parent.mkdir(parents=True, exist_ok=True)
         (course / path).write_bytes(data)
-    with open(course / "gnclab" / "app" / "videos.txt", "a", encoding="utf-8") as f:
+    with open(course / "adcs_academy" / "app" / "videos.txt", "a", encoding="utf-8") as f:
         f.write(f"# comment\n\n{lid} 600.0 1000 0123 {script}\n  chapter 0.0 Intro\n  chapter 60.0 Main: part 2\n"
                 "  source 10.0 M&C §2.1\n  source 30.0 Vallado §3\n")
 
@@ -83,7 +83,7 @@ class PlanTest(unittest.TestCase):
 
     def done(self, scripts):
         """The finished videos of the course, with the hash of the script that each was made from."""
-        path = self.course / "gnclab" / "app" / "videos.txt"
+        path = self.course / "adcs_academy" / "app" / "videos.txt"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("".join(f"{lid} 600.0 1000 0123 {h}\n" for lid, h in scripts.items()))
 
@@ -173,13 +173,13 @@ class CourseBundleTest(unittest.TestCase):
             "# M01 · L3 — Quaternions", "", "**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `x`", "",
             "**After this lesson you can:**", "", "1. Build $q$.", "", "---", "",
             "## Read", "", "Text with $A(q)$.", "",
-            "```python", "from gnclab import try_it", 'try_it("m01.quat-def", "m01.quat-product")   # quick check', "```", "",
-            "## See it", "", "```python", "%matplotlib inline", "from gnclab.viz import double_cover", "double_cover()", "```", "",
+            "```python", "from adcs_academy import try_it", 'try_it("m01.quat-def", "m01.quat-product")   # quick check', "```", "",
+            "## See it", "", "```python", "%matplotlib inline", "from adcs_academy.viz import double_cover", "double_cover()", "```", "",
             "## See it — with your own code", "", "```python", "from workspace import m01_attitude as att", "```", "",
-            "## Do it", "", "```python", "from gnclab import check", 'check("m01.L3")', "```", "",
-            "## Derive it (paper first)", "", "**D4.** Expand.", "", "```python", "from gnclab import derive",
+            "## Do it", "", "```python", "from adcs_academy import check", 'check("m01.L3")', "```", "",
+            "## Derive it (paper first)", "", "**D4.** Expand.", "", "```python", "from adcs_academy import derive",
             'derive("m01.D4", "...")', "```", "", "```python", 'derive("m01.D5", "...")', "```", "",
-            "## Drill it", "", "`gnclab drill m01.L3` in a terminal.", "",
+            "## Drill it", "", "`adcs-academy drill m01.L3` in a terminal.", "",
         ])
         ran = []
 
@@ -189,7 +189,7 @@ class CourseBundleTest(unittest.TestCase):
         math = []
         page, info = self.bc.lesson_page(L, md, run, math, "course/m01/")
         self.assertEqual(info["work"], "90–120 min")
-        self.assertEqual(ran, [["from gnclab.viz import double_cover\ndouble_cover()"]])
+        self.assertEqual(ran, [["from adcs_academy.viz import double_cover\ndouble_cover()"]])
         # the size is reserved before the lazy figure loads, so the page does not jump
         self.assertIn('<img src="course/m01/L3-1.png" alt="Figure" width="480" height="300" loading="lazy">', page)
         self.assertIn("This cell runs your own code", page)
@@ -197,7 +197,7 @@ class CourseBundleTest(unittest.TestCase):
             self.assertEqual(page.count(f'data-hook="{kind}"'), 1, kind)
         self.assertIn('data-hook="try" data-lesson="m01.L3" data-concepts="m01.quat-def,m01.quat-product"', page)
         self.assertNotIn("try_it", page)
-        self.assertNotIn("gnclab drill", page)
+        self.assertNotIn("adcs-academy drill", page)
         self.assertNotIn("%matplotlib", page)
         self.assertNotIn("<h1", page)
         self.assertNotIn("**Read:**", page)
@@ -224,17 +224,17 @@ class PngSizeTest(unittest.TestCase):
 
 class WorkedExampleTest(unittest.TestCase):
     """Worked examples (DID-06): the page hook and the bridge (needs the course with
-    gnclab.worked installed; skipped otherwise)."""
+    adcs_academy.worked installed; skipped otherwise)."""
 
     @classmethod
     def setUpClass(cls):
         try:
-            import gnclab.worked  # noqa: F401
+            import adcs_academy.worked  # noqa: F401
         except ImportError as e:
-            raise unittest.SkipTest(f"course with gnclab.worked not installed: {e}")
+            raise unittest.SkipTest(f"course with adcs_academy.worked not installed: {e}")
         sys.path.insert(0, str(ROOT / "tools" / "pyapp"))
-        import gnclab_app
-        cls.app = gnclab_app
+        import academy_app
+        cls.app = academy_app
         try:
             import build_course
         except ImportError as e:      # markdown missing
@@ -278,21 +278,21 @@ class WorkedExampleTest(unittest.TestCase):
 
 
 class ExamBridgeTest(unittest.TestCase):
-    """tools/pyapp/gnclab_app.py exam_*: the app's bridge to gnclab.exam (needs the course
+    """tools/pyapp/academy_app.py exam_*: the app's bridge to adcs_academy.exam (needs the course
     installed, e.g. `pip install -e <course>`; skipped otherwise)."""
 
     @classmethod
     def setUpClass(cls):
         try:
-            import gnclab.exam  # noqa: F401
+            import adcs_academy.exam  # noqa: F401
         except ImportError as e:
-            raise unittest.SkipTest(f"course with gnclab.exam not installed: {e}")
+            raise unittest.SkipTest(f"course with adcs_academy.exam not installed: {e}")
         sys.path.insert(0, str(ROOT / "tools" / "pyapp"))
-        import gnclab_app
-        cls.app = gnclab_app
+        import academy_app
+        cls.app = academy_app
 
-    def test_questions_hold_no_answers_and_scoring_matches_gnclab(self):
-        from gnclab import exam
+    def test_questions_hold_no_answers_and_scoring_matches_the_course(self):
+        from adcs_academy import exam
         app = self.app
         started = app.exam_start("m01", json.dumps({"concepts": {}}), 7)
         self.assertEqual(len(started["questions"]), 10)
@@ -304,7 +304,7 @@ class ExamBridgeTest(unittest.TestCase):
         self.assertEqual([q.public() for q in mirror], started["questions"])
         for q in mirror:
             if q.kind == "derive":
-                from gnclab import content
+                from adcs_academy import content
                 self.assertNotIn(content.derivation(q.id).target, text)
         tok = started["token"]
         self.assertIn("error", app.exam_answer(tok, 1, ""))            # unreadable: asked again
@@ -313,7 +313,7 @@ class ExamBridgeTest(unittest.TestCase):
             if q.kind == "check":
                 good = "".join("T" if t else "F" for t in q._secret)
             elif q.kind == "derive":
-                from gnclab import content
+                from adcs_academy import content
                 good = content.derivation(q.id).target
             else:
                 import numpy as np
