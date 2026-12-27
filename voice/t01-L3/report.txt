@@ -1,0 +1,31 @@
+road.7: That should sound familiar. :: sounds 1.3: ɪ>-
+road.8: On the ground runs the real Yamcs. :: sounds 1.4: m>ŋ
+packet.7: One byte for the mode. :: sounds 1.3: ->ɑ
+packet.8: In our normal numbers, that's one hundred and eighteen, and one. :: sounds 3.4: ɚ>- æ>- n>-
+packet.11: One times two hundred and fifty six, plus one hundred and eighteen. :: hiccup at 1.52s (60 ms)
+packet.11: One times two hundred and fifty six, plus one hundred and eighteen. :: sounds 5.8: ɪ>- n>- ɪ>- n>-
+packet.12: One hundred and eighteen times two hundred and fifty six, plus one. :: sounds 5.1: ɪ>ɚ ɪ>- æ>- n>ɚ
+dict.3: In packet number three hundred and fifty two, after the twenty fourth byte. :: hiccup at 2.12s (70 ms)
+dict.3: One four hundredth. :: sounds 2.0: d>-*
+dict.10: The database is an agreement, written down for a computer. :: sounds 3.3: eɪ>æ ->ə ->ɑ
+time.4: For a real mission, that's not good enough. :: sounds 1.4: f>v
+time.5: Yamcs writes a message at once. :: sounds 1.3: k>p
+time.11: Yamcs has an answer to that, but you have to ask for it. :: sounds 1.9: ->ɛ
+time.12: Yamcs checks a value when it arrives. :: sounds 2.3: k>p ->ə
+time.12: If nothing arrives, nothing is checked. :: sounds 1.3: ->ə
+witness.1: A says zero, and B says zero point nine three five. :: sounds 1.8: ə>eɪ
+witness.6: What's left, we call the error of the gyro. :: sounds 2.0: ɛ>i*
+witness.11: Our watchman ran, the error of gyro A was zero, and everything was green. :: sounds 3.7: ɚ>- ->ə oʊ>l
+limits.1: We have a number for the error of a gyro. :: sounds 1.3: ->ɑ
+limits.3: Gyro A has the errors minus zero point two one, minus zero point six one and minus zero point eight one. :: sounds 4.4: z>- oʊ>-
+limits.6: One alarm, for the right gyro. :: sounds 1.3: ->ɑ
+limits.7: For a gyro that's fine. :: sounds 1.3: ->ɑ
+limits.9: Imagine that nobody had pressed the button. :: sounds 1.6: ->ə
+command.3: Gyro A wasn't ready, so the command wasn't sent. :: sounds 2.0: ->ə ->ə
+command.4: Yamcs didn't have this idea. :: sounds 2.0: æ>a ->ə
+command.6: In our case, the first mark came after a few thousandths of a second. :: sounds 3.4: θ>-* s>z*
+archive.2: Not at the end, where they arrived. :: sounds 1.7: ɛ>-
+archive.2: In the middle, where they were written. :: sounds 1.7: ->ə
+archive.4: There's our counter for the second time. :: sounds 1.3: ->ɑ
+recap.5: The two bytes after gyro B are the angle, in hundredths of a degree. :: sounds 2.0: θ>-*
+recap.5: Then take the two bytes after that, the wheel, in thousandths. :: sounds 4.0: ð>- θ>-* s>z*
