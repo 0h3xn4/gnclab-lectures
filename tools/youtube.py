@@ -121,7 +121,7 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
         "Map outlines, where shown: Natural Earth.\nFound an error? Please open an issue in the course repository.",
         "Licence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, not for money). "
-        "The code of the course has the MIT licence.\nLegal notice (Impressum): see the description of this channel.",
+        "The code of the course has the MIT licence.",
     ]
     if following:
         parts.insert(3, f"Next video: {following}")

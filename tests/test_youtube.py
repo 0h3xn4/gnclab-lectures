@@ -32,7 +32,7 @@ class TextTest(unittest.TestCase):
             out = youtube.description(lid, long_meta, t, "y" * 100)
             self.assertLessEqual(len(out), 5000)
             self.assertIn("AI voice", out)
-            self.assertIn("Impressum", out)
+            self.assertNotIn("Impressum", out)
             self.assertIn("CC BY-NC-ND 4.0", out)
             self.assertIn("without any warranty", out)
             self.assertIn("not checked, approved or endorsed", out)
