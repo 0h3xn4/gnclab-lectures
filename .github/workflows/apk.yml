@@ -3,7 +3,7 @@ name: apk
 # course inside (offline .apk), tests it on an emulator, and attaches it to the
 # "app" release as ADCS-Academy.apk, with app-info.json (app version, and the
 # course release it was built from).
-# The course (lessons, drills, graders) comes from 0h3xn4/adcs-gnc-self-study.
+# The course (lessons, drills, graders) comes from 0h3xn4/adcs-academy.
 # The course repository attaches the same .apk to its own releases (its workflow
 # android-app.yml copies it from here; no token needed, this repository is public).
 # Hourly (schedule), this workflow checks whether the course has a newer release
@@ -42,7 +42,7 @@ defaults:
 
 env:
   GH_TOKEN: ${{ github.token }}
-  COURSE_REPO: 0h3xn4/adcs-gnc-self-study
+  COURSE_REPO: 0h3xn4/adcs-academy
 
 jobs:
   plan:

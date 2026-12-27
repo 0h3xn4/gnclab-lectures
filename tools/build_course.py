@@ -3,7 +3,7 @@
 
 Usage: python3 tools/build_course.py <course repo> <site dir> [--no-cells]
 
-Reads the course (adcs-gnc-self-study: gnclab/content, lessons/, projects/)
+Reads the course (adcs-academy: gnclab/content, lessons/, projects/)
 and writes into <site dir>/course/:
 
 - course.json: modules, lessons, concepts, derivation prompts, projects;

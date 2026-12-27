@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install everything that renders gnclab lectures (Ubuntu, CI or a cloud machine).
-# Usage: tools/setup-render.sh <path to adcs-gnc-self-study checkout> [--no-voice]
+# Usage: tools/setup-render.sh <path to adcs-academy checkout> [--no-voice]
 #   --no-voice: the narration comes from a narration pack, so no voice model is installed.
 # Afterwards: source <course>/lectures/build/render.env
 set -euo pipefail
