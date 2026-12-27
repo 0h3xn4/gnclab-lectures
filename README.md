@@ -59,19 +59,18 @@ The lecture scripts live in the public course repository
 | --- | --- |
 | App (HTML, CSS, JS modules in `site/js/`, icons, module list) | `site/` |
 | Course bundle (`course/course.json`, lesson pages, figures) | built into the .apk by `tools/build_course.py` from the course repository |
-| Rendered files (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.json`) | assets of the release `media` |
+| Finished videos, subtitles, posters, chapters and sources | in the course repository (`videos/`, `gnclab/app/videos.txt`); the .apk build takes them from there |
+| Output of a render (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.video.txt`) | assets of the release `media` |
 | Catalogue `lectures.json` | built into the .apk by `tools/build_catalog.py` |
 | Android wrapper (WebView, in-app file server with byte ranges for seeking) | `android/` |
 | Logo and app icons (adaptive Android icon, web icons, header logo) | drawn by `tools/make_icons.py --png` (edit the script, not the files) |
 
-Videos are kept as release assets, not in git, so the repository stays small
-when lectures are rendered again.
+A render writes to the release `media`. When the video is final, it goes into the
+course repository with `lectures/pipeline/add_video.py` and a pull request there.
+Learners and the app get it from the course repository.
 
-Learners get the videos from the course repository: its workflow `videos.yml`
-copies every new version from the release `media` into the course release
-[Lecture videos](https://github.com/0h3xn4/adcs-academy/releases/tag/videos)
-(every few hours, or by hand right after a render). Keep the release `media`:
-the renderer writes there, and desktop apps up to 0.26.0 read it.
+The renderer also writes a `.json` file with the whole narration and its check
+results. It is never published: no workflow may upload it.
 
 Workflows (standard GitHub runners are free in a public repository):
 
@@ -91,7 +90,7 @@ Workflows (standard GitHub runners are free in a public repository):
   and on pull requests): checks out the course repository (input
   `course_ref`, default `main`), builds the course bundle (lesson Markdown to
   HTML, maths rendered with KaTeX at build time, "See it" figures run with
-  matplotlib), puts `site/`, the course and the `media` release into the APK
+  matplotlib), puts `site/`, the course and its videos into the APK
   assets, builds a release and a debug
   .apk, installs the debug one on an Android emulator and checks list,
   playback, seeking, subtitles, the page layout, the landscape player and

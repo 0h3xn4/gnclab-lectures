@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Choose the lectures that the render workflow renders.
 
-Usage: python3 tools/plan_renders.py <course checkout> <selection> <published dir>
+Usage: python3 tools/plan_renders.py <course checkout> <selection>
 
 <selection>: "new-or-changed" (default), "all", or ids such as "m07.L1 m09"
 (a module id selects all its lectures).
-<published dir>: the mNN-LN.json files of the "media" release (may be empty).
-A lecture is "changed" when the hash of its source differs from the "source_blob"
-stored at its last render. The source is the scene file (.py) and, for a lecture
+A lecture is "changed" when the hash of its source differs from the one that the
+course stores with the finished video (gnclab/app/videos.txt). The source is the scene file (.py) and, for a lecture
 that follows a script, also the script file (.script.md).
 Prints GitHub step outputs: matrix=<json list> and any=true|false.
 """
@@ -16,6 +15,8 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+from build_catalog import table
 
 
 def blob(course: Path, rel: str) -> str:
@@ -37,14 +38,14 @@ def lectures(course: Path) -> list[dict]:
 
 
 def main() -> int:
-    course, selection, published = Path(sys.argv[1]), sys.argv[2].strip() or "new-or-changed", Path(sys.argv[3])
+    course, selection = Path(sys.argv[1]), sys.argv[2].strip() or "new-or-changed"
+    done = {lid: v["script"] for lid, v in table(course).items()}
     todo = []
     for lec in lectures(course):
         if selection == "all":
             pick = True
         elif selection == "new-or-changed":
-            meta = published / f"{lec['asset']}.json"
-            pick = not meta.exists() or json.loads(meta.read_text()).get("source_blob") != lec["blob"]
+            pick = done.get(lec["id"]) != lec["blob"]
         else:
             words = selection.replace(",", " ").split()
             pick = lec["id"] in words or lec["id"].split(".")[0] in words

@@ -1,39 +1,68 @@
 #!/usr/bin/env python3
-"""Build lectures.json, the app's catalogue, from the render output.
+"""Put the videos of the course into the app and build lectures.json, the app's catalogue.
 
-Usage: python3 tools/build_catalog.py <site dir>
+Usage: python3 tools/build_catalog.py <site dir> <course repo>
 
-<site dir> holds mNN/LN.{mp4,vtt,jpg,json} as written by
-`python -m gnclab.lecture_anim ... --out <site dir>` and modules.json.
-Only fields that the app shows are copied: no narration text, no QA data.
+The course repository holds the videos and subtitles (videos/mNN-LN.mp4, .vtt), the posters
+(gnclab/app/static/posters/) and videos.txt with length, chapters and sources of each video.
+They are copied to <site dir>/mNN/LN.*; modules.json must be in <site dir> already.
 """
 import json
 import re
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 
-def build(site: Path) -> dict:
+def titles(course: Path) -> dict[str, str]:
+    """Lecture id -> title, from the first line of each lecture script."""
+    out = {}
+    for script in (course / "lectures").glob("[mh][0-9][0-9]/L*.script.md"):
+        m = re.match(r"# ([mh]\d\d\.L\d+) (.+)", script.read_text(encoding="utf-8"))
+        out[m[1]] = m[2].strip()
+    return out
+
+
+def table(course: Path) -> dict[str, dict]:
+    """gnclab/app/videos.txt of the course (format: gnclab/app/lectures.py)."""
+    out: dict[str, dict] = {}
+    for line in (course / "gnclab" / "app" / "videos.txt").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("  "):
+            kind, time, text = line.strip().split(" ", 2)
+            if kind == "chapter":
+                out[lid]["chapters"].append({"title": text, "start": float(time)})
+            else:
+                out[lid]["sources"].append({"time": float(time), "cite": text})
+        else:
+            lid, duration = line.split()[:2]
+            out[lid] = {"duration": float(duration), "script": line.split()[4], "chapters": [], "sources": []}
+    return out
+
+
+def build(site: Path, course: Path) -> dict:
     modules = json.loads((site / "modules.json").read_text())
+    names, videos = titles(course), table(course)
     out = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "modules": []}
     for mod in modules:
         lectures = []
-        for meta_file in sorted((site / mod["id"]).glob("L*.json"), key=lambda p: int(re.sub(r"\D", "", p.stem))):
-            meta = json.loads(meta_file.read_text())
-            if not (site / meta["video"]).exists():
-                print(f"skip {meta_file}: video missing", file=sys.stderr)
-                continue
-            seen, sources = set(), []
-            for c in meta.get("citations", []):
-                if c["cite"] not in seen:
-                    seen.add(c["cite"])
-                    sources.append({"time": c["time"], "cite": c["cite"]})
+        ids = sorted((lid for lid in videos if lid.startswith(mod["id"] + ".")), key=lambda x: int(x.split(".L")[1]))
+        for lid in ids:
+            m, les = lid.split(".")
+            (site / m).mkdir(exist_ok=True)
+            files = {"video": course / "videos" / f"{m}-{les}.mp4", "subtitles": course / "videos" / f"{m}-{les}.vtt",
+                     "poster": course / "gnclab" / "app" / "static" / "posters" / f"{m}-{les}.jpg"}
+            paths = {}
+            for key, src in files.items():
+                paths[key] = f"{m}/{les}{src.suffix}"
+                shutil.copyfile(src, site / paths[key])
+            v = videos[lid]
             lectures.append({
-                "id": meta["id"], "n": int(meta["id"].split(".L")[1]), "title": meta["title"],
-                "duration": meta["duration"], "size_bytes": (site / meta["video"]).stat().st_size,
-                "video": meta["video"], "subtitles": meta["subtitles"], "poster": meta["poster"],
-                "chapters": meta.get("chapters", []), "sources": sources,
+                "id": lid, "n": int(les[1:]), "title": names[lid], "duration": v["duration"],
+                "size_bytes": files["video"].stat().st_size, **paths,
+                "chapters": v["chapters"], "sources": v["sources"],
             })
         out["modules"].append({**mod, "lectures": lectures})
     return out
@@ -41,7 +70,7 @@ def build(site: Path) -> dict:
 
 def main() -> int:
     site = Path(sys.argv[1])
-    cat = build(site)
+    cat = build(site, Path(sys.argv[2]))
     (site / "lectures.json").write_text(json.dumps(cat, indent=1, ensure_ascii=False) + "\n")
     n = sum(len(m["lectures"]) for m in cat["modules"])
     size = sum(lec["size_bytes"] for m in cat["modules"] for lec in m["lectures"])
