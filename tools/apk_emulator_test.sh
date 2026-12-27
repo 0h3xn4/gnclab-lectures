@@ -6,9 +6,9 @@ APK=$1; OUT=$2; TEST=${3:-tools/apk_smoke_test.cjs}
 mkdir -p "$OUT"
 adb wait-for-device
 timeout 900 adb install -r -t "$APK"
-adb shell am start -W -n net.gnclab.lectures/.MainActivity
+adb shell am start -W -n academy.adcs.app/.MainActivity
 for i in $(seq 1 30); do
-  PID=$(adb shell pidof net.gnclab.lectures | tr -d '\r' || true)
+  PID=$(adb shell pidof academy.adcs.app | tr -d '\r' || true)
   [ -n "$PID" ] && adb shell cat /proc/net/unix | grep -q "webview_devtools_remote_$PID" && break
   sleep 2
 done
@@ -17,5 +17,5 @@ adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID"
 status=0
 node "$TEST" "$OUT" || status=$?
 adb logcat -d > "$OUT/logcat.txt" || true
-grep -E "gnclab|chromium" "$OUT/logcat.txt" | tail -n 40 || true
+grep -E "adcs-academy|chromium" "$OUT/logcat.txt" | tail -n 40 || true
 exit $status

@@ -53,7 +53,7 @@ export function show() {
     el("p", { class: "foot muted small" }, "Progress stays on this phone. Nothing is sent anywhere."));
 }
 
-// ---------- retention at the delayed test (DID-23), the same rule as gnclab.retention ----------
+// ---------- retention at the delayed test (DID-23), the same rule as adcs_academy.retention ----------
 // A delayed test is the first answer to a concept on a day after the day of its previous answer.
 // Exam lines are left out (the exam logs only missed drill questions).
 export const MIN_TESTS = 3;

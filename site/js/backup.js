@@ -1,13 +1,15 @@
 // Save and load all progress as one file. A new .apk build often has to be installed after
 // an uninstall (it is signed with a new key), which deletes the app's data: the file keeps it.
-// In the Android app the system file picker is used (GnclabFiles bridge); in a browser, a
+// In the Android app the system file picker is used (AcademyFiles bridge); in a browser, a
 // download and a file input.
 import { el, today, clock } from "./util.js";
 import * as store from "./store.js";
 import { errorBox } from "./errors.js";
 
-export const FORMAT = "gnclab-app-progress";
-const EXTRA_KEYS = ["gnclab:code", "gnclab:speed", "gnclab:open", "gnclab:pos", "gnclab:log"];   // other things worth keeping
+export const FORMAT = "adcs-academy-app-progress";
+// Until course version 0.29 the app wrote another name into its files. They load as before.
+const OLD = "gnclab", OLD_FORMAT = OLD + "-app-progress";
+const EXTRA_KEYS = ["adcs-academy:code", "adcs-academy:speed", "adcs-academy:open", "adcs-academy:pos", "adcs-academy:log"];   // other things worth keeping
 
 export function snapshot() {
   const extra = {};
@@ -15,28 +17,46 @@ export function snapshot() {
   return { format: FORMAT, version: 1, saved: new Date().toISOString(), state: store.load(), watch: store.watch.all(), extra };
 }
 
-// Accepts the app's own file, or a progress/state.json from gnclab on a computer.
+// The code of a workspace file from before: commands and imports with today's name.
+const newName = (text) => text
+  .replace(new RegExp(`\\b(from|import) ${OLD}\\b`, "g"), "$1 adcs_academy")
+  .replace(new RegExp(`\\b${OLD} (?=[a-z])`, "g"), "adcs-academy ")
+  .replace(new RegExp(`\\b${OLD}\\.(?=\\w)`, "g"), "adcs_academy.");
+function fromOldName(data) {
+  const extra = {};
+  for (const [k, v] of Object.entries(data.extra || {})) extra[k.replace(OLD + ":", "adcs-academy:")] = v;
+  const key = "adcs-academy:code";
+  try {
+    const code = JSON.parse(extra[key]);
+    for (const entry of Object.values(code)) if (typeof entry?.text === "string") entry.text = newName(entry.text);
+    extra[key] = JSON.stringify(code);
+  } catch { /* no code in the file */ }
+  return { ...data, format: FORMAT, extra };
+}
+
+// Accepts the app's own file, or a progress/state.json from the course on a computer.
 export function restore(text) {
   let data;
   try { data = JSON.parse(text); } catch { throw new Error("The file is not a progress file (not JSON)."); }
+  if (data?.format === OLD_FORMAT) data = fromOldName(data);
   if (data?.format === FORMAT) {
     if (!data.state || typeof data.state !== "object") throw new Error("The file has no course progress.");
-    localStorage.setItem("gnclab:state", JSON.stringify(data.state));
-    localStorage.setItem("gnclab:progress", JSON.stringify(data.watch || {}));
+    localStorage.setItem("adcs-academy:state", JSON.stringify(data.state));
+    localStorage.setItem("adcs-academy:progress", JSON.stringify(data.watch || {}));
     for (const [k, v] of Object.entries(data.extra || {})) if (EXTRA_KEYS.includes(k)) localStorage.setItem(k, v);
     return "app";
   }
   if (data && typeof data === "object" && "concepts" in data && "lessons" in data) {
-    if ((data.version ?? 1) > store.STATE_VERSION) throw new Error("A newer gnclab wrote this state.json.");
+    if ((data.version ?? 1) > store.STATE_VERSION) throw new Error("A newer version of the course wrote this state.json.");
     const cur = store.load();
-    localStorage.setItem("gnclab:state", JSON.stringify({ ...cur, ...data, version: store.STATE_VERSION }));
+    localStorage.setItem("adcs-academy:state", JSON.stringify({ ...cur, ...data, version: store.STATE_VERSION }));
     return "state.json";
   }
-  throw new Error("The file is not an ADCS Academy or gnclab progress file.");
+  throw new Error("The file is not an ADCS Academy progress file.");
 }
 
 // "Load progress" keeps what it replaced, for Undo, until the next load or the undo.
-const UNDO_KEY = "gnclab:undo-load";
+const UNDO_KEY = "adcs-academy:undo-load";
 export function loadWithUndo(text) {
   const before = snapshot();
   const kind = restore(text);                     // throws before any change if the file is wrong
@@ -48,8 +68,8 @@ export function undoLoad() {
   const u = undoInfo();
   if (!u?.before) return false;
   const b = u.before;
-  localStorage.setItem("gnclab:state", JSON.stringify(b.state));
-  localStorage.setItem("gnclab:progress", JSON.stringify(b.watch || {}));
+  localStorage.setItem("adcs-academy:state", JSON.stringify(b.state));
+  localStorage.setItem("adcs-academy:progress", JSON.stringify(b.watch || {}));
   for (const k of EXTRA_KEYS) {                   // also remove what the loaded file added
     if (b.extra && k in b.extra) localStorage.setItem(k, b.extra[k]); else localStorage.removeItem(k);
   }
@@ -57,13 +77,13 @@ export function undoLoad() {
   return true;
 }
 
-const native = () => typeof window.GnclabFiles !== "undefined";
+const native = () => typeof window.AcademyFiles !== "undefined";
 
 function saveFile(name, text) {
   return new Promise((ok, no) => {
     if (native()) {
-      window.gnclabFileResult = (kind, success, msg) => (success ? ok() : no(new Error(msg)));
-      window.GnclabFiles.save(name, text);
+      window.academyFileResult = (kind, success, msg) => (success ? ok() : no(new Error(msg)));
+      window.AcademyFiles.save(name, text);
       return;
     }
     const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
@@ -75,8 +95,8 @@ function saveFile(name, text) {
 function openFile() {
   return new Promise((ok, no) => {
     if (native()) {
-      window.gnclabFileResult = (kind, success, text) => (success ? ok(text) : no(new Error(text)));
-      window.GnclabFiles.open();
+      window.academyFileResult = (kind, success, text) => (success ? ok(text) : no(new Error(text)));
+      window.AcademyFiles.open();
       return;
     }
     const inp = el("input", { type: "file", accept: ".json,application/json" });
@@ -112,7 +132,7 @@ export function card(onRestored) {
       } catch (e) {
         if (e.message === "cancelled") { msg.textContent = ""; return; }
         msg.replaceChildren(errorBox({ what: "Nothing was loaded. Your progress on this phone did not change.", error: e,
-          cause: e.message, next: "Choose a file that this app saved (adcs-academy-progress-….json), or progress/state.json from gnclab." }));
+          cause: e.message, next: "Choose a file that this app saved (adcs-academy-progress-….json), or progress/state.json from the course." }));
       }
     } }, "Choose the file"),
     el("button", { class: "btn", onclick: () => { confirmRow.hidden = true; msg.textContent = ""; } }, "Cancel"));

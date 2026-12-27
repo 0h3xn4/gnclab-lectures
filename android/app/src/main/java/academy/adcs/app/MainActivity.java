@@ -1,4 +1,4 @@
-package net.gnclab.lectures;
+package academy.adcs.app;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -38,15 +38,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * ADCS Academy (the gnclab course app): a WebView that shows the web app from the APK's
+ * ADCS Academy: a WebView that shows the web app from the APK's
  * assets (assets/www). Pages, catalogue, subtitles and videos are all inside the
- * APK. Requests to https://gnclab.local/ are answered from the assets. Video
+ * APK. Requests to https://adcs-academy.local/ are answered from the assets. Video
  * seeking works because WebView skips into the returned stream itself (see serve()).
  * Keep HOST and the package name: the progress in localStorage belongs to the
- * https://gnclab.local origin, and a new package name would be a different app.
+ * https://adcs-academy.local origin, and a new package name would be a different app.
  */
 public class MainActivity extends Activity {
-    static final String HOST = "gnclab.local";
+    static final String HOST = "adcs-academy.local";
     static final String START = "https://" + HOST + "/index.html";
     static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)");
     static final int SAVE_FILE = 1, OPEN_FILE = 2;
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setUserAgentString(s.getUserAgentString() + " gnclab-android");
+        s.setUserAgentString(s.getUserAgentString() + " adcs-academy-android");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -123,8 +123,8 @@ public class MainActivity extends Activity {
             }
         };
         web.setWebChromeClient(chrome);
-        web.addJavascriptInterface(new Files(), "GnclabFiles");
-        web.addJavascriptInterface(new SystemInfo(), "GnclabSystem");
+        web.addJavascriptInterface(new Files(), "AcademyFiles");
+        web.addJavascriptInterface(new SystemInfo(), "AcademySystem");
         // Android 15+ draws the app edge-to-edge: tell the page the system bar and cutout
         // insets (UX audit AUX-24). Older versions keep the bars outside the app window.
         if (android.os.Build.VERSION.SDK_INT >= 35) {
@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
                 android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 float d = getResources().getDisplayMetrics().density;
                 insetsCss = Math.round(i.top / d) + "," + Math.round(i.right / d) + "," + Math.round(i.bottom / d) + "," + Math.round(i.left / d);
-                web.evaluateJavascript("window.gnclabInsets && window.gnclabInsets(" + insetsCss + ")", null);
+                web.evaluateJavascript("window.academyInsets && window.academyInsets(" + insetsCss + ")", null);
                 return insets;
             });
         }
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
     }
 
     // ---------- light or dark (UX audit AUX-09) ----------
-    // The page asks GnclabSystem.scheme() before its first paint (js/scheme.js). Android 10+
+    // The page asks AcademySystem.scheme() before its first paint (js/scheme.js). Android 10+
     // has a system dark-theme setting; older versions keep the dark colours.
     // uiMode is in configChanges, so a change of the setting comes here, not as a restart.
     private boolean light() {
@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         applyScheme();
-        String js = "window.gnclabScheme && window.gnclabScheme(" + org.json.JSONObject.quote(light() ? "light" : "dark") + ")";
+        String js = "window.academyScheme && window.academyScheme(" + org.json.JSONObject.quote(light() ? "light" : "dark") + ")";
         web.evaluateJavascript(js, null);
     }
 
@@ -250,8 +250,8 @@ public class MainActivity extends Activity {
     protected void onResume() { super.onResume(); web.onResume(); }
 
     // ---------- progress file: save and load through the system file picker ----------
-    // The page calls GnclabFiles.save(name, text) or GnclabFiles.open(). The result comes back
-    // as window.gnclabFileResult(kind, ok, text). The app needs no storage permission.
+    // The page calls AcademyFiles.save(name, text) or AcademyFiles.open(). The result comes back
+    // as window.academyFileResult(kind, ok, text). The app needs no storage permission.
 
     final class Files {
         @JavascriptInterface
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
     }
 
     private void reply(String kind, boolean ok, String text) {
-        String js = "window.gnclabFileResult && window.gnclabFileResult(" + org.json.JSONObject.quote(kind) + ","
+        String js = "window.academyFileResult && window.academyFileResult(" + org.json.JSONObject.quote(kind) + ","
             + ok + "," + org.json.JSONObject.quote(text == null ? "" : text) + ")";
         web.post(() -> web.evaluateJavascript(js, null));
     }
@@ -301,10 +301,10 @@ public class MainActivity extends Activity {
                     out.write(text.getBytes(StandardCharsets.UTF_8));
                     reply("save", true, "");
                 } catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
-            }, "gnclab-save").start();
+            }, "adcs-academy-save").start();
         } else if (request == OPEN_FILE) {
             if (uri == null) { reply("open", false, "cancelled"); return; }
-            new Thread(() -> readFile(uri), "gnclab-open").start();
+            new Thread(() -> readFile(uri), "adcs-academy-open").start();
         }
     }
 
@@ -399,7 +399,7 @@ public class MainActivity extends Activity {
             FileChannel ch = new FileInputStream(fd.getFileDescriptor()).getChannel();
             return new WebResourceResponse(type, enc, code, reason, h, new Slice(ch, fd.getStartOffset(), size, fd));
         } catch (IOException | RuntimeException e) {
-            Log.w("gnclab", "serve " + path + ": " + e);
+            Log.w("adcs-academy", "serve " + path + ": " + e);
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
         }
     }

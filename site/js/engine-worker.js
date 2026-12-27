@@ -25,13 +25,13 @@ async function init() {
 import os, sys
 sys.path[:0] = ["/home/pyodide/course/pyapp", "/home/pyodide/course/pyshim", "/home/pyodide/course"]
 os.environ["MPLBACKEND"] = "Agg"
-os.environ["GNCLAB_ROOT"] = "/home/pyodide/course"
-import gnclab_app
+os.environ["ADCS_ACADEMY_ROOT"] = "/home/pyodide/course"
+import academy_app
 `);
   extraIndex = await (await fetch(new URL("pyodide/extra/index.json", BASE))).json();
   loadable = ["matplotlib", "pytest", ...Object.keys(extraIndex)];
   py.globals.set("_loadable", JSON.stringify(loadable));
-  py.runPython(`gnclab_app.LOADABLE = set(__import__("json").loads(_loadable))`);
+  py.runPython(`academy_app.LOADABLE = set(__import__("json").loads(_loadable))`);
   say("ready", `Python ready (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 
@@ -81,7 +81,7 @@ onmessage = async (e) => {
     for (let tries = 0; ; tries++) {
       try {
         out = py.runPython(`import json as _json
-_json.dumps(getattr(gnclab_app, _fn)(*_json.loads(_args)))`);
+_json.dumps(getattr(academy_app, _fn)(*_json.loads(_args)))`);
         break;
       } catch (err) {
         // Code that imports a package the app loads on first use (e.g. sgp4 in an M04 drill):

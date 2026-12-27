@@ -5,11 +5,11 @@ plugins { id 'com.android.application' }
 def ks = System.getenv("APK_KEYSTORE_FILE")
 
 android {
-    namespace 'net.gnclab.lectures'
+    namespace 'academy.adcs.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'net.gnclab.lectures'
+        applicationId 'academy.adcs.app'
         minSdk 24
         targetSdk 35
         versionCode((System.getenv("APK_VERSION_CODE") ?: "1") as int)

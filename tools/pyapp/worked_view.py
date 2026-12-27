@@ -1,10 +1,10 @@
 """Worked examples as HTML for the app (DID-06), one layout everywhere.
 
-The course gives an example as plain data (``gnclab.worked.as_dict``):
+The course gives an example as plain data (``adcs_academy.worked.as_dict``):
 Given, Find, numbered steps (title, work lines, result), Answer, Source.
 This module lays that out as HTML. The lesson pages use it at build time
 (tools/build_course.py, the full example) and the app's Python engine uses
-it for the "Your turn" rounds (gnclab_app.worked_round), so both look the
+it for the "Your turn" rounds (academy_app.worked_round), so both look the
 same. A step left to the learner becomes an empty slot
 ``<li class="wx-step wx-ask" data-n=..>``: the page puts the answer field
 into it.

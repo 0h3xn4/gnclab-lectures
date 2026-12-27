@@ -26,7 +26,7 @@ export function lessonSteps(l, state = store.load()) {
 
 export const testSteps = (l, state = store.load()) => lessonSteps(l, state).filter((s) => !s.mark);
 
-// Status of a lesson from test results only, as gnclab/progress.py lesson_mark (DID-17):
+// Status of a lesson from test results only, as adcs_academy/progress.py lesson_mark (DID-17):
 //   learned:   every test step done, and every concept passed again after a delay (box >= 2);
 //   practised: every test step done once, a review is still to come;
 //   started:   some work recorded;  new: nothing yet.
@@ -73,7 +73,7 @@ export function moduleProgress(mod, state = store.load()) {
 function nextLesson(state) {
   for (const mod of ctx.course.modules)
     for (const l of mod.lessons) {
-      // a passed module exam: only the code steps stay required (DID-07), as gnclab next_steps
+      // a passed module exam: only the code steps stay required (DID-07), as the course's next_steps
       const tests = testSteps(l, state).filter((s) => !store.examPassed(mod.id, state) || s.key === "code");
       if (store.examPassed(mod.id, state) && !tests.length) continue;
       if (tests.length ? tests.some((s) => !s.done) : !state.lessons[l.id]?.read) return { l, mod };
@@ -113,7 +113,7 @@ export function home() {
         el("div", { class: "muted small" }, "A few minutes. Each review brings a concept up a level."))));
   }
   const list = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Modules"));
-  // As `gnclab next`: a module opens when the exam of the module before it is passed.
+  // As `adcs-academy next`: a module opens when the exam of the module before it is passed.
   let closedBy = null;
   for (const mod of ctx.course.modules) {
     const p = moduleProgress(mod, state);
@@ -233,7 +233,7 @@ export const hooks = {
   check(node, l) {
     node.append(el("div", { class: "callout" },
       el("strong", {}, "Code exercise. "),
-      `Write the Lesson ${l.n} functions in your workspace and run `, el("code", {}, `gnclab check ${l.id}`),
+      `Write the Lesson ${l.n} functions in your workspace and run `, el("code", {}, `adcs-academy check ${l.id}`),
       " on a computer."));
   },
   derive(node, l, mod) {
@@ -241,12 +241,12 @@ export const hooks = {
   },
   drill(node, l) {
     node.append(el("div", { class: "callout" }, "Drills come with the practice update. On a computer: ",
-      el("code", {}, `gnclab drill ${l.id}`), "."));
+      el("code", {}, `adcs-academy drill ${l.id}`), "."));
   },
   try(node) {
     const ids = (node.dataset.concepts || "").split(",").filter(Boolean);
     node.append(el("div", { class: "callout" }, el("strong", {}, "Quick check. "), "On a computer: ",
-      ...ids.flatMap((c, k) => [k ? ", " : "", el("code", {}, `gnclab drill ${c}`)]), "."));
+      ...ids.flatMap((c, k) => [k ? ", " : "", el("code", {}, `adcs-academy drill ${c}`)]), "."));
   },
 };
 export const pageFixups = [];   // (container, lesson, module) => void, after the page is shown

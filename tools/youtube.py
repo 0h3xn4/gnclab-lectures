@@ -7,7 +7,7 @@ Usage: python3 tools/youtube.py build <course repo> <out dir> [ids ...]   # e.g.
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
 <course repo> is a checkout of the course. "build" reads videos/mNN-LN.mp4 and .vtt there; both read the
-titles from the lecture scripts, and length, chapters and sources from gnclab/app/videos.txt. Needs
+titles from the lecture scripts, and length, chapters and sources from adcs_academy/app/videos.txt. Needs
 ffmpeg, Pillow and the font Inter (package fonts-inter). The workflow youtube.yml runs it and fills the
 release "youtube" with the videos, thumbnails and subtitles. The titles and descriptions are not in the
 release: make them with "texts" where they are needed.

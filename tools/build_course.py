@@ -3,7 +3,7 @@
 
 Usage: python3 tools/build_course.py <course repo> <site dir> [--no-cells]
 
-Reads the course (adcs-academy: gnclab/content, lessons/, projects/)
+Reads the course (adcs-academy: adcs_academy/content, lessons/, projects/)
 and writes into <site dir>/course/:
 
 - course.json: modules, lessons, concepts, derivation prompts, projects;
@@ -55,7 +55,7 @@ SECTION_KINDS = [
 
 def worked_hook(lesson_id: str) -> str:
     """The worked example of a lesson (seed 0), laid out as HTML, and a hook for the rounds."""
-    from gnclab import worked  # noqa: E402  (the course package)
+    from adcs_academy import worked  # noqa: E402  (the course package)
     sys.path.insert(0, str(TOOLS / "pyapp"))
     import worked_view  # noqa: E402  (the same layout as the rounds in the app)
     body = worked_view.example_html(worked.as_dict(worked.example(lesson_id, worked.FULL_SEED)))
@@ -174,28 +174,28 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
     for heading, body in sections:
         kind = section_kind(heading)
         body = "\n".join(ln for ln in body.split("\n") if ln.strip() != "---"
-                          and "`gnclab selfcheck " not in ln and "`gnclab reflect " not in ln
+                          and "`adcs-academy selfcheck " not in ln and "`adcs-academy reflect " not in ln
                           and not ln.startswith("After the lesson (optional):"))   # the app has its own UI
         hooks: list[str] = []
 
         def code_sub(mm):
             lang, code = mm.group(1), mm.group(2)
             code = clean_code(code)
-            if lang == "python" and re.search(r"\bcheck\(", code) and "from gnclab import" in code:
+            if lang == "python" and re.search(r"\bcheck\(", code) and "from adcs_academy import" in code:
                 hooks.append(f'<div class="hook" data-hook="check" data-lesson="{lesson.id}"></div>')
-            elif lang == "python" and "from gnclab import try_it" in code:
+            elif lang == "python" and "from adcs_academy import try_it" in code:
                 # quick check after a Read subsection (DID-04): one drill problem per concept
                 ids = [i for args in re.findall(r"try_it\(([^)]*)\)", code)
                        for i in re.findall(r"[\"']([^\"']+)[\"']", args)]
                 hooks.append(f'<div class="hook" data-hook="try" data-lesson="{lesson.id}" '
                              f'data-concepts="{html.escape(",".join(ids))}"></div>')
-            elif lang == "python" and "from gnclab import recall" in code:
+            elif lang == "python" and "from adcs_academy import recall" in code:
                 # recall first (DID-03): one problem per concept that the lesson builds on
-                from gnclab.drills import prerequisites  # noqa: E402  (the course package)
+                from adcs_academy.drills import prerequisites  # noqa: E402  (the course package)
                 for lid in re.findall(r"recall\(\s*[\"']([^\"']+)[\"']", code):
                     hooks.append(f'<div class="hook" data-hook="recall" data-lesson="{html.escape(lid)}" '
                                  f'data-concepts="{html.escape(",".join(prerequisites(lid)))}"></div>')
-            elif lang == "python" and "from gnclab import worked_example" in code:
+            elif lang == "python" and "from adcs_academy import worked_example" in code:
                 # worked example with fading (DID-06): the full example is static text; the
                 # rounds with new numbers run in Python on the phone
                 for lid in re.findall(r"worked_example\(\s*[\"']([^\"']+)[\"']", code):
@@ -286,7 +286,7 @@ PY_SKIP = {"lecture_anim.py", "audio_audit.py", "visual_audit.py", "tts_worker_q
 
 
 def python_zip(course: Path, dest: Path) -> int:
-    """course/python.zip: the gnclab package, graders, workspace stubs and the app's Python
+    """course/python.zip: the adcs_academy package, graders, workspace stubs and the app's Python
     (tools/pyshim, tools/pyapp), unpacked by the app's Python engine. Returns the file count."""
     import zipfile
     n = 0
@@ -295,12 +295,12 @@ def python_zip(course: Path, dest: Path) -> int:
             nonlocal n
             z.write(path, arc)
             n += 1
-        for sub in ("gnclab", "graders", "workspace"):
+        for sub in ("adcs_academy", "graders", "workspace"):
             for f in sorted((course / sub).rglob("*")):
                 rel = f.relative_to(course)
                 if not f.is_file() or "__pycache__" in rel.parts or f.suffix in (".pyc",):
                     continue
-                if sub == "gnclab" and (rel.parts[1] == "app" or f.name in PY_SKIP):
+                if sub == "adcs_academy" and (rel.parts[1] == "app" or f.name in PY_SKIP):
                     continue
                 if f.suffix not in (".py", ".c", ".h", ".json", ".txt", ".csv"):
                     continue
@@ -333,7 +333,7 @@ def grader_facts(course: Path, lesson, mod) -> dict:
     support = grader.parent / "_support.py"
     if support.exists():
         texts.append(support.read_text(encoding="utf-8"))
-    stub = course / "gnclab" / "stubs" / Path(mod.extra.get("workspace", "x.py")).name
+    stub = course / "adcs_academy" / "stubs" / Path(mod.extra.get("workspace", "x.py")).name
     if stub.exists():
         texts.append(stub.read_text(encoding="utf-8"))
     joined = "\n".join(texts)
@@ -346,7 +346,7 @@ def grader_facts(course: Path, lesson, mod) -> dict:
 
 def build(course: Path, site: Path, cells: bool = True) -> dict:
     sys.path.insert(0, str(course))
-    from gnclab import __version__, content  # noqa: E402
+    from adcs_academy import __version__, content  # noqa: E402
 
     out = site / "course"
     out.mkdir(parents=True, exist_ok=True)
@@ -354,12 +354,12 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
                          capture_output=True, text=True).stdout.strip()
     data = {"course_version": __version__, "course_rev": rev, "modules": []}
     try:   # where each concept is taught (DID-13); older courses have no map
-        from gnclab.sections import concept_sections  # noqa: E402
+        from adcs_academy.sections import concept_sections  # noqa: E402
         where = concept_sections()
     except ImportError:
         where = {}
     try:   # Check yourself key points (DID-09)
-        from gnclab.selfcheck import questions as selfcheck_questions  # noqa: E402
+        from adcs_academy.selfcheck import questions as selfcheck_questions  # noqa: E402
     except ImportError:
         selfcheck_questions = None
     pages: list[tuple[Path, str]] = []
@@ -395,7 +395,7 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
             project = {"title": ptitle, "page": rel}
         workspace = None
         ws_rel = mod.extra.get("workspace", "")
-        stub = course / "gnclab" / "stubs" / Path(ws_rel).name
+        stub = course / "adcs_academy" / "stubs" / Path(ws_rel).name
         if ws_rel.endswith(".py") and stub.exists():
             (out / "stubs").mkdir(exist_ok=True)
             shutil.copy(stub, out / "stubs" / stub.name)

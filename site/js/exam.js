@@ -1,5 +1,5 @@
-// Module exams, fully offline. The course's own Python (gnclab.exam, in the app's Python
-// engine) builds and grades every question: the same exam as `gnclab exam` on a computer.
+// Module exams, fully offline. The course's own Python (adcs_academy.exam, in the app's Python
+// engine) builds and grades every question: the same exam as `adcs-academy exam` on a computer.
 // 10 questions: problems with fresh numbers, derivations, and statement sets to mark true or
 // false. No hints and no feedback until the end; the report names the gaps and the lessons
 // to re-read, never the answers. Score 0..10; a pass (7.0) opens the next module.
@@ -21,7 +21,7 @@ const LABEL = { drill: "problem", derive: "derivation", check: "statements" };
 // attempt, the app keeps what rebuilds it: the seed and the progress the questions were
 // built from, and the answers so far. The course's Python builds the same questions from
 // the same seed; the answers are given again, then the exam goes on where it stopped.
-const RUN_KEY = "gnclab:exam-run";
+const RUN_KEY = "adcs-academy:exam-run";
 export const savedRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY)); } catch { return null; } };
 const saveRun = (run) => localStorage.setItem(RUN_KEY, JSON.stringify(run));
 const dropRun = () => localStorage.removeItem(RUN_KEY);
@@ -49,7 +49,7 @@ export function list() {
   const state = store.load();
   v.append(el("section", { class: "pad" },
     el("p", {}, `One exam per module, offline: 10 questions from all its lessons (problems with fresh numbers, derivations, and statements to mark true or false). No hints and no results until the end. ${store.PASS_MARK.toFixed(1)} of 10 passes the module and opens the next one.`),
-    el("p", { class: "small muted" }, "Paper and a calculator are fine. Notes and your code are not. It is the same exam as gnclab exam on a computer.")));
+    el("p", { class: "small muted" }, "Paper and a calculator are fine. Notes and your code are not. It is the same exam as adcs-academy exam on a computer.")));
   const box = el("section", { class: "pad" });
   const current = openUpTo(state);
   const mods = ctx.course.modules;

@@ -1,6 +1,6 @@
-"""A small stand-in for ipywidgets, for the gnclab app.
+"""A small stand-in for ipywidgets, for the adcs-academy app.
 
-The lesson explorers (gnclab/viz*.py) call ``interact(show, name=slider)``.
+The lesson explorers (adcs_academy/viz*.py) call ``interact(show, name=slider)``.
 In a notebook that draws sliders. In the app there is no notebook: this
 module keeps the slider settings and hands them to the host, which draws its
 own controls and calls ``show`` again when a value changes. Without a host

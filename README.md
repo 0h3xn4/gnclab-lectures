@@ -1,7 +1,7 @@
 # ADCS Academy
 
-ADCS Academy is the Android app of the gnclab course on ADCS, GNC and flight
-dynamics. The whole course and every lecture are inside the .apk, so it works
+ADCS Academy is a course on ADCS, GNC and flight dynamics. This is its Android
+app. The whole course and every lecture are inside the .apk, so it works
 fully offline and needs no website.
 
 Install: download `ADCS-Academy.apk` from the
@@ -10,10 +10,11 @@ installs from that source when Android asks. Each release of the
 [course](https://github.com/0h3xn4/adcs-academy/releases/latest) has
 the same file attached.
 
-The app was called "gnclab" (file `gnclab-lectures.apk`) until 2026-12-15.
-The package name and the progress format did not change. As for every new
-build, uninstall the old app first (see "Signing" below): save your progress
-to a file before, and load it again in the new app.
+As for every new build, uninstall the old app first (see "Signing" below):
+save your progress to a file before, and load it again in the new app. After
+course version 0.29 the app has a new package name, so Android shows it as a
+second app: save your progress in the old one, load it in the new one, then
+uninstall the old one.
 
 What it does:
 
@@ -28,11 +29,11 @@ What it does:
   page links to the video for its drone lab.
 - **Practice**: numeric drills with fresh numbers, the daily review queue
   and derivation checks. The app runs the course's own Python (Pyodide), so
-  the answers are checked with the same rules as `gnclab drill` and
-  `gnclab derive`.
+  the answers are checked with the same rules as `adcs-academy drill` and
+  `adcs-academy derive`.
 - **Code**: the module's workspace file in an editor, graded by the lesson's
-  checks, as `gnclab check` does. The code stays on the phone.
-- **Exams**: the offline module exam, the same as `gnclab exam` on a
+  checks, as `adcs-academy check` does. The code stays on the phone.
+- **Exams**: the offline module exam, the same as `adcs-academy exam` on a
   computer: 10 questions, no feedback until the end, 7 out of 10 opens the
   next module.
 - **Progress**: lessons read, lectures watched, code, drills and derivations
@@ -59,7 +60,7 @@ The lecture scripts live in the public course repository
 | --- | --- |
 | App (HTML, CSS, JS modules in `site/js/`, icons, module list) | `site/` |
 | Course bundle (`course/course.json`, lesson pages, figures) | built into the .apk by `tools/build_course.py` from the course repository |
-| Finished videos, subtitles, posters, chapters and sources | in the course repository (`videos/`, `gnclab/app/videos.txt`); the .apk build takes them from there |
+| Finished videos, subtitles, posters, chapters and sources | in the course repository (`videos/`, `adcs_academy/app/videos.txt`); the .apk build takes them from there |
 | Output of a render (`mNN-LN.mp4`, `.vtt`, `.jpg`, `.video.txt`) | assets of the release `media` |
 | Catalogue `lectures.json` | built into the .apk by `tools/build_catalog.py` |
 | Android wrapper (WebView, in-app file server with byte ranges for seeking) | `android/` |
@@ -79,7 +80,7 @@ Workflows (standard GitHub runners are free in a public repository):
   script changed since the last render), `all`, or ids such as
   `m08 m07.L2`. Each lecture renders in its own job (about one hour), up to 20
   in parallel. The job installs the renderer (`tools/setup-render.sh`), renders
-  with `python -m gnclab.lecture_anim`, runs the audio audit, and uploads the
+  with `python -m adcs_academy.lecture_anim`, runs the audio audit, and uploads the
   files to the `media` release. With `app` switched on, it then builds the .apk.
   A lecture with a script file (`LN_*.script.md` in the course repository) gets
   its voice from a narration pack: one audio file per passage plus word times.

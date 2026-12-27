@@ -1,8 +1,8 @@
 """The app's bridge to the course's Python code (runs in Pyodide, in a Web Worker).
 
 The app calls these functions through site/js/engine-worker.js. Every check
-uses the course's own code (gnclab.answers, gnclab.derive, the drill
-generators), so the app and `gnclab` on a computer accept the same answers.
+uses the course's own code (adcs_academy.answers, adcs_academy.derive, the drill
+generators), so the app and `adcs-academy` on a computer accept the same answers.
 Progress is not written here: the app records results itself.
 
 Answers stay on the Python side until the learner has answered: new_problem
@@ -18,9 +18,9 @@ import secrets
 
 import numpy as np
 
-from gnclab import answers, content
-from gnclab import derive as _derive
-from gnclab import safeparse
+from adcs_academy import answers, content
+from adcs_academy import derive as _derive
+from adcs_academy import safeparse
 
 _problems: dict[str, object] = {}
 _count = itertools.count()
@@ -91,7 +91,7 @@ def worked_round(lesson_id: str, round_no: int, seed: int | None = None) -> dict
     steps shown, the last ``round_no`` steps asked. The values stay in Python.
     ``html``: the round laid out like the full example (worked_view), with an empty
     slot for each asked step."""
-    from gnclab import worked
+    from adcs_academy import worked
     import worked_view
     ex = worked.example(lesson_id, seed)
     hidden = worked.hidden_steps(ex, int(round_no))
@@ -107,7 +107,7 @@ def worked_round(lesson_id: str, round_no: int, seed: int | None = None) -> dict
 def worked_check(token: str, n: int, text: str | None) -> dict:
     """Check step ``n`` (1-based). text None = skip. {"error"} if not readable, else
     {"ok": bool|None, "html": the step's work and result, laid out}."""
-    from gnclab import worked
+    from adcs_academy import worked
     import worked_view
     ex = _worked.get(token)
     if ex is None:
@@ -133,7 +133,7 @@ def worked_check(token: str, n: int, text: str | None) -> dict:
 def check_derivation(item_id: str, expr: str) -> dict:
     """{"ok": bool, "message": str, "recorded": bool}. Never shows the target.
 
-    The same rules as gnclab.derive.derive: a try that cannot be read, or
+    The same rules as adcs_academy.derive.derive: a try that cannot be read, or
     that uses decimals in an exact item, is not recorded.
     """
     item = content.derivation(item_id)
@@ -172,10 +172,10 @@ _explorers: dict[str, tuple] = {}
 
 def _png(fig, state: dict | None) -> bytes:
     """The figure as PNG. With ``state`` (one per live explorer), the picture keeps one size
-    while a slider moves (the course's gnclab.viz._render_png: a box that only grows), so the
+    while a slider moves (the course's adcs_academy.viz._render_png: a box that only grows), so the
     sliders below it do not jump. Course versions without it: savefig with "tight"."""
     try:
-        from gnclab.viz import _render_png
+        from adcs_academy.viz import _render_png
     except ImportError:
         _render_png = None
     if state is not None and _render_png is not None:
@@ -273,7 +273,7 @@ def update_explorer(token: str, values: dict) -> dict:
 def _root():
     import os
     from pathlib import Path
-    return Path(os.environ.get("GNCLAB_ROOT", "."))
+    return Path(os.environ.get("ADCS_ACADEMY_ROOT", "."))
 
 
 def _write_workspace(module_id: str, code: str) -> str:
@@ -293,7 +293,7 @@ def _write_workspace(module_id: str, code: str) -> str:
 
 
 def run_grader(lesson_id: str, code: str) -> dict:
-    """Run the lesson's grader (pytest + gnclab.pytest_plugin, as `gnclab check`) on the code.
+    """Run the lesson's grader (pytest + adcs_academy.pytest_plugin, as `adcs-academy check`) on the code.
 
     Returns {"results": [{title, ok, message, skipped?}], "passed", "total", "load_error"}.
     """
@@ -301,7 +301,7 @@ def run_grader(lesson_id: str, code: str) -> dict:
 
     import pytest
 
-    from gnclab import pytest_plugin as plugin
+    from adcs_academy import pytest_plugin as plugin
 
     lesson = content.lesson(lesson_id)
     name = _write_workspace(lesson.id.split(".")[0], code)
@@ -309,11 +309,11 @@ def run_grader(lesson_id: str, code: str) -> dict:
     plugin._collected.clear()
     plugin._titles.clear()
     root = _root()
-    os.environ["GNCLAB_RESULTS"] = "/tmp/gnclab-results.json"
-    os.environ["GNCLAB_WORKSPACE"] = name
+    os.environ["ADCS_ACADEMY_RESULTS"] = "/tmp/adcs-academy-results.json"
+    os.environ["ADCS_ACADEMY_WORKSPACE"] = name
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-        pytest.main([str(root / lesson.grader), "-q", "-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider",
+        pytest.main([str(root / lesson.grader), "-q", "-p", "adcs_academy.pytest_plugin", "-p", "no:cacheprovider",
                      "--rootdir", str(root), "-c", os.devnull, "--tb=no", "--no-header", "--capture=sys",
                      "-W", "ignore::DeprecationWarning"])
     results = [{k: r[k] for k in ("title", "ok", "message", "skipped") if k in r} for r in plugin._results]
@@ -331,8 +331,8 @@ def run_own_cell(module_id: str, code: str, cell: str) -> dict:
 
 # ---------------------------------------------------------------- module exams
 
-# The offline module exam is the course's own gnclab.exam: the same questions, rules and
-# scoring as `gnclab exam` on a computer. Answers stay here until the end; the page sees
+# The offline module exam is the course's own adcs_academy.exam: the same questions, rules and
+# scoring as `adcs-academy exam` on a computer. Answers stay here until the end; the page sees
 # only the public questions, "noted" or an error, and at the end the report (gaps and
 # lessons, never answers). The app records the result itself (kind "exam").
 _exams: dict[str, dict] = {}
@@ -343,7 +343,7 @@ def exam_start(module_id: str, state_json: str | None = None, seed: int | None =
     import json
     import time
 
-    from gnclab import exam, state
+    from adcs_academy import exam, state
     mod = content.module(module_id)
     st = json.loads(state_json) if state_json else {}
     questions = exam.build(mod.id, st=st, seed=seed)
@@ -361,7 +361,7 @@ def exam_start(module_id: str, state_json: str | None = None, seed: int | None =
 
 def exam_answer(token: str, n: int, text: str) -> dict:
     """{"error": ...} if the answer cannot be read (ask again), else {"noted": True}."""
-    from gnclab import exam
+    from adcs_academy import exam
     e = _exams.get(token)
     if e is None:
         return {"error": "This exam has expired. Start it again."}
@@ -382,7 +382,7 @@ def exam_finish(token: str) -> dict:
     """The result: score, verdict, rows (topic, points, lesson), gaps, notes."""
     import time
 
-    from gnclab import exam
+    from adcs_academy import exam
     e = _exams.get(token)
     if e is None:
         return {"error": "This exam has expired. Start it again."}
