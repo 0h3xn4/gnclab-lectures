@@ -13,67 +13,82 @@ import build_catalog  # noqa: E402
 import plan_renders  # noqa: E402
 
 
-def fake_render(site: Path, lid: str, title: str, video=True):
+def fake_video(course: Path, lid: str, title: str, script="abc"):
+    """A finished video in the course repository."""
     mod, les = lid.split(".")
-    d = site / mod
-    d.mkdir(parents=True, exist_ok=True)
-    if video:
-        (d / f"{les}.mp4").write_bytes(b"\0" * 1000)
-    meta = {"id": lid, "title": title, "duration": 600.0,
-            "chapters": [{"title": "Intro", "start": 0.0}, {"title": "Main", "start": 60.0}],
-            "citations": [{"time": 10.0, "cite": "M&C §2.1", "text": "secret narration"},
-                          {"time": 20.0, "cite": "M&C §2.1", "text": "more"},
-                          {"time": 30.0, "cite": "Vallado §3", "text": "x"}],
-            "narration": [{"text": "secret narration"}], "take_warnings": [], "visual_findings": [],
-            "video": f"{mod}/{les}.mp4", "subtitles": f"{mod}/{les}.vtt", "poster": f"{mod}/{les}.jpg",
-            "size_bytes": 1}
-    (d / f"{les}.json").write_text(json.dumps(meta))
+    for path, data in ((f"videos/{mod}-{les}.mp4", b"\0" * 1000), (f"videos/{mod}-{les}.vtt", b"WEBVTT\n"),
+                       (f"gnclab/app/static/posters/{mod}-{les}.jpg", b"jpg"),
+                       (f"lectures/{mod}/{les}_x.script.md", f"# {lid} {title}\n## a | b\n".encode())):
+        (course / path).parent.mkdir(parents=True, exist_ok=True)
+        (course / path).write_bytes(data)
+    with open(course / "gnclab" / "app" / "videos.txt", "a", encoding="utf-8") as f:
+        f.write(f"# comment\n\n{lid} 600.0 1000 0123 {script}\n  chapter 0.0 Intro\n  chapter 60.0 Main: part 2\n"
+                "  source 10.0 M&C §2.1\n  source 30.0 Vallado §3\n")
 
 
 class CatalogTest(unittest.TestCase):
     def setUp(self):
-        self.site = Path(tempfile.mkdtemp())
+        self.site, self.course = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
         shutil.copy(ROOT / "site" / "modules.json", self.site)
 
     def tearDown(self):
         shutil.rmtree(self.site)
+        shutil.rmtree(self.course)
 
-    def test_order_fields_and_no_narration(self):
-        fake_render(self.site, "m07.L10", "Ten")
-        fake_render(self.site, "m07.L2", "Two")
-        fake_render(self.site, "m09.L1", "Ascent")
-        fake_render(self.site, "m09.L2", "No video", video=False)
-        fake_render(self.site, "h01.L3", "The first heartbeat")
-        cat = build_catalog.build(self.site)
+    def test_order_fields_and_files(self):
+        for lid, title in (("m07.L10", "Ten"), ("m07.L2", "Two"), ("m09.L1", "Ascent"), ("h01.L3", "The first heartbeat")):
+            fake_video(self.course, lid, title)
+        cat = build_catalog.build(self.site, self.course)
         mods = {m["id"]: m for m in cat["modules"]}
         self.assertEqual(len(cat["modules"]), 11)                  # ten modules and the hardware series
         self.assertEqual([lec["id"] for lec in mods["h01"]["lectures"]], ["h01.L3"])
         self.assertEqual(sorted(n for v in mods["h01"]["labs"].values() for n in v), list(range(1, 10)))
         self.assertEqual([lec["id"] for lec in mods["m07"]["lectures"]], ["m07.L2", "m07.L10"])
-        self.assertEqual([lec["id"] for lec in mods["m09"]["lectures"]], ["m09.L1"])
         lec = mods["m09"]["lectures"][0]
-        self.assertEqual(lec["size_bytes"], 1000)
+        self.assertEqual((lec["title"], lec["n"], lec["size_bytes"], lec["duration"]), ("Ascent", 1, 1000, 600.0))
+        self.assertEqual(lec["chapters"], [{"title": "Intro", "start": 0.0}, {"title": "Main: part 2", "start": 60.0}])
         self.assertEqual(lec["sources"], [{"time": 10.0, "cite": "M&C §2.1"}, {"time": 30.0, "cite": "Vallado §3"}])
-        self.assertNotIn("secret narration", json.dumps(cat))
+        self.assertEqual((lec["video"], lec["subtitles"], lec["poster"]), ("m09/L1.mp4", "m09/L1.vtt", "m09/L1.jpg"))
+        for key in ("video", "subtitles", "poster"):
+            self.assertTrue((self.site / lec[key]).is_file())
         self.assertEqual(mods["m08"]["lectures"], [])
+
+    def test_a_missing_video_stops_the_build(self):
+        fake_video(self.course, "m09.L1", "Ascent")
+        (self.course / "videos" / "m09-L1.mp4").unlink()
+        with self.assertRaises(FileNotFoundError):
+            build_catalog.build(self.site, self.course)
+
+
+class NoRenderDataTest(unittest.TestCase):
+    def test_render_never_uploads_the_json(self):
+        """Owner, 2026-12-27: the .json files of the videos are never shared."""
+        text = (ROOT / ".github" / "workflows" / "render.yml").read_text()
+        self.assertIn("for ext in mp4 vtt jpg video.txt;", text)
+        self.assertNotIn("jpg json", text)
 
 
 class PlanTest(unittest.TestCase):
     def setUp(self):
         self.course = Path(tempfile.mkdtemp())
-        self.pub = Path(tempfile.mkdtemp())
         for rel in ["lectures/m07/L1_linear.py", "lectures/m07/L2_pid.py", "lectures/m09/L1_ascent.py"]:
             p = self.course / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(f"# {rel}\n")
         (self.course / "lectures/m07/L1_linear.sources.md").write_text("not a script")
+        self.done({})
 
     def tearDown(self):
         shutil.rmtree(self.course)
-        shutil.rmtree(self.pub)
+
+    def done(self, scripts):
+        """The finished videos of the course, with the hash of the script that each was made from."""
+        path = self.course / "gnclab" / "app" / "videos.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(f"{lid} 600.0 1000 0123 {h}\n" for lid, h in scripts.items()))
 
     def plan(self, sel):
-        out = subprocess.run([sys.executable, str(ROOT / "tools/plan_renders.py"), str(self.course), sel, str(self.pub)],
+        out = subprocess.run([sys.executable, str(ROOT / "tools/plan_renders.py"), str(self.course), sel],
                              capture_output=True, text=True, check=True).stdout
         kv = dict(line.split("=", 1) for line in out.splitlines())
         return [x["id"] for x in json.loads(kv["matrix"])], kv["any"]
@@ -91,12 +106,12 @@ class PlanTest(unittest.TestCase):
         self.assertIn("h01.L3", self.plan("all")[0])
 
     def test_new_or_changed(self):
-        blob = plan_renders.blob(self.course, "lectures/m07/L1_linear.py")
-        (self.pub / "m07-L1.json").write_text(json.dumps({"source_blob": blob}))
-        (self.pub / "m07-L2.json").write_text(json.dumps({"source_blob": "old"}))
+        blob = {k: plan_renders.blob(self.course, v) for k, v in (
+            ("m07.L1", "lectures/m07/L1_linear.py"), ("m07.L2", "lectures/m07/L2_pid.py"),
+            ("m09.L1", "lectures/m09/L1_ascent.py"))}
+        self.done({"m07.L1": blob["m07.L1"], "m07.L2": "old"})
         self.assertEqual(self.plan("new-or-changed"), (["m07.L2", "m09.L1"], "true"))
-        (self.pub / "m07-L2.json").write_text(json.dumps({"source_blob": plan_renders.blob(self.course, "lectures/m07/L2_pid.py")}))
-        (self.pub / "m09-L1.json").write_text(json.dumps({"source_blob": plan_renders.blob(self.course, "lectures/m09/L1_ascent.py")}))
+        self.done(blob)
         self.assertEqual(self.plan(""), ([], "false"))
 
 

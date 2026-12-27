@@ -44,6 +44,11 @@ jobs:
         with:
           repository: 0h3xn4/adcs-gnc-self-study
           path: course
+          # Everything except the finished videos (1.5 GB).
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
       - uses: actions/cache@v4
         with:
           path: whisper

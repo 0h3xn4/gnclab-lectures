@@ -47,15 +47,18 @@ jobs:
           repository: ${{ env.COURSE_REPO }}
           ref: ${{ inputs.course_ref }}
           path: course
+          # Everything except the finished videos (1.5 GB).
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
       - name: Make sure the media release exists
         run: |
           gh release view media >/dev/null 2>&1 || gh release create media --title "Lecture media" \
-            --notes "Rendered lecture files (mp4, vtt, jpg, json). Written by the render workflow; the site is built from them."
+            --notes "Rendered lecture files (mp4, vtt, jpg, video.txt). Written by the render workflow. The finished videos are in the course repository."
       - id: plan
         run: |
-          mkdir -p published
-          gh release download media -p '*.json' -D published || true
-          python3 tools/plan_renders.py course "${{ inputs.lectures }}" published >> "$GITHUB_OUTPUT"
+          python3 tools/plan_renders.py course "${{ inputs.lectures }}" >> "$GITHUB_OUTPUT"
 
   render:
     needs: plan
@@ -78,6 +81,11 @@ jobs:
           repository: ${{ env.COURSE_REPO }}
           ref: ${{ inputs.course_ref }}
           path: course
+          # Everything except the finished videos (1.5 GB).
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
       - uses: actions/cache@v4
         with:
           path: |
@@ -129,8 +137,11 @@ jobs:
           m = json.load(open(p)); m["source_blob"] = sys.argv[2]
           json.dump(m, open(p, "w"), indent=1, ensure_ascii=False)
           PY
+          # The .json file holds the whole narration and check results: it is never published. The
+          # .video.txt has what the course needs (length, chapters, sources).
+          (cd course && source lectures/build/render.env && python lectures/pipeline/add_video.py --record ../out "$id")
           mkdir up
-          for ext in mp4 vtt jpg json; do cp "out/$mod/$les.$ext" "up/$mod-$les.$ext"; done
+          for ext in mp4 vtt jpg video.txt; do cp "out/$mod/$les.$ext" "up/$mod-$les.$ext"; done
           pack="$PWD/course/lectures/build/voice/$mod/$les"
           if [ -f "$pack/narration.json" ]; then (cd "$pack" && zip -q -r - .) > "up/$mod-$les.voice.zip"; fi
           gh release upload media up/* --clobber
