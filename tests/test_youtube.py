@@ -11,7 +11,7 @@ import youtube  # noqa: E402
 
 META = {"id": "m01.L1", "title": "Frames", "duration": 600.0,
         "chapters": [{"title": "Opening", "start": 0.4}, {"title": "1 · One", "start": 60.9}, {"title": "Recap", "start": 500.0}],
-        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "NFBPX 1"}]}
+        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "§2.2, p. 3; m01.L1; labs, Module 3"}]}
 
 
 class TextTest(unittest.TestCase):
@@ -34,14 +34,25 @@ class TextTest(unittest.TestCase):
             self.assertIn("AI voice", out)
             self.assertIn("Impressum", out)
             self.assertIn("CC BY-NC-ND 4.0", out)
-            self.assertEqual(lid[0] == "h", "Safety:" in out)
+            self.assertIn("without any warranty", out)
+            self.assertIn("not checked, approved or endorsed", out)
+            self.assertEqual(lid[0] == "h", "This is not legal advice" in out)
 
-    def test_sources_are_only_the_cited_books(self):
+    def test_all_cited_sources_are_named_and_no_others(self):
         out = youtube.description("m01.L1", META, youtube.catalogue()["m01.L1"], None)
+        self.assertEqual(2, len(youtube.sources(META)))
         self.assertIn("Markley", out)
         self.assertIn("Vallado", out)
         self.assertNotIn("Best Practices", out)
         self.assertNotIn("Next video", out)
+
+    def test_the_longest_key_wins(self):
+        cites = [{"cite": "Chen et al. 2018, p. 2; Chen et al., p. 1"}, {"cite": "§ 43 (2) LuftVG"}]
+        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x[:7] for x in youtube.sources({"id": "x", "citations": cites})])
+
+    def test_an_unknown_source_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            youtube.sources({"id": "x", "citations": [{"cite": "Nobody 1999, p. 3"}]})
 
     def test_angle_brackets_are_refused(self):
         with self.assertRaises(SystemExit):

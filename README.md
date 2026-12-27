@@ -100,7 +100,8 @@ Workflows (standard GitHub runners are free in a public repository):
   versions from the `media` release with `tools/youtube.py` and stores them in
   the release `youtube`: louder sound, a note that the narrator is an AI voice,
   an end card, a thumbnail and subtitles. It uploads nothing to YouTube. The
-  titles and descriptions come from `tools/youtube.py texts`. Texts and thumbnail pictures are in
+  titles and descriptions come from `tools/youtube.py texts`: with every source
+  in full (`tools/youtube-sources.json`) and the disclaimers. Texts and thumbnail pictures are in
   `tools/youtube.json`: when a lecture changes, check its entry there.
 - **check** (pull requests): syntax, JSON, tool tests.
 
@@ -121,10 +122,22 @@ tools/assemble_site.sh <folder with mNN-LN.* files> _site <course repo>
 npx http-server _site -p 8000   # the same app in a desktop browser (needs byte ranges for seeking)
 ```
 
-## Credits
+## Credits and disclaimer
 
-Narration: Chatterbox Turbo by Resemble AI (MIT).
-Lecture sources are cited in each lecture's "Sources" list.
+Narration: Chatterbox Turbo by Resemble AI (MIT), an AI voice modelled on the
+author's own voice with the author's consent; cleaned with DeepFilterNet (MIT
+or Apache-2.0). Pictures: our own code with Manim (MIT), LaTeX and the font
+Inter (SIL OFL). Map outlines: Natural Earth (public domain).
+
+Each lecture shows its sources on screen and in its "Sources" list. The full
+references of all sources are in `tools/youtube-sources.json`.
+
+The videos and the app are for learning only. They can contain errors and come
+without any warranty. Do not use them as the only basis for decisions about
+real hardware, flights or safety. The authors, publishers, agencies and
+companies named as sources have not checked, approved or endorsed them, and
+ADCS Academy is not connected with them. Names and trademarks belong to their
+owners.
 
 ## Licence of the videos
 

@@ -15,7 +15,8 @@ What changes compared with the lecture in the app:
 - the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
 - the first seconds say that the narrator is an AI voice (EU AI Act, Art. 50, asks for the
   disclosure at the first exposure at the latest);
-- 20 seconds are added at the end: the address of the course, and room for YouTube's end screen.
+- 20 seconds are added at the end: the address of the course, the disclaimer, and room for YouTube's
+  end screen.
 The lecture starts at 0:00, so chapter and subtitle times stay the same.
 """
 from __future__ import annotations
@@ -36,12 +37,18 @@ LOUDNESS, PEAK_DB = -16.0, -1.5                    # LUFS and dBTP
 FONTS = Path("/usr/share/fonts/opentype/inter")
 NAVY, WHITE, GREY, YELLOW, BLUE = "#0A192D", "#FFFFFF", "#AEB8C6", "#F9D56E", "#7FD1FF"
 
-BOOKS = {      # citation key -> the source in full. All others are in the claims table of the lecture.
-    "M&C": "F. L. Markley, J. L. Crassidis: Fundamentals of Spacecraft Attitude Determination and Control, Springer 2014",
-    "Vallado": "D. A. Vallado: Fundamentals of Astrodynamics and Applications, 4th ed., Microcosm Press 2013",
-    "FBS": "K. J. Åström, R. M. Murray: Feedback Systems, 2nd ed., Princeton University Press",
-    "NFBP": "J. R. Carpenter, C. N. D'Souza (eds.): Navigation Filter Best Practices, NASA/TP-2018-219822",
-}
+SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
+DISCLAIMER = (
+    "Disclaimer: this video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
+    "basis for decisions about real hardware, flights or safety. You use it at your own risk; liability is excluded as far as the law "
+    "allows. The authors, publishers, agencies and companies named here have not checked, approved or endorsed this video, and "
+    "ADCS Academy is not connected with them. Names and trademarks belong to their owners.")
+DRONE_DISCLAIMER = (
+    "Safety and law: drones can injure people, and lithium batteries can burn. This video cannot replace your own judgement. Read the "
+    "safety section of each lab before you power anything. Rules and prices are as of December 2026 and for Germany. This is not legal "
+    "advice: check the current rules where you live. No product shown is sponsored.")
+OWN = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b")      # the course itself
+SAME = re.compile(r"(§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
 
 
 def catalogue() -> dict[str, dict]:
@@ -83,29 +90,41 @@ def chapters(meta: dict) -> list[str]:
     return lines
 
 
+def sources(meta: dict) -> list[str]:
+    """Every source that the lecture cites, in full, in the order of the first use. Raises on a citation without an entry."""
+    full = json.loads((ROOT / "tools" / "youtube-sources.json").read_text())
+    keys = sorted(full, key=len, reverse=True)                  # "Chen et al. 2018" before "Chen et al."
+    out = []
+    for cite in (c.get("cite") or "" for c in meta.get("citations", [])):
+        for part in filter(None, (x.strip() for x in cite.split(";"))):
+            key = next((k for k in keys if re.match(re.escape(k) + r"(?!\w)", part)), None)
+            if key:
+                out.append(full[key])
+            elif not OWN.match(part) and not SAME.match(part):
+                raise SystemExit(f"{meta['id']}: the source '{part}' is not in tools/youtube-sources.json")
+    return list(dict.fromkeys(out))
+
+
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     folder = lid.split(".")[0]
-    cites = " ".join(c["cite"] for c in meta.get("citations", []) if c.get("cite"))
-    books = [f"- {full}" for key, full in BOOKS.items() if re.search(rf"(?<![\w&]){re.escape(key)}(?!\w)", cites)]
-    drone = lid[0] == "h"
     parts = [
         text["about"],
         "Learn by doing: lessons, exercises that check your own code, drills, exams, a textbook and apps, "
         f"free and open source:\n{COURSE}",
         "Chapters\n" + "\n".join(chapters(meta)),
-        "Sources\n" + "\n".join([*books, f"- All sources of this video, claim by claim: {COURSE}/tree/main/lectures/{folder}"]),
+        "Sources of this video\n" + "\n".join(f"- {x}" for x in sources(meta))
+        + f"\nWhich claim comes from which page: {COURSE}/tree/main/lectures/{folder}",
+        *([DRONE_DISCLAIMER] if lid[0] == "h" else []),
+        DISCLAIMER,
+        "How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent. "
+        "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
+        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
+        "Map outlines, where shown: Natural Earth.\nFound an error? Please open an issue in the course repository.",
+        "Licence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, not for money). "
+        "The code of the course has the MIT licence.\nLegal notice (Impressum): see the description of this channel.",
     ]
-    if drone:
-        parts.append("Safety: this video cannot replace your own judgement. Read the safety section of each lab before you "
-                     "power anything. Rules and prices are as of December 2026 and for Germany. This is not legal advice: "
-                     "check the current rules where you live.")
     if following:
-        parts.append(f"Next video: {following}")
-    parts.append("How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent "
-                 "(Chatterbox Turbo). Scripts and animations were made with the help of AI and checked against the sources. "
-                 "All pictures are drawn by our own code (Manim). Found an error? Please open an issue in the "
-                 "course repository.\nLicence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, "
-                 "not for money). The code of the course has the MIT licence.\nLegal notice (Impressum): see the description of this channel.")
+        parts.insert(3, f"Next video: {following}")
     out = "\n\n".join(parts)
     if len(out) > 5000 or re.search("[<>]", out):
         raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
@@ -217,8 +236,9 @@ def end_card(out: Path, following: str | None) -> None:
     for i, line in enumerate(("Write the code. It is checked at once.", "Free course, open source:")):
         d.text((120, 490 + 62 * i), line, font=font(42), fill=WHITE, anchor="lm")
     d.text((120, 640), COURSE.removeprefix("https://"), font=font(42, "SemiBold"), fill=BLUE, anchor="lm")
-    for i, line in enumerate((AI_NOTE, "Sources: in the description")):
-        d.text((120, 900 + 48 * i), line, font=font(30), fill=GREY, anchor="lm")
+    small = [AI_NOTE, "Sources: on screen and in the description. Licence: CC BY-NC-ND 4.0", *wrap(d, SHORT_DISCLAIMER, font(30), 1000)]
+    for i, line in enumerate(small):
+        d.text((120, 1010 - 44 * (len(small) - 1 - i)), line, font=font(30), fill=GREY, anchor="lm")
     if following:
         d.text((1480, 250), "Next", font=font(44, "SemiBold"), fill=GREY, anchor="mm")
         lines = wrap(d, following, font(48, "Bold"), 640)
