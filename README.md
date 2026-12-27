@@ -67,6 +67,12 @@ The lecture scripts live in the public course repository
 Videos are kept as release assets, not in git, so the repository stays small
 when lectures are rendered again.
 
+Learners get the videos from the course repository: its workflow `videos.yml`
+copies every new version from the release `media` into the course release
+[Lecture videos](https://github.com/0h3xn4/adcs-gnc-self-study/releases/tag/videos)
+(every few hours, or by hand right after a render). Keep the release `media`:
+the renderer writes there, and desktop apps up to 0.26.0 read it.
+
 Workflows (standard GitHub runners are free in a public repository):
 
 - **render** (run by hand: Actions → render → Run workflow). Input
