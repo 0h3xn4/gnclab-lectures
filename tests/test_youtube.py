@@ -76,7 +76,7 @@ class TextTest(unittest.TestCase):
 
     def test_titles(self):
         self.assertEqual("Quaternions | Spacecraft ADCS & GNC Course 1.3", youtube.video_title("m01.L3", "Quaternions"))
-        self.assertEqual("Safety first | Drone GNC Lab, Part 2", youtube.video_title("h01.L2", "Safety first"))
+        self.assertEqual("Safety first | ADCS Academy Drone Series, Part 2", youtube.video_title("h01.L2", "Safety first"))
 
 
 class ChapterTest(unittest.TestCase):
