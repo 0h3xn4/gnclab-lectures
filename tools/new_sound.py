@@ -6,6 +6,7 @@ Usage: python3 tools/new_sound.py <old folder> <pack> <new folder> <asset>
 <old folder>: <asset>.mp4 and <asset>.json of the media release. <pack>: narration pack with the same words at
 the same times (narration.json with "pre": seconds of sound before the old start of a passage).
 Every passage is compared with the old sound: a difference in time of more than 8 ms is an error.
+A passage with "again" in the pack holds sentences that were spoken again, so it is not compared.
 """
 import json
 import subprocess
@@ -36,7 +37,7 @@ def main() -> int:
     old, pack, new, asset = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
     meta, blocks = json.loads((old / f"{asset}.json").read_text()), json.loads((pack / "narration.json").read_text())["blocks"]
     before = sound(old / f"{asset}.mp4")
-    track, worst, least = np.zeros(len(before) + SR, np.float32), 0.0, 1.0
+    track, worst, least, again = np.zeros(len(before) + SR, np.float32), 0.0, 1.0, 0
     assert {n["id"] for n in meta["narration"]} == set(blocks), "other passages"
     for n in meta["narration"]:
         b, a = blocks[n["id"]], sound(pack / blocks[n["id"]]["file"])
@@ -46,6 +47,9 @@ def main() -> int:
             a, at = a[-at:], 0
         track[at:at + len(a)] += a
         late, same = lag(before[at:at + len(a)], a[:len(before) - at])
+        if "again" in b:                                  # sentences that were spoken again
+            again += len(b["again"])
+            continue
         worst, least = max(worst, abs(late)), min(least, same)
         assert abs(late) < 0.008 and same > 0.8, f"{n['id']}: {late * 1000:.1f} ms late, similarity {same:.2f}"
     new.mkdir(parents=True, exist_ok=True)
@@ -55,7 +59,7 @@ def main() -> int:
                     "-movflags", "+faststart", str(out)], input=np.clip(track[:len(before)], -1, 1).tobytes(), check=True)
     meta["size_bytes"] = out.stat().st_size
     (new / f"{asset}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
-    print(f"{asset}: {len(blocks)} passages, at most {worst * 1000:.1f} ms off, similarity at least {least:.2f}, "
+    print(f"{asset}: {len(blocks)} passages, at most {worst * 1000:.1f} ms off, similarity at least {least:.2f}, {again} sentences spoken again, "
           f"{len(before) / SR:.1f} s, {out.stat().st_size / 1e6:.1f} MB")
     return 0
 
