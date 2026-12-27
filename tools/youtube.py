@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """YouTube versions of the lectures: video, thumbnail, subtitles, title and description.
 
-Usage: python3 tools/youtube.py build <media dir> <out dir> [ids ...]     # e.g. m01.L1 (default: all)
-       python3 tools/youtube.py texts <media dir> <out file>              # titles and descriptions of all lectures
+Usage: python3 tools/youtube.py build <course repo> <out dir> [ids ...]   # e.g. m01.L1 (default: all)
+       python3 tools/youtube.py texts <course repo> <out file>            # titles and descriptions of all lectures
        python3 tools/youtube.py brand <out dir>                           # channel picture and banner
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
-<media dir> holds mNN-LN.{mp4,vtt,json} as in the release "media". Needs ffmpeg, Pillow and the font
-Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube" with
-the videos, thumbnails and subtitles. The .json files of the videos are never published, so the
-titles and descriptions are not in the release: make them with "texts" where they are needed.
+<course repo> is a checkout of the course. "build" reads videos/mNN-LN.mp4 and .vtt there; both read the
+titles from the lecture scripts, and length, chapters and sources from gnclab/app/videos.txt. Needs
+ffmpeg, Pillow and the font Inter (package fonts-inter). The workflow youtube.yml runs it and fills the
+release "youtube" with the videos, thumbnails and subtitles. The titles and descriptions are not in the
+release: make them with "texts" where they are needed.
 
 What changes compared with the lecture in the app:
 - the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
@@ -28,6 +29,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import build_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = "https://github.com/0h3xn4/adcs-academy"
 CHANNEL = "ADCS Academy"
@@ -37,9 +40,25 @@ LOUDNESS, PEAK_DB = -16.0, -1.5                    # LUFS and dBTP
 FONTS = Path("/usr/share/fonts/opentype/inter")
 NAVY, WHITE, GREY, YELLOW, BLUE = "#0A192D", "#FFFFFF", "#AEB8C6", "#F9D56E", "#7FD1FF"
 
+GOALS = {                                                      # "In this module you learn to ..."
+    "m01": "describe which way a spacecraft points", "m02": "predict how a spacecraft spins and tumbles",
+    "m03": "compute where a satellite is on its orbit", "m04": "add the shape of the Earth and air drag to an orbit",
+    "m05": "get a good estimate from noisy measurements", "m06": "find the attitude of a spacecraft from sensor data",
+    "m07": "make a vehicle turn and hold its attitude", "m08": "plan manoeuvres and determine orbits",
+    "m09": "steer a launcher up and a lander down", "m10": "simulate, code and test a full vehicle"}
+LABS = {                                                       # drone part: module of the lab, "This part prepares you to ...", link
+    1: (None, "choose and check the parts of the drone", "tree/main/hardware"),
+    2: (None, "work safely with batteries, motors and propellers", "tree/main/labs"),
+    3: (3, "read the motion sensor at a fixed rate", "blob/main/labs/m03_imu_bringup.md"),
+    4: (4, "record the motion sensor at rest for hours", "blob/main/labs/m04_imu_logging_allan.md"),
+    5: (5, "describe the errors of your own sensor", "blob/main/labs/m05_gyro_noise_model.md"),
+    6: (6, "run your attitude filter on the drone", "blob/main/labs/m06_mekf_on_drone.md"),
+    7: (7, "hold the attitude on a test stand", "blob/main/labs/m07_attitude_test_stand.md"),
+    8: (9, "hold the height and land", "blob/main/labs/m09_guided_landing.md"),
+    9: (10, "take off, hover and land without a pilot", "blob/main/labs/m10_autonomous_hover.md")}
 SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
 DISCLAIMER = (
-    "Disclaimer: this video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
+    "This video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
     "basis for decisions about real hardware, flights or safety. You use it at your own risk; liability is excluded as far as the law "
     "allows. The authors, publishers, agencies and companies named here have not checked, approved or endorsed this video, and "
     "ADCS Academy is not connected with them. Names and trademarks belong to their owners.")
@@ -47,8 +66,7 @@ DRONE_DISCLAIMER = (
     "Safety and law: drones can injure people, and lithium batteries can burn. This video cannot replace your own judgement. Read the "
     "safety section of each lab before you power anything. Rules and prices are as of December 2026 and for Germany. This is not legal "
     "advice: check the current rules where you live. No product shown is sponsored.")
-OWN = re.compile(r"(labs|lesson|hardware guide|buying guide|constants table|[mh]\d\d\.[LD]\d)\b")      # the course itself
-SAME = re.compile(r"(§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
+SAME = re.compile(r"(constants table|§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
 
 
 def catalogue() -> dict[str, dict]:
@@ -90,44 +108,88 @@ def chapters(meta: dict) -> list[str]:
     return lines
 
 
+def own_source(part: str, lid: str) -> tuple[str, str] | None:
+    """What the video shows for our own material, and what it means. None: the part is not our own material."""
+    if m := re.match(r"m(\d\d)\.L(\d)\b", part):
+        return m[0], "Lecture of this course (m: module, L: lecture)"
+    for name, meaning in (("labs", "Lab instructions of this course, folder labs"),
+                          ("lesson", f"Written lesson of this lecture, folder lessons/{lid.split('.')[0]}"),
+                          ("hardware guide", "Guide of this course, hardware/drone.md"),
+                          ("buying guide", "Guide of this course, hardware/sourcing-germany.md")):
+        if re.match(name + r"\b", part):
+            return name, meaning
+    return None
+
+
 def sources(meta: dict) -> list[str]:
-    """Every source that the lecture cites, in full, in the order of the first use. Raises on a citation without an entry."""
+    """Every source of the lecture in the order of the first use: [the short name that the video shows], then the full
+    reference. Raises on a citation without an entry."""
     full = json.loads((ROOT / "tools" / "youtube-sources.json").read_text())
     keys = sorted(full, key=len, reverse=True)                  # "Chen et al. 2018" before "Chen et al."
-    out = []
-    for cite in (c.get("cite") or "" for c in meta.get("citations", [])):
+    names: dict[str, list[str]] = {}                            # full reference -> its short names in this video
+    for cite in (c["cite"] for c in meta["sources"]):
         for part in filter(None, (x.strip() for x in cite.split(";"))):
             key = next((k for k in keys if re.match(re.escape(k) + r"(?!\w)", part)), None)
-            if key:
-                out.append(full[key])
-            elif not OWN.match(part) and not SAME.match(part):
+            hit = (key, full[key]) if key else own_source(part, meta["id"])
+            if hit:
+                short = names.setdefault(hit[1], [])
+                short += [hit[0]] if hit[0] not in short else []
+            elif not SAME.match(part):
                 raise SystemExit(f"{meta['id']}: the source '{part}' is not in tools/youtube-sources.json")
-    return list(dict.fromkeys(out))
+    return [" or ".join(f"[{n}]" for n in short) + f" {reference}" for reference, short in names.items()]
 
 
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     folder = lid.split(".")[0]
+    mod = next(m for m in json.loads((ROOT / "site" / "modules.json").read_text()) if m["id"] == folder)
+    n = int(lid[-1])
+    if folder == "h01":
+        lab, task, link = LABS[n]
+        place = (f"This is part {n} of {mod['lessons']} of the Drone GNC Lab, the hands-on series of ADCS Academy. In it, your own code flies "
+                 f"a small drone of about 50 g. This part prepares you to {task}. It is made for learners of the course who want to see "
+                 "their code work on real hardware. You need basic Python"
+                 + (f", some C and the lessons up to Module {lab}." if lab else " and some C. You order the parts in Module 2 of the course."))
+        practise = f"The written instructions for this part are free to read:\n{COURSE}/{link}"
+        last = "This is the last part of the series. The lectures of the course on this channel explain the theory behind it."
+    else:
+        place = (f"This is lecture {n} of {mod['lessons']} in Module {int(folder[1:])}, \"{mod['title']}\", of a free course on spacecraft "
+                 f"attitude control and GNC. In this module you learn to {GOALS[folder]}. The course is made for students, engineers and "
+                 "everybody who wants to understand how spacecraft find their way. You need vectors, matrices, derivatives and basic Python"
+                 + (" and C" if folder == "m10" else "") + ", but no knowledge of spacecraft. "
+                 + ("This first lecture is the place to start." if lid == "m01.L1" else "If you are new here, start with lecture 1.1."))
+        practise = ("You learn the most when you write the code yourself. Each lecture has a short lesson and exercises, and the course "
+                    f"checks your code at once:\n{COURSE}/tree/main/lessons/{folder}")
+        last = "This is the last lecture of the course. The Drone GNC Lab on this channel uses the same methods on a real drone."
+    unnamed = any(SAME.match(x.strip()) for c in meta["sources"] for x in c["cite"].split(";"))
+    series = ("It has 42 lectures and this drone series. " if folder == "h01" else
+              "Engineers call this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 "
+              "lectures lead from the first rotation matrix to a complete simulated vehicle, and nine more videos bring the methods to a "
+              "small drone. ")
     parts = [
+        f"{text['lead']}, explained step by step with animations.",     # the words that people search for come first
         text["about"],
-        "Learn by doing: lessons, exercises that check your own code, drills, exams, a textbook and apps, "
-        f"free and open source:\n{COURSE}",
+        place,
+        practise,
+        f"Next in the playlist: {following}" if following else last,
         "Chapters\n" + "\n".join(chapters(meta)),
-        "Sources of this video\n" + "\n".join(f"- {x}" for x in sources(meta))
-        + f"\nWhich claim comes from which page: {COURSE}/tree/main/lectures/{folder}",
-        *([DRONE_DISCLAIMER] if lid[0] == "h" else []),
-        DISCLAIMER,
-        "How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent. "
+        "About ADCS Academy\nThis channel teaches how a spacecraft knows where it points, and how it turns, flies and lands. "
+        f"{series}Lessons, exercises, exams, a textbook and apps are free and open source:\n{COURSE}",
+        "Sources\nThe short name at the top right of the video stands for:\n"
+        + "\n".join(f"- {x}" for x in sources(meta))
+        + "\nAfter the name, the video shows the place: § section, p. page, Ch. chapter, Eq. equation."
+        + (" A place without a name belongs to the source before it." if unnamed else ""),
+        "Disclaimer\n" + (DRONE_DISCLAIMER + "\n" if folder == "h01" else "") + DISCLAIMER,
+        "How this video was made\nThe narrator is an AI voice, modelled on the author's own voice with the author's consent. "
         "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
-        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
-        "Map outlines, where shown: Natural Earth.\nFound an error? Please open an issue in the course repository.",
-        "Licence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, not for money). "
-        "The code of the course has the MIT licence.",
+        "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet."
+        + ("" if folder == "h01" else " Map outlines, where shown: Natural Earth."),
+        "Licence\nYou may share this video unchanged, with credit to ADCS Academy, and not for money (CC BY-NC-ND 4.0). "
+        "The course code has the MIT licence.",
+        f"Questions and corrections are welcome in the comments or here:\n{COURSE}/issues",
     ]
-    if following:
-        parts.insert(3, f"Next video: {following}")
     out = "\n\n".join(parts)
-    if len(out) > 5000 or re.search("[<>]", out):
-        raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
+    if len(out.encode()) > 5000 or re.search("[<>]", out):
+        raise SystemExit(f"{lid}: description too long ({len(out.encode())} bytes) or with < or >")
     return out
 
 
@@ -281,21 +343,23 @@ def video(mp4: Path, duration: float, card: Path, note: Path, out: Path) -> dict
     return got
 
 
-def texts(media: Path) -> dict[str, dict]:
-    """Title and description of every lecture in <media dir>, and the title of the next one for the end card."""
+def details(course: Path) -> dict[str, dict]:
+    """Title, length, chapters and sources of every video of the course that has texts here, in the order of the course."""
+    titles, table = build_catalog.titles(course), build_catalog.table(course)
+    return {k: {"id": k, "title": titles[k], **table[k]} for k in catalogue() if k in table}
+
+
+def texts(course: Path) -> dict[str, dict]:
+    """Title and description of every video of the course, and the title of the next one for the end card."""
     entries = catalogue()
-    order, metas = list(entries), {}
-    for lid in order:
-        f = media / f"{lid.replace('.', '-')}.json"
-        if f.exists():
-            metas[lid] = json.loads(f.read_text())
+    order, metas = list(entries), details(course)
     out = {}
     for lid, meta in metas.items():
         after = order[order.index(lid) + 1] if lid != order[-1] else None
         if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
             after = None
         if after and after not in metas:
-            raise SystemExit(f"{lid}: {after} is missing in {media}, its title is needed for the end card")
+            raise SystemExit(f"{lid}: {after} is missing in the course, its title is needed for the end card")
         following = metas[after]["title"] if after else None
         title = video_title(lid, meta["title"])
         if len(title) > 100:
@@ -305,12 +369,12 @@ def texts(media: Path) -> dict[str, dict]:
     return out
 
 
-def build(media: Path, out: Path, ids: list[str]) -> None:
-    entries, info = catalogue(), texts(media)
+def build(course: Path, out: Path, ids: list[str]) -> None:
+    entries, metas, info, media = catalogue(), details(course), texts(course), course / "videos"
     out.mkdir(parents=True, exist_ok=True)
     for lid in ids or list(info):
         name = lid.replace(".", "-")
-        meta = json.loads((media / f"{name}.json").read_text())
+        meta = metas[lid]
         (out / f"{name}.vtt").write_text(clean_vtt((media / f"{name}.vtt").read_text()))
         thumbnail(lid, entries[lid], meta, media / f"{name}.mp4", out / f"{name}.jpg")
         with tempfile.TemporaryDirectory() as d:

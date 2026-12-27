@@ -1,7 +1,7 @@
 name: youtube
-# Makes the YouTube versions of lectures from the "media" release and stores them as assets of the
-# release "youtube": mNN-LN.mp4, .jpg (thumbnail) and .vtt (subtitles). No .json file is published:
-# titles and descriptions come from "tools/youtube.py texts".
+# Makes the YouTube versions of the videos in the course repository and stores them as assets of the
+# release "youtube": mNN-LN.mp4, .jpg (thumbnail) and .vtt (subtitles). Titles and descriptions come
+# from "tools/youtube.py texts".
 # It never uploads anything to YouTube. What changes, and why: tools/youtube.py.
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
       - name: Make sure the release exists
         run: |
           gh release view youtube >/dev/null 2>&1 || gh release create youtube --title "YouTube versions" --latest=false \
-            --notes "The lectures as they are uploaded to YouTube: video, thumbnail, and subtitles. Written by the youtube workflow. For the lectures themselves use the release media."
+            --notes "The lectures as they are uploaded to YouTube: video, thumbnail, and subtitles. Written by the youtube workflow. The lectures themselves are in the course repository, folder videos."
       - name: Remove .json files that older runs stored
         run: |
           for f in $(gh release view youtube --json assets --jq '.assets[].name | select(endswith(".json"))'); do
@@ -53,6 +53,21 @@ jobs:
     name: ${{ matrix.ids }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: 0h3xn4/adcs-academy
+          path: course
+          # Everything except the finished videos (1.5 GB). The next step adds the ones it needs.
+          sparse-checkout: |
+            /*
+            !/videos/*.mp4
+          sparse-checkout-cone-mode: false
+      - name: Get the videos of this job
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          for id in $IDS; do git -C course sparse-checkout add "/videos/${id/./-}.mp4"; done
+          ls -l course/videos/*.mp4
       - name: Install ffmpeg, the font and Pillow
         run: |
           sudo apt-get update -qq || true
@@ -61,9 +76,6 @@ jobs:
         env:
           IDS: ${{ matrix.ids }}
         run: |
-          mkdir media
-          gh release download media -p '*.json' -D media
-          for id in $IDS; do gh release download media -p "${id/./-}.mp4" -p "${id/./-}.vtt" -D media; done
-          /usr/bin/python3 tools/youtube.py build media out $IDS | tee -a "$GITHUB_STEP_SUMMARY"
+          /usr/bin/python3 tools/youtube.py build course out $IDS | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload to the youtube release
         run: gh release upload youtube out/* --clobber
