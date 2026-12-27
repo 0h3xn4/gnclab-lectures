@@ -1,6 +1,7 @@
 """Tests for tools/youtube.py: the limits that YouTube sets, and our own rules (needs neither ffmpeg nor Pillow)."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import youtube  # noqa: E402
 
 META = {"id": "m01.L1", "title": "Frames", "duration": 600.0,
         "chapters": [{"title": "Opening", "start": 0.4}, {"title": "1 · One", "start": 60.9}, {"title": "Recap", "start": 500.0}],
-        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "NFBPX 1"}]}
+        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "§2.2, p. 3; m01.L1; labs, Module 3"}]}
 
 
 class TextTest(unittest.TestCase):
@@ -19,8 +20,8 @@ class TextTest(unittest.TestCase):
         self.assertEqual(51, len(texts))
         for lid, t in texts.items():
             with self.subTest(lid):
-                passage, x0, y0, x1, y1 = t["thumb"]
-                self.assertRegex(passage, r"^\w+\.\d+$")
+                second, x0, y0, x1, y1 = t["thumb"]
+                self.assertGreater(second, 10)
                 self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
                 self.assertTrue(t["big"] and t["about"])
 
@@ -32,14 +33,26 @@ class TextTest(unittest.TestCase):
             self.assertLessEqual(len(out), 5000)
             self.assertIn("AI voice", out)
             self.assertIn("Impressum", out)
-            self.assertEqual(lid[0] == "h", "Safety:" in out)
+            self.assertIn("CC BY-NC-ND 4.0", out)
+            self.assertIn("without any warranty", out)
+            self.assertIn("not checked, approved or endorsed", out)
+            self.assertEqual(lid[0] == "h", "This is not legal advice" in out)
 
-    def test_sources_are_only_the_cited_books(self):
+    def test_all_cited_sources_are_named_and_no_others(self):
         out = youtube.description("m01.L1", META, youtube.catalogue()["m01.L1"], None)
+        self.assertEqual(2, len(youtube.sources(META)))
         self.assertIn("Markley", out)
         self.assertIn("Vallado", out)
         self.assertNotIn("Best Practices", out)
         self.assertNotIn("Next video", out)
+
+    def test_the_longest_key_wins(self):
+        cites = [{"cite": "Chen et al. 2018, p. 2; Chen et al., p. 1"}, {"cite": "§ 43 (2) LuftVG"}]
+        self.assertEqual(["Z. Chen", "S. Chen", "Luftver"], [x[:7] for x in youtube.sources({"id": "x", "citations": cites})])
+
+    def test_an_unknown_source_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            youtube.sources({"id": "x", "citations": [{"cite": "Nobody 1999, p. 3"}]})
 
     def test_angle_brackets_are_refused(self):
         with self.assertRaises(SystemExit):
@@ -67,6 +80,20 @@ class SubtitleTest(unittest.TestCase):
     def test_overlapping_cues_are_cut(self):
         got = youtube.clean_vtt("WEBVTT\n\n00:00:01.000 --> 00:00:03.050\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n")
         self.assertEqual("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n", got)
+
+
+class TextsTest(unittest.TestCase):
+    def test_texts_of_a_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            for lid, title in (("m10.L3", "Code"), ("m10.L4", "Tests")):
+                (Path(d) / f"{lid.replace('.', '-')}.json").write_text(json.dumps({**META, "id": lid, "title": title}))
+            got = youtube.texts(Path(d))
+            self.assertEqual(["Tests", None], [got[k]["next"] for k in ("m10.L3", "m10.L4")])
+            self.assertIn("Next video: Tests | Spacecraft ADCS & GNC Course 10.4", got["m10.L3"]["description"])
+            self.assertEqual(620.0, got["m10.L4"]["duration"])
+            (Path(d) / "m10-L4.json").unlink()
+            with self.assertRaises(SystemExit):
+                youtube.texts(Path(d))
 
 
 class PlanTest(unittest.TestCase):
