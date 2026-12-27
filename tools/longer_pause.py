@@ -76,8 +76,8 @@ def main() -> int:
         b = blocks[n["id"]]
         assert n["text"] == b["said"], f"{n['id']}: other words"
         a = sound(pack / b["file"])
-        i = int(round((n["start"] - b["pre"] + LATE) * SR))
-        j = int(round((at(n["start"]) - b["pre"] + LATE) * SR))
+        i = int(round((n["start"] - b.get("pre", 0.0) + LATE) * SR))
+        j = int(round((at(n["start"]) - b.get("pre", 0.0) + LATE) * SR))
         if i < 0:
             a, i, j = a[-i:], 0, 0
         late, same = lag(before[i:i + len(a)], a[:len(before) - i])
@@ -109,6 +109,10 @@ def main() -> int:
     for n in meta["narration"]:
         n["start"], n["end"] = at(n["start"]), at(n["end"])
     meta["size_bytes"] = out.stat().st_size
+    if asset in todo.get("blobs", {}):              # [source_blob before, after]: the script now has the marks
+        was, now = todo["blobs"][asset]
+        assert meta["source_blob"] in (was, now), "the video was made from another script"
+        meta["source_blob"] = now
     (new / f"{asset}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
 
     def stamp(m) -> str:
