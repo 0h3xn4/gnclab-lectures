@@ -139,6 +139,14 @@ async function connect() {
   const inView = (fb) => fb.result.bottom <= fb.buttons + 1 && fb.result.top >= fb.bar - 1 && fb.result.bottom <= fb.tabs + 1;
   const seen = [];
   for (let t = 0; t < 10; t++) { await sleep(300); seen.push(await feedback()); if (inView(seen.at(-1))) break; }
+  // ... also when the page gets longer just after the answer (a figure or a font arrives late)
+  const late = await run(`const { keepInView } = await import("./js/util.js"), r = document.querySelector(".drill .result");
+    const more = Object.assign(document.createElement("div"), { style: "height:60px" });
+    keepInView(r, document.querySelector(".drill .buttons"), 1500);
+    await new Promise((ok) => setTimeout(ok, 200)); r.append(more); await new Promise((ok) => setTimeout(ok, 300));
+    const b = document.querySelector(".drill .buttons").getBoundingClientRect().bottom, tabs = document.querySelector("#tabs").getBoundingClientRect().top;
+    more.remove(); return { bottom: b, tabs };`);
+  if (late.bottom > late.tabs + 1) fail(`drill buttons left the screen when the page grew: ${JSON.stringify(late)}`);
   if (!inView(seen.at(-1))) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(seen.at(-1))}; first ${JSON.stringify(seen[0])}`);
   shot("3-drill");
 
