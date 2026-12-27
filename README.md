@@ -23,7 +23,9 @@ What it does:
   live in the app.
 - **Lectures**: plays a lecture with English subtitles, chapters (tap to
   jump), speed control, and a "Next lecture" button. Remembers where you
-  stopped. Works in landscape too.
+  stopped. Works in landscape too. The nine videos of the hardware project
+  (the drone labs, series `h01`) have their own group at the end; a module
+  page links to the video for its drone lab.
 - **Practice**: numeric drills with fresh numbers, the daily review queue
   and derivation checks. The app runs the course's own Python (Pyodide), so
   the answers are checked with the same rules as `gnclab drill` and
@@ -51,7 +53,7 @@ What it does:
 
 The lecture scripts live in the public course repository
 [`0h3xn4/adcs-gnc-self-study`](https://github.com/0h3xn4/adcs-gnc-self-study)
-(`lectures/mNN/LN_*.py`). Nothing in this repository is rendered by hand.
+(`lectures/mNN/LN_*.py`, and `lectures/h01/` for the hardware project). Nothing in this repository is rendered by hand.
 
 | Part | Where |
 | --- | --- |
