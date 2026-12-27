@@ -9,7 +9,7 @@ on:
         description: 'new-or-changed, all, or ids such as "m07.L1 m09"'
         default: new-or-changed
       course_ref:
-        description: Branch or commit of 0h3xn4/adcs-gnc-self-study
+        description: Branch or commit of 0h3xn4/adcs-academy
         default: main
       voice_ref:
         description: Branch or commit of this repository with new narration packs (voice/mNN-LN/). Empty = the packs of the media release
@@ -32,7 +32,7 @@ defaults:
 
 env:
   GH_TOKEN: ${{ github.token }}
-  COURSE_REPO: 0h3xn4/adcs-gnc-self-study
+  COURSE_REPO: 0h3xn4/adcs-academy
 
 jobs:
   plan:

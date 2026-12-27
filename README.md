@@ -7,7 +7,7 @@ fully offline and needs no website.
 Install: download `ADCS-Academy.apk` from the
 [app release](../../releases/tag/app) on the phone, open it, and allow
 installs from that source when Android asks. Each release of the
-[course](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest) has
+[course](https://github.com/0h3xn4/adcs-academy/releases/latest) has
 the same file attached.
 
 The app was called "gnclab" (file `gnclab-lectures.apk`) until 2026-12-15.
@@ -52,7 +52,7 @@ What it does:
 ## How it is built
 
 The lecture scripts live in the public course repository
-[`0h3xn4/adcs-gnc-self-study`](https://github.com/0h3xn4/adcs-gnc-self-study)
+[`0h3xn4/adcs-academy`](https://github.com/0h3xn4/adcs-academy)
 (`lectures/mNN/LN_*.py`, and `lectures/h01/` for the hardware project). Nothing in this repository is rendered by hand.
 
 | Part | Where |
