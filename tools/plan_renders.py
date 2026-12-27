@@ -27,7 +27,7 @@ def blob(course: Path, rel: str) -> str:
 def lectures(course: Path) -> list[dict]:
     """Every lecture of the modules (mNN) and of the hardware series (h01)."""
     out = []
-    for py in sorted((course / "lectures").glob("[mht][0-9][0-9]/L[0-9]*_*.py")):
+    for py in sorted((course / "lectures").glob("[mh][0-9][0-9]/L[0-9]*_*.py")):
         rel = py.relative_to(course).as_posix()
         mod, les = py.parent.name, py.name.split("_")[0]
         b, scripted = blob(course, rel), py.with_suffix(".script.md").exists()

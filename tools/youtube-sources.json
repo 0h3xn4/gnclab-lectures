@@ -102,12 +102,5 @@
  "Wang & Bao 2020": "S. Wang, Q. Bao: \"Decorrelated Unbiased Converted Measurement for Bistatic Radar Tracking\", 2020, https://arxiv.org/abs/2004.00793",
  "Wheeler et al. 2022": "J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet: \"Analytic Method for Estimating Aircraft Fix Displacement from Gyroscope's Allan-Deviation Parameters\", 2022, https://arxiv.org/abs/2202.09360",
  "Chen et al., arXiv 1807.08855": "Z. Chen, C. Heckman, S. Julier, N. Ahmed: \"Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization\", 2018, https://arxiv.org/abs/1807.08855",
- "Chen et al., arXiv 2306.07225": "Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman: \"Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization\", 2023, https://arxiv.org/abs/2306.07225",
- "Cannon 2015": "H. Cannon: \"Flight Software for the LADEE Mission\", 2015, https://ntrs.nasa.gov/citations/20160000569",
- "cFE Developer's Guide": "NASA Goddard Space Flight Center: \"cFE Application Developers Guide\", in cFS version 7.0.1, 2026, https://github.com/nasa/cFE/blob/v7.0.1/docs/cFE%20Application%20Developers%20Guide.md",
- "cFE User's Guide": "NASA Goddard Space Flight Center: \"cFE User's Guide\", in cFS version 7.0.1, 2026, https://github.com/nasa/cFE/tree/v7.0.1/docs/src",
- "cFS v7.0.1": "NASA and contributors: \"core Flight System (cFS)\", version 7.0.1, 2026, Apache License 2.0, https://github.com/nasa/cFS/tree/v7.0.1",
- "Gundy-Burlet 2015": "K. Gundy-Burlet: \"The Use of Standards on the LADEE Mission\", 2015, https://ntrs.nasa.gov/citations/20150022370",
- "McComas 2015": "D. McComas: \"Lessons from 30 Years of Flight Software\", 2015, https://ntrs.nasa.gov/citations/20150019915",
- "McComas et al. 2016": "D. McComas, J. Wilmot, A. Cudmore: \"The Core Flight System (cFS) Community: Providing Low Cost Solutions for Small Spacecraft\", 2016, https://ntrs.nasa.gov/citations/20160010300"
+ "Chen et al., arXiv 2306.07225": "Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman: \"Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization\", 2023, https://arxiv.org/abs/2306.07225"
 }
