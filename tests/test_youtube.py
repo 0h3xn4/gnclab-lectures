@@ -32,6 +32,8 @@ class TextTest(unittest.TestCase):
             out = youtube.description(lid, long_meta, t, "y" * 100)
             self.assertLessEqual(len(out), 5000)
             self.assertIn("AI voice", out)
+            for head in ("Chapters", "About ADCS Academy", "Sources", "Disclaimer", "How this video was made", "Licence"):
+                self.assertEqual(1, out.count(f"\n\n{head}\n"))
             self.assertNotIn("Impressum", out)
             self.assertIn("CC BY-NC-ND 4.0", out)
             self.assertIn("without any warranty", out)
@@ -44,7 +46,11 @@ class TextTest(unittest.TestCase):
         self.assertIn("Markley", out)
         self.assertIn("Vallado", out)
         self.assertNotIn("Best Practices", out)
-        self.assertNotIn("Next video", out)
+        self.assertNotIn("Next in the playlist", out)
+
+    def test_the_last_lecture_and_the_last_drone_part_say_so(self):
+        for lid in ("m10.L4", "h01.L9"):
+            self.assertIn("This is the last", youtube.description(lid, META, youtube.catalogue()[lid], None))
 
     def test_the_longest_key_wins(self):
         cites = [{"cite": "Chen et al. 2018, p. 2; Chen et al., p. 1"}, {"cite": "§ 43 (2) LuftVG"}]
@@ -89,7 +95,7 @@ class TextsTest(unittest.TestCase):
                 (Path(d) / f"{lid.replace('.', '-')}.json").write_text(json.dumps({**META, "id": lid, "title": title}))
             got = youtube.texts(Path(d))
             self.assertEqual(["Tests", None], [got[k]["next"] for k in ("m10.L3", "m10.L4")])
-            self.assertIn("Next video: Tests | Spacecraft ADCS & GNC Course 10.4", got["m10.L3"]["description"])
+            self.assertIn("Next in the playlist: Tests | Spacecraft ADCS & GNC Course 10.4", got["m10.L3"]["description"])
             self.assertEqual(620.0, got["m10.L4"]["duration"])
             (Path(d) / "m10-L4.json").unlink()
             with self.assertRaises(SystemExit):

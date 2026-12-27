@@ -37,9 +37,25 @@ LOUDNESS, PEAK_DB = -16.0, -1.5                    # LUFS and dBTP
 FONTS = Path("/usr/share/fonts/opentype/inter")
 NAVY, WHITE, GREY, YELLOW, BLUE = "#0A192D", "#FFFFFF", "#AEB8C6", "#F9D56E", "#7FD1FF"
 
+GOALS = {                                                      # "In this module you learn to ..."
+    "m01": "describe which way a spacecraft points", "m02": "predict how a spacecraft spins and tumbles",
+    "m03": "compute where a satellite is on its orbit", "m04": "add the shape of the Earth and air drag to an orbit",
+    "m05": "get a good estimate from noisy measurements", "m06": "find the attitude of a spacecraft from sensor data",
+    "m07": "make a vehicle turn and hold its attitude", "m08": "plan manoeuvres and determine orbits",
+    "m09": "steer a launcher up and a lander down", "m10": "simulate, code and test a full vehicle"}
+LABS = {                                                       # drone part: module of the lab, "This part prepares you to ...", link
+    1: (None, "choose and check the parts of the drone", "tree/main/hardware"),
+    2: (None, "work safely with batteries, motors and propellers", "tree/main/labs"),
+    3: (3, "read the motion sensor at a fixed rate", "blob/main/labs/m03_imu_bringup.md"),
+    4: (4, "record the motion sensor at rest for hours", "blob/main/labs/m04_imu_logging_allan.md"),
+    5: (5, "describe the errors of your own sensor", "blob/main/labs/m05_gyro_noise_model.md"),
+    6: (6, "run your attitude filter on the drone", "blob/main/labs/m06_mekf_on_drone.md"),
+    7: (7, "hold the attitude on a test stand", "blob/main/labs/m07_attitude_test_stand.md"),
+    8: (9, "hold the height and land", "blob/main/labs/m09_guided_landing.md"),
+    9: (10, "take off, hover and land without a pilot", "blob/main/labs/m10_autonomous_hover.md")}
 SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
 DISCLAIMER = (
-    "Disclaimer: this video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
+    "This video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
     "basis for decisions about real hardware, flights or safety. You use it at your own risk; liability is excluded as far as the law "
     "allows. The authors, publishers, agencies and companies named here have not checked, approved or endorsed this video, and "
     "ADCS Academy is not connected with them. Names and trademarks belong to their owners.")
@@ -107,24 +123,45 @@ def sources(meta: dict) -> list[str]:
 
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     folder = lid.split(".")[0]
+    mod = next(m for m in json.loads((ROOT / "site" / "modules.json").read_text()) if m["id"] == folder)
+    n = int(lid[-1])
+    if folder == "h01":
+        lab, task, link = LABS[n]
+        place = (f"This is part {n} of {mod['lessons']} of the Drone GNC Lab, the hands-on series of ADCS Academy. In it, your own code flies "
+                 f"a small drone of about 50 g. This part prepares you to {task}. It is made for learners of the course who want to see "
+                 "their code work on real hardware. You need basic Python"
+                 + (f", some C and the lessons up to Module {lab}." if lab else " and some C. You order the parts in Module 2 of the course."))
+        practise = f"The written instructions for this part are free to read:\n{COURSE}/{link}"
+        last = "This is the last part of the series. The lectures of the course on this channel explain the theory behind it."
+    else:
+        place = (f"This is lecture {n} of {mod['lessons']} in Module {int(folder[1:])}, \"{mod['title']}\", of a free course on spacecraft "
+                 f"attitude control and GNC. In this module you learn to {GOALS[folder]}. The course is made for students, engineers and "
+                 "everybody who wants to understand how spacecraft find their way. You need vectors, matrices, derivatives and basic Python"
+                 + (" and C" if folder == "m10" else "") + ", but no knowledge of spacecraft. "
+                 + ("This first lecture is the place to start." if lid == "m01.L1" else "If you are new here, start with lecture 1.1."))
+        practise = ("You learn the most when you write the code yourself. Each lecture has a short lesson and exercises, and the course "
+                    f"checks your code at once:\n{COURSE}/tree/main/lessons/{folder}")
+        last = "This is the last lecture of the course. The Drone GNC Lab on this channel uses the same methods on a real drone."
     parts = [
         text["about"],
-        "Learn by doing: lessons, exercises that check your own code, drills, exams, a textbook and apps, "
-        f"free and open source:\n{COURSE}",
+        place,
+        practise,
+        f"Next in the playlist: {following}" if following else last,
         "Chapters\n" + "\n".join(chapters(meta)),
-        "Sources of this video\n" + "\n".join(f"- {x}" for x in sources(meta))
-        + f"\nWhich claim comes from which page: {COURSE}/tree/main/lectures/{folder}",
-        *([DRONE_DISCLAIMER] if lid[0] == "h" else []),
-        DISCLAIMER,
-        "How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent. "
+        "About ADCS Academy\nThis channel teaches how a spacecraft knows where it points, and how it turns, flies and lands. Engineers call "
+        "this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 lectures lead from the "
+        "first rotation matrix to a complete simulated vehicle, and nine more videos bring the methods to a small drone. Lessons, "
+        f"exercises, exams, a textbook and apps are free and open source:\n{COURSE}",
+        "Sources\n" + "\n".join(f"- {x}" for x in sources(meta)) + "\nThe sources are also shown at the top right while the video runs.",
+        "Disclaimer\n" + (DRONE_DISCLAIMER + "\n" if folder == "h01" else "") + DISCLAIMER,
+        "How this video was made\nThe narrator is an AI voice, modelled on the author's own voice with the author's consent. "
         "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
         "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet. "
-        "Map outlines, where shown: Natural Earth.\nFound an error? Please open an issue in the course repository.",
-        "Licence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, not for money). "
+        "Map outlines, where shown: Natural Earth.",
+        "Licence\nYou may share this video unchanged, with credit to ADCS Academy, and not for money (CC BY-NC-ND 4.0). "
         "The code of the course has the MIT licence.",
+        f"Questions and corrections are welcome in the comments or here:\n{COURSE}/issues",
     ]
-    if following:
-        parts.insert(3, f"Next video: {following}")
     out = "\n\n".join(parts)
     if len(out) > 5000 or re.search("[<>]", out):
         raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
