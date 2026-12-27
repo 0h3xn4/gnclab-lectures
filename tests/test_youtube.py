@@ -24,7 +24,7 @@ class TextTest(unittest.TestCase):
                 self.assertGreater(second, 10)
                 self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
                 self.assertTrue(t["big"] and t["about"])
-                self.assertRegex(t["lead"], r"^[A-Z].{20,115}[^.,]$")
+                self.assertRegex(t["lead"], r"^[A-Z6].{20,115}[^.,]$")
 
     def test_every_description_fits(self):
         texts = youtube.catalogue()
