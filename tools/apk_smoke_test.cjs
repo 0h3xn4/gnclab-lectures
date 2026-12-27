@@ -126,6 +126,22 @@ async function connect() {
   await until(`document.querySelector(".drill .prompt")`, 60000);
   await run(`const i = document.querySelector(".drill input.answer"); i.value = "abc"; document.querySelector(".drill .btn.primary").click(); return true;`);
   await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
+  // Record every scroll from here on, and who asked for it, so that a failure of the check
+  // below names the cause. It failed now and then on the same code (2026-12-19, twice on
+  // 2026-12-27): once the page ended at its very bottom, once the buttons were under the tab bar.
+  await run(`const log = window.__scrolls = [], t0 = performance.now(), now = () => Math.round(performance.now() - t0);
+    const who = () => (new Error().stack || "").split("\\n").slice(3, 5).map((l) => l.trim().replace(/^at /, "").replace(/https?:\\/\\/[^/]+\\//, "")).join(" < ");
+    const note = (what, extra = {}) => log.length < 80 && log.push({ t: now(), what, y: Math.round(scrollY), ih: innerHeight,
+      vv: visualViewport ? Math.round(visualViewport.height) : null, page: document.documentElement.scrollHeight,
+      focus: document.activeElement?.tagName, ...extra });
+    addEventListener("scroll", () => note("scroll"), { passive: true });
+    addEventListener("resize", () => note("resize"));
+    visualViewport?.addEventListener("resize", () => note("vv-resize"));
+    for (const [obj, name] of [[window, "scrollTo"], [window, "scrollBy"], [Element.prototype, "scrollIntoView"], [HTMLElement.prototype, "focus"]]) {
+      const orig = obj[name];
+      obj[name] = function (...a) { note(name, { arg: JSON.stringify(a[0] ?? null)?.slice(0, 60), el: this instanceof Element ? (this.className || this.tagName).toString().slice(0, 30) : undefined, by: who() }); return orig.apply(this, a); };
+    }
+    return true;`);
   await run(`[...document.querySelectorAll(".drill button")].find((b) => b.textContent === "Skip").click(); return true;`);
   await until(`/Skipped, not scored/.test(document.querySelector(".drill").innerText) && /Why:/.test(document.querySelector(".drill").innerText)`);
   // Feedback away from the hand (UX audit AUX-08): the result is above the buttons and in view,
@@ -147,7 +163,10 @@ async function connect() {
     const b = document.querySelector(".drill .buttons").getBoundingClientRect().bottom, tabs = document.querySelector("#tabs").getBoundingClientRect().top;
     more.remove(); return { bottom: b, tabs };`);
   if (late.bottom > late.tabs + 1) fail(`drill buttons left the screen when the page grew: ${JSON.stringify(late)}`);
-  if (!inView(seen.at(-1))) fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(seen.at(-1))}; first ${JSON.stringify(seen[0])}`);
+  if (!inView(seen.at(-1))) {
+    fail(`drill feedback not above the buttons or not in view: ${JSON.stringify(seen.at(-1))}; first ${JSON.stringify(seen[0])}`);
+    console.error("scrolls since Skip:", JSON.stringify(await run(`return window.__scrolls;`), null, 1));
+  }
   shot("3-drill");
 
   // Derivation UI: a wrong result is refused and recorded as a try.
