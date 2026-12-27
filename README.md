@@ -101,7 +101,8 @@ Workflows (standard GitHub runners are free in a public repository):
   the release `youtube`: louder sound, a note that the narrator is an AI voice,
   an end card, a thumbnail and subtitles. It uploads nothing to YouTube. The
   titles and descriptions come from `tools/youtube.py texts`: with every source
-  in full (`tools/youtube-sources.json`) and the disclaimers. Texts and thumbnail pictures are in
+  in full (`tools/youtube-sources.json`) and the disclaimers. Texts and
+  thumbnail pictures (a second of the lecture and a part of the frame) are in
   `tools/youtube.json`: when a lecture changes, check its entry there.
 - **check** (pull requests): syntax, JSON, tool tests.
 

@@ -180,11 +180,10 @@ def frame_at(mp4: Path, seconds: float):
 def thumbnail(lid: str, text: dict, meta: dict, mp4: Path, out: Path) -> None:
     """1280 x 720: big words on the left, a picture from the lecture on the right."""
     from PIL import Image, ImageDraw
-    passage, *box = text["thumb"]                              # passage id, then the part of the 1920 x 1080 frame
-    end = next((n["end"] for n in meta["narration"] if n["id"] == passage), None)
-    if end is None:
-        raise SystemExit(f"{lid}: the passage {passage} of the thumbnail does not exist any more")
-    frame = frame_at(mp4, end - .2)
+    second, *box = text["thumb"]                               # when in the lecture, then the part of the 1920 x 1080 frame
+    if second >= meta["duration"]:
+        raise SystemExit(f"{lid}: the thumbnail is at {second} s, after the end of the lecture")
+    frame = frame_at(mp4, second)
     part = frame.crop(box)
     scale = min(660 / part.width, 640 / part.height)
     part = part.resize((round(part.width * scale), round(part.height * scale)), Image.LANCZOS)

@@ -20,8 +20,8 @@ class TextTest(unittest.TestCase):
         self.assertEqual(51, len(texts))
         for lid, t in texts.items():
             with self.subTest(lid):
-                passage, x0, y0, x1, y1 = t["thumb"]
-                self.assertRegex(passage, r"^\w+\.\d+$")
+                second, x0, y0, x1, y1 = t["thumb"]
+                self.assertGreater(second, 10)
                 self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
                 self.assertTrue(t["big"] and t["about"])
 
