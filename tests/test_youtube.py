@@ -24,6 +24,7 @@ class TextTest(unittest.TestCase):
                 self.assertGreater(second, 10)
                 self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
                 self.assertTrue(t["big"] and t["about"])
+                self.assertRegex(t["lead"], r"^[A-Z].{20,115}[^.,]$")
 
     def test_every_description_fits(self):
         texts = youtube.catalogue()
@@ -62,7 +63,7 @@ class TextTest(unittest.TestCase):
 
     def test_angle_brackets_are_refused(self):
         with self.assertRaises(SystemExit):
-            youtube.description("m01.L1", META, {"about": "a < b"}, None)
+            youtube.description("m01.L1", META, {"lead": "x", "about": "a < b"}, None)
 
     def test_titles(self):
         self.assertEqual("Quaternions | Spacecraft ADCS & GNC Course 1.3", youtube.video_title("m01.L3", "Quaternions"))

@@ -143,6 +143,7 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
                     f"checks your code at once:\n{COURSE}/tree/main/lessons/{folder}")
         last = "This is the last lecture of the course. The Drone GNC Lab on this channel uses the same methods on a real drone."
     parts = [
+        f"{text['lead']}, explained step by step with animations.",     # the words that people search for come first
         text["about"],
         place,
         practise,
