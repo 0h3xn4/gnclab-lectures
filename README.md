@@ -96,6 +96,12 @@ Workflows (standard GitHub runners are free in a public repository):
   built from an older one, it builds the app from the new release. The
   course repository copies the .apk to its latest release (its workflow
   `android-app.yml`, hourly and after each release).
+- **youtube** (by hand; input `lectures`: `all` or ids): makes the YouTube
+  versions from the `media` release with `tools/youtube.py` and stores them in
+  the release `youtube`: louder sound, a note that the narrator is an AI voice,
+  an end card, a thumbnail, subtitles, and a title and a description with
+  chapters. It uploads nothing to YouTube. Texts and thumbnail pictures are in
+  `tools/youtube.json`: when a lecture changes, check its entry there.
 - **check** (pull requests): syntax, JSON, tool tests.
 
 Signing: without secrets the .apk is signed with the runner's debug key,

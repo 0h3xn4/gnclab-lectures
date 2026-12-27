@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""YouTube versions of the lectures: video, thumbnail, subtitles, title and description.
+
+Usage: python3 tools/youtube.py build <media dir> <out dir> [ids ...]     # e.g. m01.L1 (default: all)
+       python3 tools/youtube.py brand <out dir>                           # channel picture and banner
+       python3 tools/youtube.py plan "all"                                # job matrix for the workflow
+
+<media dir> holds mNN-LN.{mp4,vtt,json} as in the release "media". Needs ffmpeg, Pillow and the font
+Inter (package fonts-inter). The workflow youtube.yml runs it and fills the release "youtube".
+
+What changes compared with the lecture in the app:
+- the sound is louder: YouTube turns loud videos down, but never turns quiet ones up;
+- the first seconds say that the narrator is an AI voice (EU AI Act, Art. 50, asks for the
+  disclosure at the first exposure at the latest);
+- 20 seconds are added at the end: the address of the course, and room for YouTube's end screen.
+The lecture starts at 0:00, so chapter and subtitle times stay the same.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+COURSE = "https://github.com/0h3xn4/adcs-gnc-self-study"
+CHANNEL = "ADCS Academy"
+AI_NOTE = "Narrator: AI voice, modelled on the author's own voice"
+AI_SECONDS, END_SECONDS = 10, 20
+LOUDNESS, PEAK_DB = -16.0, -1.5                    # LUFS and dBTP
+FONTS = Path("/usr/share/fonts/opentype/inter")
+NAVY, WHITE, GREY, YELLOW, BLUE = "#0A192D", "#FFFFFF", "#AEB8C6", "#F9D56E", "#7FD1FF"
+
+BOOKS = {      # citation key -> the source in full. All others are in the claims table of the lecture.
+    "M&C": "F. L. Markley, J. L. Crassidis: Fundamentals of Spacecraft Attitude Determination and Control, Springer 2014",
+    "Vallado": "D. A. Vallado: Fundamentals of Astrodynamics and Applications, 4th ed., Microcosm Press 2013",
+    "FBS": "K. J. Åström, R. M. Murray: Feedback Systems, 2nd ed., Princeton University Press",
+    "NFBP": "J. R. Carpenter, C. N. D'Souza (eds.): Navigation Filter Best Practices, NASA/TP-2018-219822",
+}
+
+
+def catalogue() -> dict[str, dict]:
+    """Our texts, with the module, in the order of the course."""
+    texts = json.loads((ROOT / "tools" / "youtube.json").read_text())
+    mods = {m["id"]: m for m in json.loads((ROOT / "site" / "modules.json").read_text())}
+    return {k: {**v, "module": mods[k.split(".")[0]]} for k, v in texts.items()}
+
+
+def number(lid: str) -> str:
+    """m01.L2 -> 1.2, h01.L3 -> Drone 3"""
+    mod, les = lid.split(".L")
+    return f"Drone {les}" if mod[0] == "h" else f"{int(mod[1:])}.{les}"
+
+
+def video_title(lid: str, title: str) -> str:
+    n = number(lid)
+    tail = f"Drone GNC Lab, Part {lid.split('.L')[1]}" if lid[0] == "h" else f"Spacecraft ADCS & GNC Course {n}"
+    return f"{title} | {tail}"
+
+
+def stamp(seconds: float) -> str:
+    s = int(seconds)
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def chapters(meta: dict) -> list[str]:
+    """YouTube wants the first chapter at 0:00, at least three chapters, and at least 10 s for each."""
+    lines, last = [], None
+    for i, c in enumerate(meta["chapters"]):
+        start = 0 if i == 0 else int(c["start"])
+        if last is not None and start - last < 10:
+            raise SystemExit(f"{meta['id']}: chapter '{c['title']}' starts less than 10 s after the one before")
+        name = "Introduction" if i == 0 else re.sub(r"^\d+ · ", "", c["title"])
+        lines.append(f"{stamp(start)} {name}")
+        last = start
+    if len(lines) < 3:
+        raise SystemExit(f"{meta['id']}: fewer than three chapters")
+    return lines
+
+
+def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
+    folder = lid.split(".")[0]
+    cites = " ".join(c["cite"] for c in meta.get("citations", []) if c.get("cite"))
+    books = [f"- {full}" for key, full in BOOKS.items() if re.search(rf"(?<![\w&]){re.escape(key)}(?!\w)", cites)]
+    drone = lid[0] == "h"
+    parts = [
+        text["about"],
+        "Learn by doing: lessons, exercises that check your own code, drills, exams, a textbook and apps, "
+        f"free and open source:\n{COURSE}",
+        "Chapters\n" + "\n".join(chapters(meta)),
+        "Sources\n" + "\n".join([*books, f"- All sources of this video, claim by claim: {COURSE}/tree/main/lectures/{folder}"]),
+    ]
+    if drone:
+        parts.append("Safety: this video cannot replace your own judgement. Read the safety section of each lab before you "
+                     "power anything. Rules and prices are as of December 2026 and for Germany. This is not legal advice: "
+                     "check the current rules where you live.")
+    if following:
+        parts.append(f"Next video: {following}")
+    parts.append("How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent "
+                 "(Chatterbox Turbo). Scripts and animations were made with the help of AI and checked against the sources. "
+                 "All pictures are drawn by our own code (Manim). Found an error? Please open an issue in the "
+                 "course repository.\nLegal notice (Impressum): see the description of this channel.")
+    out = "\n\n".join(parts)
+    if len(out) > 5000 or re.search("[<>]", out):
+        raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")
+    return out
+
+
+def clean_vtt(text: str) -> str:
+    """Some cues start a few hundredths before the one before ends. Then two lines are shown at once."""
+    sec = lambda t: sum(float(x) * f for x, f in zip(t.split(":"), (3600, 60, 1)))              # noqa: E731
+    fmt = lambda s: f"{int(s // 3600):02d}:{int(s // 60 % 60):02d}:{s % 60:06.3f}"              # noqa: E731
+    head, *blocks = text.strip().split("\n\n")
+    cues = []
+    for b in blocks:
+        time, *lines = b.split("\n")
+        start, end = (sec(t) for t in time.split(" --> "))
+        cues.append([start, end, "\n".join(lines)])
+    for a, b in zip(cues, cues[1:]):
+        a[1] = min(a[1], b[0]) if b[0] > a[0] else a[1]
+    return "\n\n".join([head, *(f"{fmt(a)} --> {fmt(b)}\n{t}" for a, b, t in cues)]) + "\n"
+
+
+# ---------------------------------------------------------------- pictures
+
+def font(size: int, weight: str = "Regular"):
+    from PIL import ImageFont
+    return ImageFont.truetype(str(FONTS / f"Inter-{weight}.otf"), size)
+
+
+def logo(size: int, name: str = "tools/youtube-logo.png"):      # site/icons/logo.svg as a picture without background
+    from PIL import Image
+    return Image.open(ROOT / name).convert("RGBA").resize((size, size), Image.LANCZOS)
+
+
+def wrap(draw, text: str, f, width: int) -> list[str]:
+    lines = [""]
+    for word in text.split():
+        trial = f"{lines[-1]} {word}".strip()
+        if draw.textlength(trial, font=f) <= width or not lines[-1]:
+            lines[-1] = trial
+        else:
+            lines.append(word)
+    return lines
+
+
+def frame_at(mp4: Path, seconds: float):
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as d:
+        png = Path(d) / "f.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.2f}", "-i", str(mp4), "-frames:v", "1", str(png)], check=True)
+        return Image.open(png).convert("RGB")
+
+
+def thumbnail(lid: str, text: dict, meta: dict, mp4: Path, out: Path) -> None:
+    """1280 x 720: big words on the left, a picture from the lecture on the right."""
+    from PIL import Image, ImageDraw
+    passage, *box = text["thumb"]                              # passage id, then the part of the 1920 x 1080 frame
+    end = next((n["end"] for n in meta["narration"] if n["id"] == passage), None)
+    if end is None:
+        raise SystemExit(f"{lid}: the passage {passage} of the thumbnail does not exist any more")
+    frame = frame_at(mp4, end - .2)
+    part = frame.crop(box)
+    scale = min(660 / part.width, 640 / part.height)
+    part = part.resize((round(part.width * scale), round(part.height * scale)), Image.LANCZOS)
+    im = Image.new("RGB", (1280, 720), frame.getpixel((5, 5)))
+    im.paste(part, (590 + (660 - part.width) // 2, (720 - part.height) // 2))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 14, 720), fill=YELLOW)
+    badge = number(lid).upper()
+    f = font(52, "Bold")
+    d.rounded_rectangle((60, 56, 60 + d.textlength(badge, font=f) + 48, 134), 18, fill=YELLOW)
+    d.text((84, 95), badge, font=f, fill=NAVY, anchor="lm")
+    size = 100
+    while True:
+        f = font(size, "ExtraBold")
+        lines = wrap(d, text["big"], f, 500)
+        if len(lines) * size * 1.12 <= 400 and max(d.textlength(x, font=f) for x in lines) <= 520:
+            break
+        size -= 2
+    y = 370 - (len(lines) - 1) * size * .56
+    for line in lines:
+        d.text((60, y), line, font=f, fill=WHITE, anchor="lm", stroke_width=6, stroke_fill=NAVY)
+        y += size * 1.12
+    im.paste(logo(72), (60, 600), logo(72))
+    d.text((150, 637), CHANNEL, font=font(38, "SemiBold"), fill=GREY, anchor="lm")
+    im.save(out, quality=92)
+
+
+def note_picture(out: Path) -> None:
+    """At the top left: subtitles and the player's buttons cover the bottom."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
+    d, f = ImageDraw.Draw(im), font(32, "Medium")
+    lines = AI_NOTE.replace(", ", ",\n").split("\n")
+    w = max(d.textlength(x, font=f) for x in lines)
+    d.rounded_rectangle((36, 36, 84 + w, 148), 14, fill=(28, 44, 66, 235))
+    for i, line in enumerate(lines):
+        d.text((60, 70 + 44 * i), line, font=f, fill=WHITE, anchor="lm")
+    im.save(out)
+
+
+def end_card(out: Path, following: str | None) -> None:
+    """The right half stays calm: YouTube's end screen (next video, subscribe) goes on top of it."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (1920, 1080), NAVY)
+    d = ImageDraw.Draw(im)
+    im.paste(logo(150), (120, 130), logo(150))
+    d.text((300, 205), CHANNEL, font=font(64, "Bold"), fill=WHITE, anchor="lm")
+    d.text((120, 390), "Now do it yourself", font=font(76, "Bold"), fill=YELLOW, anchor="lm")
+    for i, line in enumerate(("Write the code. It is checked at once.", "Free course, open source:")):
+        d.text((120, 490 + 62 * i), line, font=font(42), fill=WHITE, anchor="lm")
+    d.text((120, 640), COURSE.removeprefix("https://"), font=font(42, "SemiBold"), fill=BLUE, anchor="lm")
+    for i, line in enumerate((AI_NOTE, "Sources: in the description")):
+        d.text((120, 900 + 48 * i), line, font=font(30), fill=GREY, anchor="lm")
+    if following:
+        d.text((1480, 250), "Next", font=font(44, "SemiBold"), fill=GREY, anchor="mm")
+        lines = wrap(d, following, font(48, "Bold"), 640)
+        for i, line in enumerate(lines):
+            d.text((1480, 330 + 60 * i), line, font=font(48, "Bold"), fill=WHITE, anchor="mm")
+    im.save(out)
+
+
+# ---------------------------------------------------------------- video
+
+def loudness(audio_args: list[str], filters: str = "") -> dict:
+    """Integrated loudness and true peak."""
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *audio_args, "-vn", "-af",
+                          f"{filters}ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    tail = run[run.rindex("Summary:"):]
+    return {"lufs": float(re.search(r"I:\s+(-?[\d.]+) LUFS", tail)[1]), "peak": float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", tail)[1])}
+
+
+def video(mp4: Path, duration: float, card: Path, note: Path, out: Path) -> dict:
+    gain = LOUDNESS - loudness(["-i", str(mp4)])["lufs"]
+    total = duration + END_SECONDS
+    # The limiter works on samples; 0.5 dB more room keeps the peaks between the samples below PEAK_DB.
+    limit = 10 ** ((PEAK_DB - .5) / 20)
+    graph = (
+        f"[0:v]fps=30,format=yuv420p,setsar=1,trim=0:{duration:.3f},setpts=PTS-STARTPTS[talk];"
+        f"[talk][2:v]overlay=0:0:enable='lt(t,{AI_SECONDS})':format=yuv420[lecture];"
+        f"[1:v]fps=30,format=yuv420p,setsar=1,trim=0:{END_SECONDS},setpts=PTS-STARTPTS,fade=in:0:15[end];"
+        "[lecture][end]concat=n=2:v=1:a=0[v];"
+        f"[0:a]volume={gain:.2f}dB,alimiter=limit={limit:.4f}:attack=2:release=30:level=false:latency=true,"
+        f"apad,atrim=0:{total:.3f}[a]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-loop", "1", "-framerate", "30", "-t", str(END_SECONDS), "-i", str(card),
+                    "-i", str(note), "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-profile:v", "high", "-g", "60", "-bf", "2", "-pix_fmt", "yuv420p",
+                    "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", str(out)], check=True)
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(out)],
+                                      capture_output=True, text=True, check=True).stdout)
+    got = {"duration": round(float(probe["format"]["duration"]), 1), **loudness(["-i", str(out)])}
+    if abs(got["duration"] - total) > .3 or abs(got["lufs"] - LOUDNESS) > 1 or got["peak"] > -.5:
+        raise SystemExit(f"{out.name}: wrong result {got}, expected {total:.1f} s and {LOUDNESS} LUFS")
+    return got
+
+
+def build(media: Path, out: Path, ids: list[str]) -> None:
+    texts = catalogue()
+    order = list(texts)
+    out.mkdir(parents=True, exist_ok=True)
+    titles = {}
+    for lid in order:
+        f = media / f"{lid.replace('.', '-')}.json"
+        if f.exists():
+            titles[lid] = json.loads(f.read_text())["title"]
+    for lid in ids or order:
+        name = lid.replace(".", "-")
+        meta, text = json.loads((media / f"{name}.json").read_text()), texts[lid]
+        after = order[order.index(lid) + 1] if lid != order[-1] else None
+        if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
+            after = None
+        if after and after not in titles:
+            raise SystemExit(f"{lid}: {after} is missing in {media}, its title is needed for the end card")
+        title = video_title(lid, meta["title"])
+        if len(title) > 100:
+            raise SystemExit(f"{lid}: title longer than 100 characters")
+        info = {"id": lid, "title": title, "module": text["module"]["title"],
+                "description": description(lid, meta, text, video_title(after, titles[after]) if after else None),
+                "source_blob": meta.get("source_blob"), "lecture_duration": meta["duration"]}
+        (out / f"{name}.vtt").write_text(clean_vtt((media / f"{name}.vtt").read_text()))
+        thumbnail(lid, text, meta, media / f"{name}.mp4", out / f"{name}.jpg")
+        with tempfile.TemporaryDirectory() as d:
+            card, note = Path(d) / "card.png", Path(d) / "note.png"
+            end_card(card, titles[after] if after else None)
+            note_picture(note)
+            info.update(video(media / f"{name}.mp4", meta["duration"], card, note, out / f"{name}.mp4"))
+        (out / f"{name}.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
+        print(f"{lid}: {info['duration']} s, {info['lufs']} LUFS, peak {info['peak']} dB, "
+              f"{(out / f'{name}.mp4').stat().st_size / 1e6:.0f} MB", flush=True)
+
+
+def brand(out: Path) -> None:
+    """Channel picture (800 x 800) and banner (2560 x 1440; phones show only the middle 1546 x 423)."""
+    import random
+
+    from PIL import Image, ImageDraw
+    out.mkdir(parents=True, exist_ok=True)
+    pic = Image.new("RGB", (800, 800), NAVY)
+    icon = logo(800, "site/icons/icon-512.png")
+    pic.paste(icon, (0, 0), icon)
+    pic.save(out / "channel-picture.png")
+    im = Image.new("RGB", (2560, 1440), NAVY)
+    d, rnd = ImageDraw.Draw(im), random.Random(7)
+    for _ in range(420):
+        x, y, r, c = rnd.randrange(2560), rnd.randrange(1440), rnd.choice((1, 1, 2, 3)), rnd.randrange(70, 190)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(c, c, min(255, c + 20)))
+    d.rectangle((507, 508, 2053, 932), fill=NAVY)
+    im.paste(logo(300), (620, 570), logo(300))
+    d.text((980, 640), CHANNEL, font=font(120, "Bold"), fill=WHITE, anchor="lm")
+    d.text((984, 750), "Spacecraft attitude, orbits, guidance, control", font=font(44, "Medium"), fill=YELLOW, anchor="lm")
+    d.text((984, 818), "Free course with exercises, open source", font=font(40), fill=GREY, anchor="lm")
+    im.save(out / "channel-banner.png")
+
+
+def plan(wanted: str) -> list[str]:
+    """Groups of up to three lectures, one group for each job. Raises on an unknown id."""
+    known, ids = list(catalogue()), []
+    for w in wanted.replace(",", " ").split() or ["all"]:
+        hit = [k for k in known if w == "all" or k == w or k.split(".")[0] == w]
+        if not hit:
+            raise SystemExit(f"unknown lecture: {w}")
+        ids += [k for k in hit if k not in ids]
+    return [" ".join(ids[i:i + 3]) for i in range(0, len(ids), 3)]
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] == ["brand"] and len(argv) == 2:
+        brand(Path(argv[1]))
+    elif argv[:1] == ["plan"] and len(argv) == 2:
+        print("groups=" + json.dumps(plan(argv[1])))
+    elif argv[:1] == ["build"] and len(argv) >= 3:
+        build(Path(argv[1]), Path(argv[2]), argv[3:])
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

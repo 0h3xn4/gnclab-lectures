@@ -1,0 +1,63 @@
+name: youtube
+# Makes the YouTube versions of lectures from the "media" release and stores them as assets of the
+# release "youtube": mNN-LN.mp4, .jpg (thumbnail), .vtt (subtitles) and .json (title, description).
+# It never uploads anything to YouTube. What changes, and why: tools/youtube.py.
+on:
+  workflow_dispatch:
+    inputs:
+      lectures:
+        description: 'all, or ids such as "m07.L1 m09"'
+        default: all
+
+permissions:
+  contents: write   # release assets
+
+concurrency:
+  group: youtube
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make sure the release exists
+        run: |
+          gh release view youtube >/dev/null 2>&1 || gh release create youtube --title "YouTube versions" --latest=false \
+            --notes "The lectures as they are uploaded to YouTube: video, thumbnail, subtitles, title and description. Written by the youtube workflow. For the lectures themselves use the release media."
+      - id: plan
+        env:
+          WANTED: ${{ inputs.lectures }}
+        run: python3 tools/youtube.py plan "$WANTED" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6      # the course repository uses the same pool of runners
+      matrix:
+        ids: ${{ fromJSON(needs.plan.outputs.groups) }}
+    name: ${{ matrix.ids }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install ffmpeg, the font and Pillow
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-inter python3-pil >/dev/null
+      - name: Build
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          mkdir media
+          gh release download media -p '*.json' -D media
+          for id in $IDS; do gh release download media -p "${id/./-}.mp4" -p "${id/./-}.vtt" -D media; done
+          /usr/bin/python3 tools/youtube.py build media out $IDS | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload to the youtube release
+        run: gh release upload youtube out/* --clobber

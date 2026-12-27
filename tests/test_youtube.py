@@ -1,0 +1,81 @@
+"""Tests for tools/youtube.py: the limits that YouTube sets, and our own rules (needs neither ffmpeg nor Pillow)."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import youtube  # noqa: E402
+
+META = {"id": "m01.L1", "title": "Frames", "duration": 600.0,
+        "chapters": [{"title": "Opening", "start": 0.4}, {"title": "1 · One", "start": 60.9}, {"title": "Recap", "start": 500.0}],
+        "citations": [{"cite": "M&C §2.1"}, {"cite": "Vallado §3"}, {"cite": "NFBPX 1"}]}
+
+
+class TextTest(unittest.TestCase):
+    def test_every_lecture_has_texts(self):
+        texts = youtube.catalogue()
+        self.assertEqual(51, len(texts))
+        for lid, t in texts.items():
+            with self.subTest(lid):
+                passage, x0, y0, x1, y1 = t["thumb"]
+                self.assertRegex(passage, r"^\w+\.\d+$")
+                self.assertTrue(0 <= x0 < x1 <= 1920 and 0 <= y0 < y1 <= 1080)
+                self.assertTrue(t["big"] and t["about"])
+
+    def test_every_description_fits(self):
+        texts = youtube.catalogue()
+        long_meta = {**META, "chapters": [{"title": f"{i} · {'x' * 50}", "start": i * 60} for i in range(14)]}
+        for lid, t in texts.items():
+            out = youtube.description(lid, long_meta, t, "y" * 100)
+            self.assertLessEqual(len(out), 5000)
+            self.assertIn("AI voice", out)
+            self.assertIn("Impressum", out)
+            self.assertEqual(lid[0] == "h", "Safety:" in out)
+
+    def test_sources_are_only_the_cited_books(self):
+        out = youtube.description("m01.L1", META, youtube.catalogue()["m01.L1"], None)
+        self.assertIn("Markley", out)
+        self.assertIn("Vallado", out)
+        self.assertNotIn("Best Practices", out)
+        self.assertNotIn("Next video", out)
+
+    def test_angle_brackets_are_refused(self):
+        with self.assertRaises(SystemExit):
+            youtube.description("m01.L1", META, {"about": "a < b"}, None)
+
+    def test_titles(self):
+        self.assertEqual("Quaternions | Spacecraft ADCS & GNC Course 1.3", youtube.video_title("m01.L3", "Quaternions"))
+        self.assertEqual("Safety first | Drone GNC Lab, Part 2", youtube.video_title("h01.L2", "Safety first"))
+
+
+class ChapterTest(unittest.TestCase):
+    def test_first_chapter_starts_at_zero(self):
+        self.assertEqual(["0:00 Introduction", "1:00 One", "8:20 Recap"], youtube.chapters(META))
+
+    def test_youtube_needs_three_chapters_of_ten_seconds(self):
+        for starts in ([0, 60], [0, 60, 65]):
+            with self.assertRaises(SystemExit):
+                youtube.chapters({"id": "x", "chapters": [{"title": "a", "start": s} for s in starts]})
+
+    def test_hours(self):
+        self.assertEqual("1:01:05", youtube.stamp(3665.9))
+
+
+class SubtitleTest(unittest.TestCase):
+    def test_overlapping_cues_are_cut(self):
+        got = youtube.clean_vtt("WEBVTT\n\n00:00:01.000 --> 00:00:03.050\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n")
+        self.assertEqual("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\none\n\n00:00:03.000 --> 00:00:04.000\ntwo\nlines\n", got)
+
+
+class PlanTest(unittest.TestCase):
+    def test_groups(self):
+        self.assertEqual(["m01.L1 m01.L2 m01.L3", "m01.L4 h01.L2"], youtube.plan("m01 h01.L2 m01.L1"))
+        self.assertEqual(51, sum(len(g.split()) for g in youtube.plan("all")))
+        with self.assertRaises(SystemExit):
+            youtube.plan("m99")
+
+
+if __name__ == "__main__":
+    unittest.main()
