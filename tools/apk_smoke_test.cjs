@@ -323,13 +323,14 @@ async function connect() {
     }
     return out;`;
   const hw = ids.map(([id]) => id).filter((id) => id.startsWith("h01.")).slice(0, 1).map((id) => `watch/${id}`);   // a hardware video
-  for (const h of ["", "m01", "m01.L1", "m03.L2", `watch/${lec}`, "lectures", "progress", "exams", "exam/m01", "code/m01/L1", "practice", ...hw]) {
+  const pages = [...hw, ...await run(`return Object.keys(JSON.parse(await (await fetch("course/course.json")).text()).about || {}).map((n) => "about/" + n);`)];
+  for (const h of ["", "m01", "m01.L1", "m03.L2", `watch/${lec}`, "lectures", "progress", "exams", "exam/m01", "code/m01/L1", "practice", ...pages]) {
     await run(`location.hash = "#${h}"; return true;`);
     await sleep(1500);
     const bad = await run(LAYOUT);
     if (bad.length) fail(`layout of #${h}: ${bad.slice(0, 5).join("; ")}`);
   }
-  console.log(`layout: checked ${11 + hw.length} screens`);
+  console.log(`layout: checked ${11 + pages.length} screens`);
 
   // Light and dark (UX audit AUX-09): the page follows the phone's dark-theme setting at
   // once, without a restart (uiMode is in configChanges; the app calls gnclabScheme).

@@ -30,6 +30,7 @@ const routes = [
   [/^(m\d\d)$/, "learn", (m) => learn.module(m[1])],
   [/^(m\d\d\.L\d+)$/, "learn", (m) => learn.lesson(m[1])],
   [/^(m\d\d)\/project$/, "learn", (m) => learn.project(m[1])],
+  [/^about\/(sources|disclaimer)$/, "learn", (m) => learn.about(m[1])],
   [/^lectures$/, "lectures", () => lectures.list()],
   [/^watch\/([mh]\d\d\.L\d+)$/, "lectures", (m) => lectures.player(m[1])],
   [/^progress$/, "progress", () => progressView.show()],
