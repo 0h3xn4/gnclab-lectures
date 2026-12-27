@@ -104,7 +104,8 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     parts.append("How it was made: the narrator is an AI voice, modelled on the author's own voice with the author's consent "
                  "(Chatterbox Turbo). Scripts and animations were made with the help of AI and checked against the sources. "
                  "All pictures are drawn by our own code (Manim). Found an error? Please open an issue in the "
-                 "course repository.\nLegal notice (Impressum): see the description of this channel.")
+                 "course repository.\nLicence of this video: CC BY-NC-ND 4.0 (share it unchanged, with credit to ADCS Academy, "
+                 "not for money). The code of the course has the MIT licence.\nLegal notice (Impressum): see the description of this channel.")
     out = "\n\n".join(parts)
     if len(out) > 5000 or re.search("[<>]", out):
         raise SystemExit(f"{lid}: description too long ({len(out)}) or with < or >")

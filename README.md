@@ -125,3 +125,10 @@ npx http-server _site -p 8000   # the same app in a desktop browser (needs byte 
 
 Narration: Chatterbox Turbo by Resemble AI (MIT).
 Lecture sources are cited in each lecture's "Sources" list.
+
+## Licence of the videos
+
+The videos, subtitles and thumbnails in the releases of this repository and in
+the app have the licence
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/): share
+them unchanged and with credit to ADCS Academy, but not for money.

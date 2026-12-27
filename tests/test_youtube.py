@@ -33,6 +33,7 @@ class TextTest(unittest.TestCase):
             self.assertLessEqual(len(out), 5000)
             self.assertIn("AI voice", out)
             self.assertIn("Impressum", out)
+            self.assertIn("CC BY-NC-ND 4.0", out)
             self.assertEqual(lid[0] == "h", "Safety:" in out)
 
     def test_sources_are_only_the_cited_books(self):
