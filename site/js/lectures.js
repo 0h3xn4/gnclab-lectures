@@ -33,7 +33,7 @@ export function list() {
   const total = flat.reduce((a, l) => a + l.duration, 0);
   const watched = flat.filter((l) => all[l.id]?.done).length;
   wrap.append(el("p", { id: "summary", class: "muted" }, `${flat.length} lectures · ${fmt(total)} total · ${watched} watched`));
-  const open = new Set(JSON.parse(localStorage.getItem("gnclab:open") || "[]"));
+  const open = new Set(JSON.parse(localStorage.getItem("adcs-academy:open") || "[]"));
   for (const mod of ctx.catalog.modules) {
     const done = mod.lectures.filter((l) => all[l.id]?.done).length;
     const count = mod.lectures.length
@@ -45,7 +45,7 @@ export function list() {
       mod.lectures.map((l) => lectureRow(l)));
     d.addEventListener("toggle", () => {
       d.open ? open.add(mod.id) : open.delete(mod.id);
-      localStorage.setItem("gnclab:open", JSON.stringify([...open]));
+      localStorage.setItem("adcs-academy:open", JSON.stringify([...open]));
     });
     wrap.append(d);
   }
@@ -61,7 +61,7 @@ export function player(id) {
   const video = el("video", { id: "video", controls: true, playsinline: true, preload: "metadata", poster: lec.poster },
     el("track", { kind: "subtitles", src: lec.subtitles, srclang: "en", label: "English" }));
   const speed = el("select", { id: "speed" }, ["0.75", "1", "1.25", "1.5", "1.75", "2"].map((s) => el("option", {}, s)));
-  speed.value = localStorage.getItem("gnclab:speed") || "1";
+  speed.value = localStorage.getItem("adcs-academy:speed") || "1";
   const doneBtn = el("button", { id: "p-done", class: "btn" });
   const chapters = el("ol", { id: "p-chapters", class: "chapters" }, lec.chapters.map((ch) => el("li", {},
     el("button", { "data-start": ch.start, onclick: () => { video.currentTime = ch.start; video.play(); } },
@@ -100,7 +100,7 @@ export function player(id) {
   };
   doneBtn.onclick = () => { const q = watch.get(id); watch.set(id, { done: !q.done, pos: q.done ? 0 : q.pos }); paint(); };
   video.playbackRate = +speed.value;
-  speed.onchange = () => { video.playbackRate = +speed.value; localStorage.setItem("gnclab:speed", speed.value); };
+  speed.onchange = () => { video.playbackRate = +speed.value; localStorage.setItem("adcs-academy:speed", speed.value); };
   video.addEventListener("loadedmetadata", () => {
     if (p.pos && !p.done && p.pos < (video.duration || lec.duration) - 10) video.currentTime = p.pos;
     video.playbackRate = +speed.value;

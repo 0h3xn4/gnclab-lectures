@@ -1,6 +1,6 @@
-"""The app's Python bridge (tools/pyapp/gnclab_app.py) with the course installed.
+"""The app's Python bridge (tools/pyapp/academy_app.py) with the course installed.
 
-Run: python3 -m unittest discover -s tests. Skipped without the course (gnclab) and
+Run: python3 -m unittest discover -s tests. Skipped without the course (adcs_academy) and
 matplotlib, as in the check workflow; the apk workflow's smoke test runs the app itself.
 """
 import base64
@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 try:
     import matplotlib
-    import gnclab.viz  # noqa: F401
+    import adcs_academy.viz  # noqa: F401
     from PIL import Image
-    HAVE_COURSE = hasattr(gnclab.viz, "_render_png")
+    HAVE_COURSE = hasattr(adcs_academy.viz, "_render_png")
 except ImportError:
     HAVE_COURSE = False
 
 
-@unittest.skipUnless(HAVE_COURSE, "needs the course (gnclab 0.21.1 or later) and matplotlib")
+@unittest.skipUnless(HAVE_COURSE, "needs the course (0.30.0 or later) and matplotlib")
 class LiveExplorerTest(unittest.TestCase):
     """Moving a slider must not move what is below the figure (Burki, 2026-12-18): the
     pictures of one explorer keep one size, and its text keeps its number of lines."""
@@ -30,8 +30,8 @@ class LiveExplorerTest(unittest.TestCase):
         matplotlib.use("Agg")
         sys.path[:0] = [str(ROOT / "tools" / "pyshim"), str(ROOT / "tools" / "pyapp")]
         sys.modules.pop("ipywidgets", None)       # the app's stand-in, as in Pyodide
-        import gnclab_app
-        cls.app = gnclab_app
+        import academy_app
+        cls.app = academy_app
 
     @classmethod
     def tearDownClass(cls):
@@ -58,10 +58,10 @@ class LiveExplorerTest(unittest.TestCase):
 
     def test_cw_explorer_keeps_its_picture_size(self):
         """Its tick labels change width with the start position (before: 4 sizes per drag)."""
-        self.check("from gnclab.viz_m08 import cw_explorer\ncw_explorer()", "x0", [-1000, 1000, 350, -650])
+        self.check("from adcs_academy.viz_m08 import cw_explorer\ncw_explorer()", "x0", [-1000, 1000, 350, -650])
 
     def test_axis_angle_explorer_keeps_its_text_lines(self):
-        self.check("from gnclab.viz import axis_angle_explorer\naxis_angle_explorer()", "angle", [0, 180, 355, 60])
+        self.check("from adcs_academy.viz import axis_angle_explorer\naxis_angle_explorer()", "angle", [0, 180, 355, 60])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ Usage: python3 tools/plan_renders.py <course checkout> <selection>
 <selection>: "new-or-changed" (default), "all", or ids such as "m07.L1 m09"
 (a module id selects all its lectures).
 A lecture is "changed" when the hash of its source differs from the one that the
-course stores with the finished video (gnclab/app/videos.txt). The source is the scene file (.py) and, for a lecture
+course stores with the finished video (adcs_academy/app/videos.txt). The source is the scene file (.py) and, for a lecture
 that follows a script, also the script file (.script.md).
 Prints GitHub step outputs: matrix=<json list> and any=true|false.
 """

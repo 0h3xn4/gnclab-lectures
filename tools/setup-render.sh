@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install everything that renders gnclab lectures (Ubuntu, CI or a cloud machine).
+# Install everything that renders the lectures (Ubuntu, CI or a cloud machine).
 # Usage: tools/setup-render.sh <path to adcs-academy checkout> [--no-voice]
 #   --no-voice: the narration comes from a narration pack, so no voice model is installed.
 # Afterwards: source <course>/lectures/build/render.env
@@ -21,13 +21,13 @@ $SUDO apt-get install -y -qq --no-install-recommends ffmpeg texlive-latex-base t
   texlive-fonts-recommended texlive-science dvisvgm fonts-inter libcairo2-dev libpango1.0-dev pkg-config >/dev/null
 
 # Course tool with the lecture extras. PyAV 19 breaks faster-whisper 1.2.1.
-python3 -m venv "$B/venv-gnclab"
-"$B/venv-gnclab/bin/pip" install -q --upgrade pip
-"$B/venv-gnclab/bin/pip" install -q -e "$COURSE[lectures]"
-"$B/venv-gnclab/bin/pip" install -q --only-binary=:all: "av>=15,<19"
+python3 -m venv "$B/venv-adcs-academy"
+"$B/venv-adcs-academy/bin/pip" install -q --upgrade pip
+"$B/venv-adcs-academy/bin/pip" install -q -e "$COURSE[lectures]"
+"$B/venv-adcs-academy/bin/pip" install -q --only-binary=:all: "av>=15,<19"
 
 cat > "$B/render.env" <<ENV
-export PATH="$B/venv-gnclab/bin:\$PATH"
+export PATH="$B/venv-adcs-academy/bin:\$PATH"
 export MPLBACKEND=Agg
 ENV
 if [ "${2:-}" = --no-voice ]; then
@@ -55,8 +55,8 @@ curl -sSf https://huggingface.co/api/models/gradium/phonon-voices \
   | while read -r f; do hf gradium/phonon-voices "$f" "$M/phonon-voices"; done
 
 cat >> "$B/render.env" <<ENV
-export GNCLAB_TTS=phonon
-export GNCLAB_PTTS="$B/venv-phonon/bin/ptts"
-export GNCLAB_PHONON_MODELS="$M"
+export ADCS_ACADEMY_TTS=phonon
+export ADCS_ACADEMY_PTTS="$B/venv-phonon/bin/ptts"
+export ADCS_ACADEMY_PHONON_MODELS="$M"
 ENV
 echo "setup done: source $B/render.env"

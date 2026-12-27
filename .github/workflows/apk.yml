@@ -57,7 +57,13 @@ jobs:
           INPUT_REF: ${{ inputs.course_ref }}
         run: |
           if [ "$GITHUB_EVENT_NAME" != schedule ]; then
-            { echo "build=true"; echo "course_ref=${INPUT_REF:-main}"; } >> "$GITHUB_OUTPUT"
+            ref=${INPUT_REF:-main}
+            # A change that needs both repositories: the course branch with the same name.
+            if [ -n "${GITHUB_HEAD_REF:-}" ] && gh api "repos/$COURSE_REPO/branches/$GITHUB_HEAD_REF" --silent 2>/dev/null; then
+              ref=$GITHUB_HEAD_REF
+            fi
+            echo "course: $ref"
+            { echo "build=true"; echo "course_ref=$ref"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           latest=$(gh api "repos/$COURSE_REPO/releases/latest" --jq .tag_name)
@@ -229,7 +235,7 @@ jobs:
         env:
           TITLE: ADCS Academy (Android)
           NOTES: >-
-            ADCS Academy: the gnclab course on ADCS, GNC and flight dynamics as an offline
+            ADCS Academy: the course on ADCS, GNC and flight dynamics as an offline
             Android app (lessons, lectures, practice, code exercises, written exams).
             Install ADCS-Academy.apk (allow installs from this source). To update, uninstall
             the old app first (save your progress to a file in Progress before).
@@ -240,7 +246,3 @@ jobs:
           # The .apk first: app-info.json must never describe an older .apk.
           gh release upload app dist/ADCS-Academy.apk --clobber
           gh release upload app dist/app-info.json --clobber
-          # Until 2026-12-15 the file was gnclab-lectures.apk: remove the stale copy.
-          if gh release view app --json assets --jq '.assets[].name' | grep -qx gnclab-lectures.apk; then
-            gh release delete-asset app gnclab-lectures.apk --yes
-          fi

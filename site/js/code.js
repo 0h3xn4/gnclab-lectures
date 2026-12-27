@@ -1,5 +1,5 @@
 // Code exercises: the module workspace (the course's stub file) in an editor, and the lesson
-// graders run on it in the app's Python, as `gnclab check` does. The code stays on the phone.
+// graders run on it in the app's Python, as `adcs-academy check` does. The code stays on the phone.
 import { ctx, go, screen } from "./app.js";
 import { el, modNo, clock } from "./util.js";
 import { confirmDialog } from "./dialog.js";
@@ -23,7 +23,7 @@ const needsOf = (l) => l.py_needs || [];
 // ---------- the last check result of each lesson ----------
 // Kept on the phone (not in the backup file), so the list of failed checks is still there
 // when the learner goes to the lesson to re-read the task and comes back.
-const LAST_KEY = "gnclab:checks";
+const LAST_KEY = "adcs-academy:checks";
 const hashOf = (text) => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h; };
 const lastAll = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY)) || {}; } catch { return {}; } };
 export const lastCheck = (lid) => lastAll()[lid] || null;
@@ -148,7 +148,7 @@ export async function editor(mid, ln) {
 function checkHook(node, l, mod) {
   if (!l.code_in_app || !mod.workspace) {
     node.append(el("div", { class: "callout" }, el("strong", {}, "On a computer. "),
-      "This exercise builds C code, which needs a C compiler. Run ", el("code", {}, `gnclab check ${l.id}`), " there."));
+      "This exercise builds C code, which needs a C compiler. Run ", el("code", {}, `adcs-academy check ${l.id}`), " there."));
     return;
   }
   const g = store.lesson(l.id).grader;

@@ -76,7 +76,7 @@ class TextTest(unittest.TestCase):
 
     def test_titles(self):
         self.assertEqual("Quaternions | Spacecraft ADCS & GNC Course 1.3", youtube.video_title("m01.L3", "Quaternions"))
-        self.assertEqual("Safety first | Drone GNC Lab, Part 2", youtube.video_title("h01.L2", "Safety first"))
+        self.assertEqual("Safety first | ADCS Academy Drone Series, Part 2", youtube.video_title("h01.L2", "Safety first"))
 
 
 class ChapterTest(unittest.TestCase):
@@ -103,11 +103,11 @@ class TextsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             course, table = Path(d), ""
             (course / "lectures" / "m10").mkdir(parents=True)
-            (course / "gnclab" / "app").mkdir(parents=True)
+            (course / "adcs_academy" / "app").mkdir(parents=True)
             for lid, title in (("m10.L3", "Code"), ("m10.L4", "Tests")):
                 (course / "lectures" / "m10" / f"{lid[4:]}.script.md").write_text(f"# {lid} {title}\n")
                 table += f"\n{lid} 600.0 1 blob script\n  chapter 0.0 A\n  chapter 60.9 B\n  chapter 500.0 C\n  source 5.0 M&C §2.1\n"
-            videos = course / "gnclab" / "app" / "videos.txt"
+            videos = course / "adcs_academy" / "app" / "videos.txt"
             videos.write_text("# The videos\n" + table)
             got = youtube.texts(course)
             self.assertEqual(["Tests", None], [got[k]["next"] for k in ("m10.L3", "m10.L4")])

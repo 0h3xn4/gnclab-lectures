@@ -7,7 +7,7 @@ Usage: python3 tools/youtube.py build <course repo> <out dir> [ids ...]   # e.g.
        python3 tools/youtube.py plan "all"                                # job matrix for the workflow
 
 <course repo> is a checkout of the course. "build" reads videos/mNN-LN.mp4 and .vtt there; both read the
-titles from the lecture scripts, and length, chapters and sources from gnclab/app/videos.txt. Needs
+titles from the lecture scripts, and length, chapters and sources from adcs_academy/app/videos.txt. Needs
 ffmpeg, Pillow and the font Inter (package fonts-inter). The workflow youtube.yml runs it and fills the
 release "youtube" with the videos, thumbnails and subtitles. The titles and descriptions are not in the
 release: make them with "texts" where they are needed.
@@ -84,7 +84,7 @@ def number(lid: str) -> str:
 
 def video_title(lid: str, title: str) -> str:
     n = number(lid)
-    tail = f"Drone GNC Lab, Part {lid.split('.L')[1]}" if lid[0] == "h" else f"Spacecraft ADCS & GNC Course {n}"
+    tail = f"ADCS Academy Drone Series, Part {lid.split('.L')[1]}" if lid[0] == "h" else f"Spacecraft ADCS & GNC Course {n}"
     return f"{title} | {tail}"
 
 
@@ -145,7 +145,7 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     n = int(lid[-1])
     if folder == "h01":
         lab, task, link = LABS[n]
-        place = (f"This is part {n} of {mod['lessons']} of the Drone GNC Lab, the hands-on series of ADCS Academy. In it, your own code flies "
+        place = (f"This is part {n} of {mod['lessons']} of the Drone Series, the hands-on part of ADCS Academy. In it, your own code flies "
                  f"a small drone of about 50 g. This part prepares you to {task}. It is made for learners of the course who want to see "
                  "their code work on real hardware. You need basic Python"
                  + (f", some C and the lessons up to Module {lab}." if lab else " and some C. You order the parts in Module 2 of the course."))
@@ -159,7 +159,7 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
                  + ("This first lecture is the place to start." if lid == "m01.L1" else "If you are new here, start with lecture 1.1."))
         practise = ("You learn the most when you write the code yourself. Each lecture has a short lesson and exercises, and the course "
                     f"checks your code at once:\n{COURSE}/tree/main/lessons/{folder}")
-        last = "This is the last lecture of the course. The Drone GNC Lab on this channel uses the same methods on a real drone."
+        last = "This is the last lecture of the course. The Drone Series on this channel uses the same methods on a real drone."
     unnamed = any(SAME.match(x.strip()) for c in meta["sources"] for x in c["cite"].split(";"))
     series = ("It has 42 lectures and this drone series. " if folder == "h01" else
               "Engineers call this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 "

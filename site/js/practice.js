@@ -1,6 +1,6 @@
 // Practice: drills with answer checking, the daily review queue, derivation checks and live
 // explorers. All checks run the course's own Python code (engine.js). Results are recorded in
-// the course progress (store.js) with the same rules as `gnclab drill` and `gnclab derive`.
+// the course progress (store.js) with the same rules as `adcs-academy drill` and `adcs-academy derive`.
 import { ctx, go, screen } from "./app.js";
 import { el, keepInView, modNo, today } from "./util.js";
 import { TIMING } from "./theme.js";
@@ -27,7 +27,7 @@ export function conceptInfo(cid) {
   return null;
 }
 
-// Mixed review order (DID-11), the same rule as gnclab.drills.interleave: the next problem
+// Mixed review order (DID-11), the same rule as adcs_academy.drills.interleave: the next problem
 // comes from another lesson where possible; a lesson with more than half of the rest goes first.
 export function interleave(ids) {
   const lessonOf = (c) => conceptInfo(c)?.lesson?.id ?? null;
@@ -279,7 +279,7 @@ function selfCheck(body, l) {
 }
 
 // One optional reflection question after a lesson (DID-21): saved on the phone (state field
-// reflections, as gnclab), never graded, shown again when a review asks this lesson.
+// reflections, as on a computer), never graded, shown again when a review asks this lesson.
 export const REFLECT_Q = "What was hardest in this lesson, and what will you do about it?";
 function reflection(body, l) {
   const sec = body.querySelector(".sec-check");
@@ -478,7 +478,7 @@ export async function showOutputs(out, outputs) {
 // are drawn next. So a slow redraw never builds a queue, and the last picture always shows
 // where the slider stopped.
 // The pictures of one explorer keep one size and its text keeps its number of lines
-// (gnclab_app._capture), so the sliders below do not move under the finger.
+// (academy_app._capture), so the sliders below do not move under the finger.
 export function buildControls(box, r, out, status) {
   const values = {};
   let busy = false, again = false;
@@ -545,7 +545,7 @@ function lectureCheck(lec, video) {
   return node;
 }
 
-// Why spaced, mixed and difficult practice helps (DID-18). REVIEW: the same text as gnclab/why.py
+// Why spaced, mixed and difficult practice helps (DID-18). REVIEW: the same text as adcs_academy/why.py
 // (draft of 2026-12-18); check it against the cited papers.
 export const WHY = {
   "title": "Why reviews come back later, and why they feel hard",

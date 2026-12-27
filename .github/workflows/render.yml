@@ -120,14 +120,14 @@ jobs:
         working-directory: course
         run: |
           source lectures/build/render.env
-          python -m gnclab.lecture_anim "${{ matrix.lecture.script }}" --out ../out | tee ../render.log
+          python -m adcs_academy.lecture_anim "${{ matrix.lecture.script }}" --out ../out | tee ../render.log
       - name: Audio audit
         working-directory: course
         continue-on-error: true
         run: |
           source lectures/build/render.env
           id="${{ matrix.lecture.id }}"
-          python -m gnclab.audio_audit "../out/${id%%.*}/${id#*.}.mp4" | tee ../audit.log
+          python -m adcs_academy.audio_audit "../out/${id%%.*}/${id#*.}.mp4" | tee ../audit.log
       - name: Upload to the media release
         run: |
           id="${{ matrix.lecture.id }}"; mod=${id%%.*}; les=${id#*.}
