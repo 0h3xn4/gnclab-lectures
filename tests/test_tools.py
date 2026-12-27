@@ -145,6 +145,19 @@ class CourseBundleTest(unittest.TestCase):
         self.bc.protect_math("a $x\n\ny$ b", store)
         self.assertEqual(store, [])
 
+    def test_about_page_keeps_only_links_inside_the_app(self):
+        title, page = self.bc.about_page(
+            "# Sources\n\nSee the [disclaimer](disclaimer.md) and the [policy](sources-policy.md).\n\n"
+            "**On this page:** [main books](#main-books) \u00b7\n[more](#more)\n\n## Main books\n\n"
+            "- A. Author: \"Title\", 2024, [arXiv:2402.04830](https://arxiv.org/abs/2402.04830)\n\n"
+            "Please\n[open an issue](https://github.com/0h3xn4/adcs-academy/issues/new/choose).\n")
+        self.assertEqual(title, "Sources")
+        self.assertIn('<a href="#about/disclaimer">disclaimer</a>', page)
+        self.assertEqual(page.count("<a "), 1)
+        self.assertIn('"Title", 2024, arXiv:2402.04830', page.replace("&quot;", '"'))
+        self.assertIn("open an issue (github.com/0h3xn4/adcs-academy/issues/new/choose)", page)
+        self.assertNotIn("On this page", page)
+
     def test_section_kinds(self):
         k = self.bc.section_kind
         self.assertEqual(k("See it — with your own code"), "see-own")

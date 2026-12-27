@@ -137,6 +137,9 @@ Inter (SIL OFL). Map outlines: Natural Earth (public domain).
 
 Each lecture shows its sources on screen and in its "Sources" list. The full
 references of all sources are in `tools/youtube-sources.json`.
+The app shows the course's own pages on the Learn tab, under "About the course":
+[Sources](https://github.com/0h3xn4/adcs-academy/blob/main/docs/sources.md) and
+[Disclaimer](https://github.com/0h3xn4/adcs-academy/blob/main/docs/disclaimer.md).
 
 The videos and the app are for learning only. They can contain errors and come
 without any warranty. Do not use them as the only basis for decisions about

@@ -75,13 +75,16 @@ export function keepInView(top, bottom, ms) {
   const opts = { capture: true, passive: true };
   const inputs = ["touchstart", "pointerdown", "wheel", "keydown"];
   let timer = null;
+  const grown = new ResizeObserver(place);   // the page itself changes height: a figure or a font arrives late
   const stop = () => {
     clearTimeout(timer);
+    grown.disconnect();
     removeEventListener("resize", place);
     window.visualViewport?.removeEventListener("resize", place);
     for (const t of inputs) removeEventListener(t, stop, opts);
   };
   place();
+  grown.observe(document.body);
   addEventListener("resize", place);
   window.visualViewport?.addEventListener("resize", place);
   for (const t of inputs) addEventListener(t, stop, opts);

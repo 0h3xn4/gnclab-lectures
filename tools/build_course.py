@@ -122,6 +122,20 @@ def md_to_html(md: str) -> str:
     return markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
 
 
+def about_page(md: str) -> tuple[str, str]:
+    """docs/sources.md and docs/disclaimer.md of the course as (title, HTML). The app never opens
+    a web page, so only the links between the two pages stay links."""
+    title, body = md.split("\n", 1)
+
+    def link(m: re.Match) -> str:
+        page = re.fullmatch(r"(sources|disclaimer)\.md(#.*)?", m[1])
+        if page:
+            return f'<a href="#about/{page[1]}">{m[2]}</a>'
+        return m[2] + (f" ({m[1].split('://')[1]})" if "/issues/" in m[1] else "")
+    body = re.sub(r"\*\*On this page:\*\*.*?\n\n", "", body, flags=re.S)   # links inside the page
+    return title.lstrip("# ").strip(), re.sub(r'<a href="([^"]*)">(.*?)</a>', link, md_to_html(body), flags=re.S)
+
+
 _CODE_BLOCK = re.compile(r"^```(\w*)\n(.*?)^```\s*$", re.M | re.S)
 
 
@@ -395,6 +409,13 @@ def build(course: Path, site: Path, cells: bool = True) -> dict:
                                    "mode": d.mode} for d in mod.derivations.values()},
         })
         print(f"{mid}: {len(lessons)} lessons")
+
+    for name in ("sources", "disclaimer"):   # courses before 0.29.0 do not have these pages
+        src = course / "docs" / f"{name}.md"
+        if src.exists():
+            title, page = about_page(src.read_text(encoding="utf-8"))
+            pages.append((out / f"{name}.html", page))
+            data.setdefault("about", {})[name] = {"title": title, "page": f"course/{name}.html"}
 
     copy_katex(site)
     rendered = render_math(math)

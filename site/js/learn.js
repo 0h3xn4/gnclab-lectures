@@ -128,7 +128,29 @@ export function home() {
       bar(p.frac, `Module ${modNo(mod.id)} progress`)));
     if (!passed && !closedBy) closedBy = mod;
   }
-  v.append(list, el("p", { class: "foot muted small" }, `Course ${ctx.course.course_version || ""} · everything stays on this phone.`));
+  const about = ctx.course.about;   // courses before 0.29.0 do not have these pages
+  v.append(list);
+  if (about) v.append(el("section", { class: "pad" }, el("h2", { class: "kicker" }, "About the course"),
+    el("p", { class: "small muted" }, "For learning only. It can contain errors and comes without any warranty. ",
+      "The authors and organisations named as sources have not checked or endorsed it."),
+    el("div", { class: "row" }, Object.entries(about).map(([name, page]) =>
+      el("button", { class: "btn", onclick: () => go(`about/${name}`) }, page.title)))));
+  v.append(el("p", { class: "foot muted small" }, `Course ${ctx.course.course_version || ""} · everything stays on this phone.`));
+}
+
+// The course's pages "Sources" and "Disclaimer".
+export async function about(name) {
+  const page = ctx.course.about?.[name];
+  if (!page) return go("");
+  const v = screen({ title: page.title, back: "" });
+  const body = el("article", { class: "lesson pad" });
+  v.append(body);
+  try { body.innerHTML = await pageHTML(page.page); }
+  catch (e) {
+    body.replaceChildren(errorBox({ what: "This page could not be opened.", error: e,
+      cause: "The page file is missing from this version of the app, or it could not be read.",
+      next: "Try again. If it is still missing, install the newest version of the app.", retry: () => about(name) }));
+  }
 }
 
 export function module(id) {
