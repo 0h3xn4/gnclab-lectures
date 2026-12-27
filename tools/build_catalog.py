@@ -18,8 +18,8 @@ from pathlib import Path
 def titles(course: Path) -> dict[str, str]:
     """Lecture id -> title, from the first line of each lecture script."""
     out = {}
-    for script in (course / "lectures").glob("[mh][0-9][0-9]/L*.script.md"):
-        m = re.match(r"# ([mh]\d\d\.L\d+) (.+)", script.read_text(encoding="utf-8"))
+    for script in (course / "lectures").glob("[mht][0-9][0-9]/L*.script.md"):
+        m = re.match(r"# ([mht]\d\d\.L\d+) (.+)", script.read_text(encoding="utf-8"))
         out[m[1]] = m[2].strip()
     return out
 

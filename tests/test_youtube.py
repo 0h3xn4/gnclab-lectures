@@ -2,6 +2,7 @@
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +78,15 @@ class TextTest(unittest.TestCase):
     def test_titles(self):
         self.assertEqual("Quaternions | Spacecraft ADCS & GNC Course 1.3", youtube.video_title("m01.L3", "Quaternions"))
         self.assertEqual("Safety first | ADCS Academy Drone Series, Part 2", youtube.video_title("h01.L2", "Safety first"))
+        self.assertEqual("One tool | Space Mission Tools, Part 1", youtube.video_title("t01.L1", "One tool"))
+        self.assertEqual("Tools 1", youtube.number("t01.L1"))
+
+    def test_the_tools_series_says_that_it_is_independent(self):
+        with unittest.mock.patch.dict(youtube.TOOLS, {1: ("how one tool works", "You need basic Python.", "https://example.org")}, clear=True):
+            out = youtube.description("t01.L1", META, {"lead": "One tool", "about": "What it does."}, None)
+        for words in ("part 1 of Space Mission Tools", "shows how one tool works. ", "https://example.org", "not an official tutorial", "newest part",
+                      "tree/main/lectures/t01"):
+            self.assertIn(words, out)
 
 
 class ChapterTest(unittest.TestCase):

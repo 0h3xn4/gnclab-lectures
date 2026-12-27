@@ -26,7 +26,8 @@ What it does:
   jump), speed control, and a "Next lecture" button. Remembers where you
   stopped. Works in landscape too. The nine videos of the hardware project
   (the drone labs, series `h01`) have their own group at the end; a module
-  page links to the video for its drone lab.
+  page links to the video for its drone lab. The videos about the tools of
+  real missions (series `t01`) are the last group.
 - **Practice**: numeric drills with fresh numbers, the daily review queue
   and derivation checks. The app runs the course's own Python (Pyodide), so
   the answers are checked with the same rules as `adcs-academy drill` and
@@ -54,7 +55,7 @@ What it does:
 
 The lecture scripts live in the public course repository
 [`0h3xn4/adcs-academy`](https://github.com/0h3xn4/adcs-academy)
-(`lectures/mNN/LN_*.py`, and `lectures/h01/` for the hardware project). Nothing in this repository is rendered by hand.
+(`lectures/mNN/LN_*.py`, and `lectures/h01/` for the hardware project, `lectures/t01/` for the tools). Nothing in this repository is rendered by hand.
 
 | Part | Where |
 | --- | --- |

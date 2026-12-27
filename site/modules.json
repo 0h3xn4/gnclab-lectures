@@ -10,5 +10,6 @@
  {"id": "m09", "title": "Guidance: ascent and powered descent", "lessons": 3},
  {"id": "m10", "title": "6-DOF integration, flight code in C, and V&V", "lessons": 4},
  {"id": "h01", "title": "Hardware project: the drone", "lessons": 9,
-  "labs": {"m02": [1, 2], "m03": [3], "m04": [4], "m05": [5], "m06": [6], "m07": [7], "m09": [8], "m10": [9]}}
+  "labs": {"m02": [1, 2], "m03": [3], "m04": [4], "m05": [5], "m06": [6], "m07": [7], "m09": [8], "m10": [9]}},
+ {"id": "t01", "title": "Tools of real missions", "lessons": 4}
 ]

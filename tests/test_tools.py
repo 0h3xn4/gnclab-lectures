@@ -36,12 +36,13 @@ class CatalogTest(unittest.TestCase):
         shutil.rmtree(self.course)
 
     def test_order_fields_and_files(self):
-        for lid, title in (("m07.L10", "Ten"), ("m07.L2", "Two"), ("m09.L1", "Ascent"), ("h01.L3", "The first heartbeat")):
+        for lid, title in (("m07.L10", "Ten"), ("m07.L2", "Two"), ("m09.L1", "Ascent"), ("h01.L3", "The first heartbeat"), ("t01.L1", "A tool")):
             fake_video(self.course, lid, title)
         cat = build_catalog.build(self.site, self.course)
         mods = {m["id"]: m for m in cat["modules"]}
-        self.assertEqual(len(cat["modules"]), 11)                  # ten modules and the hardware series
+        self.assertEqual(len(cat["modules"]), 12)                  # ten modules, the hardware series and the tools series
         self.assertEqual([lec["id"] for lec in mods["h01"]["lectures"]], ["h01.L3"])
+        self.assertEqual([lec["id"] for lec in mods["t01"]["lectures"]], ["t01.L1"])
         self.assertEqual(sorted(n for v in mods["h01"]["labs"].values() for n in v), list(range(1, 10)))
         self.assertEqual([lec["id"] for lec in mods["m07"]["lectures"]], ["m07.L2", "m07.L10"])
         lec = mods["m09"]["lectures"][0]
@@ -104,6 +105,12 @@ class PlanTest(unittest.TestCase):
         p.write_text("# hardware\n")
         self.assertEqual(self.plan("h01"), (["h01.L3"], "true"))
         self.assertIn("h01.L3", self.plan("all")[0])
+
+    def test_tools_series(self):
+        p = self.course / "lectures/t01/L1_tool.py"
+        p.parent.mkdir(parents=True)
+        p.write_text("# tool\n")
+        self.assertEqual(self.plan("t01"), (["t01.L1"], "true"))
 
     def test_new_or_changed(self):
         blob = {k: plan_renders.blob(self.course, v) for k, v in (

@@ -56,6 +56,8 @@ LABS = {                                                       # drone part: mod
     7: (7, "hold the attitude on a test stand", "blob/main/labs/m07_attitude_test_stand.md"),
     8: (9, "hold the height and land", "blob/main/labs/m09_guided_landing.md"),
     9: (10, "take off, hover and land without a pilot", "blob/main/labs/m10_autonomous_hover.md")}
+TOOLS = {                                                      # tools part: "... shows ...", what the learner should know, the program's own page
+}
 SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
 DISCLAIMER = (
     "This video is for learning only. It can contain errors and comes without any warranty. Do not use it as the only "
@@ -66,6 +68,9 @@ DRONE_DISCLAIMER = (
     "Safety and law: drones can injure people, and lithium batteries can burn. This video cannot replace your own judgement. Read the "
     "safety section of each lab before you power anything. Rules and prices are as of December 2026 and for Germany. This is not legal "
     "advice: check the current rules where you live. No product shown is sponsored.")
+TOOLS_DISCLAIMER = (
+    "This is an independent video and not an official tutorial of the program. The makers of the program have not checked, approved or "
+    "endorsed it. Programs change: the version that we used is named in the video.")
 SAME = re.compile(r"(constants table|§ ?[\dA-Z][\d.]*(?!.*LuftVG)|pp?\. |Eqs?\. |Ch\. |Tables? |Figs?\. |App\. |Examples? |Problems? |Rule )")      # goes on with the source before
 
 
@@ -76,15 +81,18 @@ def catalogue() -> dict[str, dict]:
     return {k: {**v, "module": mods[k.split(".")[0]]} for k, v in texts.items()}
 
 
+SERIES = {"h": ("Drone", "ADCS Academy Drone Series"), "t": ("Tools", "Space Mission Tools")}      # badge on the thumbnail, name of the playlist
+
+
 def number(lid: str) -> str:
-    """m01.L2 -> 1.2, h01.L3 -> Drone 3"""
+    """m01.L2 -> 1.2, h01.L3 -> Drone 3, t01.L1 -> Tools 1"""
     mod, les = lid.split(".L")
-    return f"Drone {les}" if mod[0] == "h" else f"{int(mod[1:])}.{les}"
+    return f"{SERIES[mod[0]][0]} {les}" if mod[0] in SERIES else f"{int(mod[1:])}.{les}"
 
 
 def video_title(lid: str, title: str) -> str:
     n = number(lid)
-    tail = f"ADCS Academy Drone Series, Part {lid.split('.L')[1]}" if lid[0] == "h" else f"Spacecraft ADCS & GNC Course {n}"
+    tail = f"{SERIES[lid[0]][1]}, Part {lid.split('.L')[1]}" if lid[0] in SERIES else f"Spacecraft ADCS & GNC Course {n}"
     return f"{title} | {tail}"
 
 
@@ -151,6 +159,14 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
                  + (f", some C and the lessons up to Module {lab}." if lab else " and some C. You order the parts in Module 2 of the course."))
         practise = f"The written instructions for this part are free to read:\n{COURSE}/{link}"
         last = "This is the last part of the series. The lectures of the course on this channel explain the theory behind it."
+    elif folder == "t01":
+        shows, know, page = TOOLS[n]
+        place = (f"This is part {n} of Space Mission Tools, a series of ADCS Academy about programs that real missions use. This part shows "
+                 f"{shows}. It is made for students, engineers and everybody who wants to understand such a program before the first try. "
+                 f"{know}")
+        practise = (f"The program and its documentation are free, by its own makers:\n{page}\n\n"
+                    f"Our script and the list of what comes from which source:\n{COURSE}/tree/main/lectures/t01")
+        last = "This is the newest part of the series. The lectures of the course on this channel explain the theory behind it."
     else:
         place = (f"This is lecture {n} of {mod['lessons']} in Module {int(folder[1:])}, \"{mod['title']}\", of a free course on spacecraft "
                  f"attitude control and GNC. In this module you learn to {GOALS[folder]}. The course is made for students, engineers and "
@@ -162,6 +178,7 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         last = "This is the last lecture of the course. The Drone Series on this channel uses the same methods on a real drone."
     unnamed = any(SAME.match(x.strip()) for c in meta["sources"] for x in c["cite"].split(";"))
     series = ("It has 42 lectures and this drone series. " if folder == "h01" else
+              "It has 42 lectures, nine drone videos and this series about tools. " if folder == "t01" else
               "Engineers call this ADCS (attitude determination and control system) and GNC (guidance, navigation and control). The 42 "
               "lectures lead from the first rotation matrix to a complete simulated vehicle, and nine more videos bring the methods to a "
               "small drone. ")
@@ -178,11 +195,11 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         + "\n".join(f"- {x}" for x in sources(meta))
         + "\nAfter the name, the video shows the place: § section, p. page, Ch. chapter, Eq. equation."
         + (" A place without a name belongs to the source before it." if unnamed else ""),
-        "Disclaimer\n" + (DRONE_DISCLAIMER + "\n" if folder == "h01" else "") + DISCLAIMER,
+        "Disclaimer\n" + {"h01": DRONE_DISCLAIMER + "\n", "t01": TOOLS_DISCLAIMER + "\n"}.get(folder, "") + DISCLAIMER,
         "How this video was made\nThe narrator is an AI voice, modelled on the author's own voice with the author's consent. "
         "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
         "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet."
-        + ("" if folder == "h01" else " Map outlines, where shown: Natural Earth."),
+        + ("" if folder in ("h01", "t01") else " Map outlines, where shown: Natural Earth."),
         "Licence\nYou may share this video unchanged, with credit to ADCS Academy, and not for money (CC BY-NC-ND 4.0). "
         "The course code has the MIT licence.",
         f"Questions and corrections are welcome in the comments or here:\n{COURSE}/issues",
@@ -356,7 +373,7 @@ def texts(course: Path) -> dict[str, dict]:
     out = {}
     for lid, meta in metas.items():
         after = order[order.index(lid) + 1] if lid != order[-1] else None
-        if after and after[0] != lid[0]:            # the last lecture of the course does not lead into the drone series
+        if after and after[0] != lid[0]:            # the last video of a series does not lead into the next series
             after = None
         if after and after not in metas:
             raise SystemExit(f"{lid}: {after} is missing in the course, its title is needed for the end card")
