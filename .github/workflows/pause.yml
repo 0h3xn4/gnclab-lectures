@@ -1,0 +1,50 @@
+name: pause
+# Longer pauses in finished videos (temporary). pauses.json: seconds, the passages of each asset, and "upload"
+# (false: only make and check them). The pictures are not rendered again (tools/longer_pause.py).
+on:
+  push:
+    paths: [pauses.json]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      assets: ${{ steps.q.outputs.assets }}
+      upload: ${{ steps.q.outputs.upload }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: pauses.json
+          sparse-checkout-cone-mode: false
+      - id: q
+        run: jq -r '"assets=" + (.after | keys | tojson), "upload=" + (.upload | tostring)' pauses.json >> "$GITHUB_OUTPUT"
+  pause:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        asset: ${{ fromJSON(needs.plan.outputs.assets) }}
+    name: ${{ matrix.asset }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      A: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            tools
+            pauses.json
+      - run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          pip install -q numpy
+      - run: |
+          gh release download media -p "$A.mp4" -p "$A.json" -p "$A.vtt" -p "$A.voice.zip" -D old
+          unzip -q "old/$A.voice.zip" -d pack
+          python3 tools/longer_pause.py old pack up "$A" pauses.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: needs.plan.outputs.upload == 'true'
+        run: gh release upload media up/* --clobber
