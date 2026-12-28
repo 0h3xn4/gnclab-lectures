@@ -35,6 +35,8 @@ class TextTest(unittest.TestCase):
             for head in ("Chapters", "About ADCS Academy", "Sources", "Disclaimer", "How this video was made", "Licence"):
                 self.assertEqual(1, out.count(f"\n\n{head}\n"))
             self.assertNotIn("Impressum", out)
+            self.assertRegex(out, "for engineers.* graduate students|for engineers.* postgraduate students")
+            self.assertNotIn("?", out.split("\n\nChapters")[0])        # the audience is professional: topics, no teaser questions
             self.assertIn("CC BY-NC-ND 4.0", out)
             self.assertIn("without any warranty", out)
             self.assertIn("not checked, approved or endorsed", out)
