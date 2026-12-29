@@ -1,0 +1,66 @@
+open.2: Typical questions are the inclination that keeps the lighting of the images constant, or the distance between two orbital planes after three months. :: sounds 4.7: n>ŋ* ɪ>- θ>-
+open.3: In a circular orbit at five hundred and fifty kilometres with an inclination of fifty-three degrees, the plane rotates by four and a half degrees per day. :: hiccup at 4.22s (80 ms)
+open.3: In a circular orbit at five hundred and fifty kilometres with an inclination of fifty-three degrees, the plane rotates by four and a half degrees per day. :: hiccup at 4.42s (60 ms)
+open.3: In a circular orbit at five hundred and fifty kilometres with an inclination of fifty-three degrees, the plane rotates by four and a half degrees per day. :: sounds 11.3: u>- v>- n>- ɪ>- æ>- n>- n>ŋ*
+open.4: The formula for the rate of the node and the condition for the sun-synchronous inclination aren't shown. :: sounds 7.0: ->ɑ d>t* ->ɑ n>ŋ*
+open.5: Then we treat the motion of the node, the sun-synchronous orbit, and the choice and maintenance of its inclination. :: sounds 3.7: ->ɹ n>ŋ*
+osc.2: The plot shows the osculating right ascension of the ascending node for our reference orbit, at five hundred and fifty kilometres and ninety-seven point six degrees. :: sounds 9.3: k>- j>- n>- ɪ>- æ>- n>-
+osc.2: The oscillation repeats twice per revolution, and its total width is only one hundredth of a degree. :: sounds 2.4: d>-*
+osc.6: This is important for the published orbital data in the fourth lecture of this module. :: sounds 3.3: ->ɑ u>j l>oʊ
+osc.7: In our reference orbit the osculating semi-major axis at the start is one point six kilometres larger than the mean value. :: the first word is only a tick
+osc.8: The rule for the interface follows. :: sounds 1.3: ->ɑ
+avg.2: The sine of the latitude is the sine of the inclination times the sine of the angle from the ascending node to the satellite. :: sounds 2.7: n>ŋ*
+avg.4: It contains the semi-major axis, the eccentricity and the inclination. :: sounds 4.7: aɪ>i ə>ɛ n>ŋ*
+avg.5: The rates of semi-major axis, eccentricity and inclination contain only derivatives with respect to the three angles. :: sounds 4.6: aɪ>i ə>ɛ ->ŋ*
+avg.6: J two causes no secular change of the semi-major axis, the eccentricity and the inclination. :: sounds 3.7: ə>ɛ n>ŋ*
+avg.6: Its size and shape and its inclination only oscillate. :: sounds 2.0: n>ŋ*
+avg.7: The rates of the node, the argument of perigee and the mean anomaly contain derivatives with respect to the other three elements. :: sounds 3.2: d>t*
+avg.7: Because size, shape and inclination are constant on average, the rates are constant as well. :: sounds 2.0: n>ŋ*
+avg.8: The equations are singular for a circular and for an equatorial orbit, because the angles aren't defined there. :: sounds 4.0: ->ɑ ->ɑ
+avg.9: The averaged J two potential depends only on semi-major axis, eccentricity and inclination. :: sounds 4.6: aɪ>i ə>ɛ n>ŋ*
+node.1: The motion of the node has a mechanical explanation. :: sounds 1.7: d>t*
+node.1: Averaged over one revolution, this is a torque about the line of nodes. :: sounds 2.4: d>t* z>s*
+node.2: The inclination remains constant, and the node moves along the equator. :: sounds 2.4: n>ŋ*
+node.3: The direction depends on the inclination. :: sounds 2.3: n>ŋ*
+node.4: It contains the derivative of the averaged function with respect to the inclination. :: sounds 3.7: n>ŋ*
+node.6: At five hundred and fifty kilometres and an inclination of fifty-three degrees, the rate is minus four point five degrees per day. :: hiccup at 3.56s (60 ms)
+node.6: At five hundred and fifty kilometres and an inclination of fifty-three degrees, the rate is minus four point five degrees per day. :: sounds 8.3: v>- n>- ɪ>- æ>- n>-
+node.7: The nodes separate by almost half a degree per day. :: sounds 2.3: ə>eɪ æ>ɑ
+sun.2: If the node moves with the same rate, the angle between the line of nodes and the direction of the Sun is constant on average. :: sounds 1.7: d>t*
+sun.5: Two choices are typical. :: sounds 1.3: ->ɹ
+sun.6: The choice affects the power budget. :: hiccup at 1.05s (50 ms)
+sun.6: We compute the eclipse at five hundred and fifty kilometres with a cylindrical shadow. :: sounds 7.4: n>- ɪ>- æ>- n>- ð>θ
+sun.7: An orbit with an inclination of fifty-three degrees behaves differently. :: sounds 2.3: n>ŋ*
+sun.7: Its node moves to the west, against the motion of the Sun. :: sounds 1.4: d>t*
+sun.8: The local time of the node is constant on average. :: sounds 1.4: d>t*
+dsg.1: The rate of the node depends on three elements, so one condition fixes one of them. :: sounds 2.0: ->t*
+dsg.1: The initial node, and with it the local time, follows from the time of the launch. :: sounds 1.4: d>t*
+dsg.2: At three hundred kilometres the inclination is ninety-six point seven degrees, at five hundred and fifty kilometres ninety-seven point six, and at twelve hundred kilometres one hundred point four degrees. :: sounds 14.0: n>ŋ* ɪ>ə* n>- ɪ>- æ>- n>- ɪ>ɚ
+dsg.3: This has a consequence for the coverage. :: sounds 2.3: ɚ>ɑ ð>ɹ
+dsg.3: If the instrument has to observe it, a sufficient swath width or a lateral pointing is required. :: sounds 3.7: ɑ>æ ->ɹ
+dsg.4: An error of one tenth of a degree changes the node by four point seven degrees relative to the Sun in one year. :: sounds 1.4: d>t*
+dsg.5: In a sun-synchronous orbit the geometry to the Sun is always the same, so the inclination changes slowly in one direction. :: sounds 3.3: n>ŋ*
+dsg.6: For our orbit with a node at half past ten in the evening, we compute a decrease of zero point zero three degrees per year. :: sounds 3.6: d>t* θ>s
+dsg.6: The rate of the node then changes linearly, and the node itself quadratically. :: sounds 3.4: d>t* ɪ>j
+dsg.7: The mission defines a window for the node. :: sounds 2.7: ->ɑ d>t*
+dsg.7: When the node reaches the edge of the window, the inclination is corrected beyond its nominal value. :: sounds 3.4: n>ŋ* j>-
+dsg.7: The node then drifts back through the window to the other edge, reverses, and returns. :: sounds 1.4: d>t*
+dsg.8: A satellite without propulsion can be launched with a selected offset of the inclination, so that the node remains in the window during the mission. :: sounds 5.4: l>aʊ n>ŋ* d>t*
+dsg.9: The altitude determines the inclination of a sun-synchronous orbit, about ninety-seven to one hundred degrees in low orbits. :: sounds 3.0: n>ŋ*
+dsg.9: The inclination has to be maintained, because small errors accumulate in the node. :: sounds 2.1: d>t*
+per.1: The second part results from the motion of the node, because the argument of perigee is measured from the node. :: sounds 2.8: d>t* d>t*
+per.3: The plot shows the rate at five hundred and fifty kilometres. :: hiccup at 2.41s (60 ms)
+per.3: The plot shows the rate at five hundred and fifty kilometres. :: hiccup at 2.60s (60 ms)
+per.3: The plot shows the rate at five hundred and fifty kilometres. :: sounds 3.3: æ>- n>-
+per.5: The Molniya satellites used such orbits. :: sounds 2.0: ->aɪ
+per.6: We compare two inclinations for a semi-major axis of twenty-six thousand five hundred and sixty kilometres and an eccentricity of zero point seven two. :: sounds 8.2: n>ŋ* ->ɑ aɪ>i θ>- ə>ɛ
+frz.1: With an eccentricity of one thousandth, the altitude above a given latitude changes by fourteen kilometres during this time. :: sounds 3.9: ə>ɛ θ>-*
+frz.7: For the initial state of a numerical propagator, the short-periodic part has to be added. :: sounds 3.3: ->ɑ ɪ>j
+frz.8: The mean eccentricity is about one thousandth, the argument of perigee is ninety degrees, and the altitude over each latitude is constant. :: sounds 6.0: ə>ɛ w>- n>- θ>z* æ>aʊ
+ver.7: The node of an operational satellite is determined every day, and its slope is compared with the required rate. :: sounds 2.4: d>t*
+ver.7: For a sun-synchronous mission this shows the state of the inclination, and it gives the date of the next correction before the limit of the window is reached. :: hiccup at 3.58s (60 ms)
+recap.1: Semi-major axis, eccentricity and inclination have no secular change. :: sounds 4.0: aɪ>i ə>ɛ n>ŋ*
+recap.2: In a sun-synchronous orbit the node follows the mean Sun, which requires a retrograde orbit of about ninety-seven to one hundred degrees. :: sounds 4.7: d>t* aɪ>ɑ oʊ>ə
+recap.2: At the critical inclination the perigee doesn't move. :: sounds 2.0: n>ŋ*
+recap.3: In the lesson you implement the secular rates, the sun-synchronous inclination and the fit of a rate. :: sounds 4.6: n>ɲ ə>oʊ n>ŋ*
+recap.3: On paper you derive the rate of the node, the inclination condition, and the ratio of the two rates. :: sounds 3.4: n>ŋ* ɪ>j
