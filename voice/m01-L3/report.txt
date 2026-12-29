@@ -1,2 +1,1 @@
-err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: hiccup at 3.01s (70 ms)
-err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: sounds 1.6: z>s*
+

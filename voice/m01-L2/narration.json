@@ -7364,8 +7364,8 @@
   "rates.5": {
    "file": "rates.5.ogg",
    "source": "copy",
-   "sha": "c20a03434738",
-   "said": "A satellite that points to the Earth gives a practical example. In a circular orbit at five hundred and fifty kilometres, one revolution takes ninety-five point six minutes. To follow the vertical, the satellite must rotate about the negative orbit normal at zero point zero six three degrees per second, even when all three Euler angles relative to the orbit frame are constant.",
+   "sha": "11773c05b092",
+   "said": "A satellite that points to the Earth gives a practical example. In a circular orbit at five hundred and fifty kilometres, one revolution takes ninety-five point six minutes. To follow the vertical, the satellite must rotate about the orbit normal at zero point zero six three degrees per second, even when all three Euler angles relative to the orbit frame are constant.",
    "words": [
     [
      0.09,
@@ -7480,147 +7480,143 @@
      10.115
     ],
     [
-     10.76,
-     10.92
+     10.755,
+     10.915
     ],
     [
-     10.9,
-     11.2
+     10.875,
+     11.175
     ],
     [
-     11.18,
-     11.32
+     11.155,
+     11.295
     ],
     [
-     11.32,
-     11.8
+     11.255,
+     11.715
     ],
     [
-     12.16,
-     12.32
+     11.995,
+     12.155
     ],
     [
-     12.28,
-     12.9
+     12.095,
+     12.655
     ],
     [
-     12.9,
-     13.24
+     12.615,
+     12.895
     ],
     [
-     13.18,
-     13.72
+     12.835,
+     13.295
     ],
     [
-     13.66,
-     13.98
+     13.235,
+     13.555
     ],
     [
-     13.9,
-     14.06
+     13.455,
+     13.595
     ],
     [
-     14.06,
-     14.56
+     13.615,
+     13.995
     ],
     [
-     14.56,
-     14.96
+     14.075,
+     14.435
     ],
     [
-     15.08,
-     15.46
+     14.555,
+     14.755
     ],
     [
-     15.84,
-     16.06
+     14.735,
+     15.035
     ],
     [
-     16.04,
-     16.38
+     15.035,
+     15.335
     ],
     [
-     16.4,
-     16.74
+     15.275,
+     15.555
     ],
     [
-     16.72,
-     17.06
+     15.535,
+     15.935
     ],
     [
-     17.06,
-     17.48
+     16.035,
+     16.275
     ],
     [
-     17.48,
-     17.72
+     16.275,
+     16.715
     ],
     [
-     17.74,
-     18.22
+     16.715,
+     16.875
     ],
     [
-     18.22,
-     18.4
+     16.815,
+     17.295
     ],
     [
-     18.4,
-     18.96
+     17.755,
+     18.075
     ],
     [
-     19.38,
-     19.7
+     18.055,
+     18.295
     ],
     [
-     19.66,
-     19.9
+     18.315,
+     18.535
     ],
     [
-     19.96,
-     20.18
+     18.515,
+     18.735
     ],
     [
-     20.16,
-     20.44
+     18.795,
+     19.035
     ],
     [
-     20.52,
-     20.82
+     19.055,
+     19.495
     ],
     [
-     20.84,
-     21.28
+     19.495,
+     19.955
     ],
     [
-     21.28,
-     21.8
+     19.875,
+     20.055
     ],
     [
-     21.76,
-     21.92
+     19.975,
+     20.135
     ],
     [
-     21.88,
-     22.02
+     20.135,
+     20.455
     ],
     [
-     22.06,
-     22.42
+     20.395,
+     20.735
     ],
     [
-     22.36,
-     22.72
+     20.855,
+     20.975
     ],
     [
-     22.72,
-     22.84
-    ],
-    [
-     22.84,
-     23.48
+     20.955,
+     21.495
     ]
    ],
-   "seconds": 23.49,
+   "seconds": 21.56,
    "problems": [],
    "takes": [
     1,

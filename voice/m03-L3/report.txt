@@ -1,13 +1,1 @@
-mot.2: The semi-major axis is twenty-six thousand five hundred and sixty kilometres, the eccentricity is zero point seven two, and the period is twelve hours. :: sounds 6.8: aɪ>i θ>t æ>- n>- ə>ɛ
-ecc.1: We draw a circle around the ellipse. :: sounds 1.3: ->ə
-ecc.3: The second coordinate is the coordinate of the circle multiplied by the ratio of the axes, the square root of one minus e squared. :: sounds 6.0: ð>- ɪ>- i>ɪ*
-kep.1: We can therefore determine the area on the circle and multiply it by this factor. :: hiccup at 4.38s (80 ms)
-kep.2: On the circle, the sector between the periapsis and the projected point has the area one half a squared times E. :: hiccup at 4.16s (80 ms)
-kep.4: The ratio of the swept area to the total area is equal to the ratio of the elapsed time to the period. :: sounds 3.9: ɪ>- ɪ>-
-kep.4: The factor b over a and the square of a cancel. :: sounds 3.1: ə>eɪ ə>eɪ
-newt.1: The standard method for the solution is Newton's method. :: hiccup at 3.11s (70 ms)
-newt.2: The first step goes to one hundred and sixteen degrees, the second to one hundred and two. :: sounds 4.1: s>- æ>- n>-
-hyp.6: For the hyperbola, M is e times the hyperbolic sine of H minus H. :: hiccup at 4.26s (80 ms)
-prop.2: The scalar factors are the Lagrange coefficients f and g. :: sounds 2.7: oʊ>- ɪ>ɑ
-prop.4: The plot shows both coefficients for our orbit, starting at the periapsis. :: sounds 2.8: aʊ>-
-ver.4: With a fixed step of sixty seconds the integration differs by nine hundred and eighty metres. :: sounds 3.8: ɪ>- æ>- n>ɚ
+

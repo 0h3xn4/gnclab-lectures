@@ -1,3 +1,1 @@
-extract.2: The yaw angle and the roll angle each follow from two elements with the two-argument arc tangent, where the common factor cancels. :: sounds 3.6: ->ɹ* ɛ>-
-recap.1: The three, two, one sequence starts with the yaw angle, then follow the pitch angle and the roll angle. :: sounds 2.0: ɑ>-*
-recap.1: The matrix is R one of roll, times R two of pitch, times R three of yaw. :: sounds 3.0: ɑ>aʊ* ɹ>-*
+
