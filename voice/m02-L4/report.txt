@@ -1,0 +1,13 @@
+open.2: A simulator is used for the design of controllers, for the verification of flight software and for the analysis of flight data. :: sounds 5.5: ->ɑ ->ɑ ɛ>- ->ɑ
+open.2: With three minutes the average error was nine hundred and thirty-six metres. :: sounds 2.7: ɪ>- n>-
+open.5: We define the state vector, and we integrate it with a Runge-Kutta method. :: sounds 3.9: ->d ð>θ ɑ>ɚ
+state.1: The second is Euler's equation for the angular velocity, and it contains the torque. :: sounds 3.2: ->ɑ j>-
+state.3: It has seven elements, four for the quaternion and three for the angular velocity. :: hiccup at 5.33s (60 ms)
+state.3: It has seven elements, four for the quaternion and three for the angular velocity. :: sounds 4.2: ->ɑ ->ɑ
+rk.1: This is the Euler method. :: hiccup at 1.72s (50 ms)
+rk.1: This is the Euler method. :: sounds 1.3: ->ɹ
+rk.3: The method is therefore called a fourth-order method. :: hiccup at 3.31s (30 ms)
+rk.5: With the torque at every stage, the attitude error is below one millionth of a degree. :: sounds 2.4: i>j*
+err.5: The method of Runge, Kutta and Fehlberg computes two results of different order in every step and compares them. :: sounds 4.7: g>dʒ l>d g>-
+recap.1: The quaternion and the angular velocity form one state vector. :: hiccup at 3.50s (70 ms)
+recap.1: The quaternion and the angular velocity form one state vector. :: sounds 3.0: i>j v>b v>f
