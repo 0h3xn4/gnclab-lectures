@@ -1,0 +1,16 @@
+eom.6: At an altitude of five hundred and fifty kilometres, the acceleration is eight point three metres per second squared, about eighty-five percent of the value on the ground. :: sounds 7.4: æ>- n>f f>ɹ ə>ɛ ->ɹ
+mom.5: The highest point is at thirty-five thousand seven hundred and eighty-six kilometres. :: sounds 3.6: n>- ɪ>-
+mom.8: The specific angular momentum r cross v is constant for every central force. :: sounds 3.3: ð>- j>- oʊ>ə
+ene.2: Vallado uses the letter xi for the same quantity. :: sounds 2.6: ->ɛ ->ɑ
+ecc.4: We solve for r, and we obtain the orbit equation. :: sounds 2.4: l>- v>-
+ecc.8: This is true only for the ideal model. :: sounds 1.7: ->ɑ
+typ.2: It is positive for the ellipse, infinite for the parabola, and negative for the hyperbola. :: sounds 5.2: ->ɑ ->ɑ æ>ɑ ->ɑ
+typ.3: At an altitude of five hundred and fifty kilometres it is seven point five nine kilometres per second. :: sounds 3.9: æ>aʊ ->ɹ
+typ.6: The catalogue values in Vallado give an eccentricity of zero point zero zero one for the Space Station and of zero point zero zero zero two for Landsat seven. :: sounds 9.9: g>k j>i ɑ>æ ->ɑ
+per.3: It is two pi divided by the period, or the square root of mu over a cubed. :: sounds 3.7: ɛ>- j>-
+per.4: At five hundred and fifty kilometres the period is ninety-five point six minutes, which gives fifteen revolutions per day. :: sounds 7.5: n>- ɪ>- æ>- n>-
+per.4: For a period of one sidereal day, the semi-major axis is forty-two thousand one hundred and sixty-four kilometres, the geosynchronous orbit. :: sounds 6.0: ->ɑ i>- aɪ>i ɪ>ɚ
+per.8: The period depends only on the semi-major axis. :: sounds 2.1: aɪ>i
+num.3: The plot of the energy error against time shows where the error arises. :: sounds 3.3: ɑ>ɛ t>ð ɛ>-
+num.5: A test that can't fail for a certain error gives no evidence about it. :: sounds 2.7: ->ɑ ->ə
+num.7: In this course all functions use S I units. :: sounds 1.6: s>z*
