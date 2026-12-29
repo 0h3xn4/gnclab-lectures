@@ -1,0 +1,12 @@
+open.1: This lecture derives the equation of motion for the rotation of a rigid spacecraft. :: sounds 2.9: ->ɑ ->ə
+open.5: From these we obtain Euler's equation, and we extend it to reaction wheels. :: sounds 2.8: ->ɹ
+trans.3: We solve for the derivative in the inertial frame. :: sounds 2.3: v>f f>ɑ
+euler.2: For a rigid body, H is the constant inertia tensor times omega. :: sounds 3.3: ->ɑ ->ɹ ->ə
+euler.2: We solve for this term and obtain Euler's equation. :: sounds 2.3: v>- ->ɹ
+euler.5: We compute this torque for the satellite of the previous lecture. :: sounds 2.3: ->ɑ
+euler.7: For the implementation the equation is solved for the angular acceleration. :: sounds 6.2: f>ɑ ə>ɛ v>- ->ɑ l>d
+wheel.1: A wheel stores angular momentum in its rotor. :: sounds 1.9: oʊ>u
+wheel.1: A wheel stores angular momentum in its rotor. :: the first word is only a tick
+wheel.6: A note on conventions is necessary here. :: sounds 1.6: ->ɛ
+inv.3: Both quantities are standard tests for a simulation. :: sounds 2.3: ->ɑ j>-
+pol.2: Around the minor axis and around the major axis we find closed curves. :: sounds 2.6: ->ə
