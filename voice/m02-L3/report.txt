@@ -1,24 +1,2 @@
-open.4: Euler angles and rotation matrices are used as in module one. :: sounds 3.6: ->ɹ l>- ->j
-axi.5: A single mission can therefore contain a prolate phase and an oblate phase. :: sounds 2.7: ɑ>oʊ oʊ>ɑ
-body.2: The derivative of omega one is minus lambda times omega two, and the derivative of omega two is lambda times omega one. :: sounds 4.9: ->f v>ɑ oʊ>ɹ
-body.4: Gyro one and gyro two then measure sinusoids with this amplitude and a phase difference of ninety degrees. :: sounds 4.9: aɪ>ɑ oʊ>ɚ aɪ>ɑ oʊ>ɚ
-body.5: For the prolate stack it turns in the opposite sense. :: hiccup at 1.41s (10 ms)
-body.5: For the prolate stack it turns in the opposite sense. :: sounds 2.3: ->ɑ ɑ>oʊ
-body.7: A few minutes of gyro data after separation therefore verify the inertia ratio in orbit. :: sounds 3.4: oʊ>- ɪ>j
-body.8: In the gyro data this case can be confused with a gyro bias. :: sounds 2.4: oʊ>ə oʊ>ə
-space.1: The lesson asks for the reason. :: sounds 1.3: ->ɑ
-space.4: The cosine of theta is the axial moment times omega three, divided by the magnitude of the angular momentum. :: sounds 4.3: ɪ>j t>tʃ j>- oʊ>ɑ
-space.5: We compute it for the oblate satellite. :: sounds 2.6: ->ɑ oʊ>ɑ
-space.8: For the implementation we don't use the inverse cosine. :: sounds 2.6: ->ɑ ə>ɛ
-cones.4: In the oblate case the arrangement is different. :: hiccup at 2.36s (40 ms)
-cones.4: In the oblate case the arrangement is different. :: sounds 1.9: oʊ>ɑ
-exact.4: The plot shows such a test for the oblate satellite. :: sounds 2.6: ->ɑ oʊ>ɑ
-exact.4: A Runge-Kutta method of fourth order integrates one thousand seconds with different step sizes. :: hiccup at 1.51s (40 ms)
-exact.4: A Runge-Kutta method of fourth order integrates one thousand seconds with different step sizes. :: sounds 4.4: ɑ>ɚ ɑ>- θ>t
-stiff.1: The torque is the derivative of the angular momentum in the inertial frame, so the angular momentum changes in the direction of the torque vector. :: hiccup at 1.92s (60 ms)
-stiff.1: The torque is the derivative of the angular momentum in the inertial frame, so the angular momentum changes in the direction of the torque vector. :: hiccup at 8.22s (70 ms)
-imp.2: The spin axis then moves on a circle around the new direction, with a period of three point seven seconds. :: sounds 4.7: ->ð ->ə ->j
-damp.2: For an oblate body the energy is lowest at a nutation angle of zero. :: sounds 3.0: ->ɑ oʊ>ɑ
-damp.2: For a prolate body the energy is highest at zero. :: sounds 3.0: ->ɑ ɑ>oʊ
-damp.3: The nutation of our oblate satellite with four point three degrees contains only four millijoules more energy than the pure spin. :: sounds 5.2: ->j ð>θ l>-
-damp.8: A passive damper is only suitable for the oblate case. :: sounds 2.3: ->ɑ oʊ>ɑ
+damp.3: The nutation of our oblate satellite with four point three degrees contains only four millijoules more energy than the pure spin. :: sounds 6.0: ->j oʊ>- ɔɪ>aɪ l>- l>-
+recap.3: A torque turns the angular momentum with a rate of torque divided by angular momentum. :: the first word is only a tick
