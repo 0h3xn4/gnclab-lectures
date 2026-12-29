@@ -1,0 +1,21 @@
+mom.1: We begin with the angular momentum. :: sounds 2.0: j>- oʊ>u
+mom.1: We begin with the angular momentum. :: the first word is only a tick
+mom.4: The angular momentum is the inertia tensor multiplied by the angular velocity. :: sounds 3.3: j>- oʊ>u j>-
+def.2: The first one is the sum of mass times the square of coordinate two plus the square of coordinate three. :: sounds 4.0: oʊ>- ɑ>- oʊ>-
+def.8: An inertia in kilogram millimetres squared is larger than the value in kilogram metres squared by a factor of one million. :: sounds 6.3: ɪ>u æ>ɑ z>- z>- i>j
+shift.1: The angular momentum about another point has two parts. :: sounds 2.3: j>- oʊ>u
+shift.2: The same separation holds for the inertia, and it is called the parallel axis theorem. :: sounds 3.3: ->ɑ θ>t
+shift.6: Multiplied by the mass this gives one hundred and twenty-two, and with the own inertia one hundred and twenty-four kilogram metres squared. :: sounds 7.9: w>- n>- æ>- n>- æ>- n>-
+comp.7: This element has a direct consequence for the controller. :: sounds 2.9: ə>ɛ ->ɑ
+comp.9: The largest moment is then fifty-four instead of one hundred and forty-four. :: hiccup at 1.77s (50 ms)
+comp.9: The largest moment is then fifty-four instead of one hundred and forty-four. :: hiccup at 1.94s (40 ms)
+frame.2: The derivation uses the equation for the angular momentum. :: sounds 2.6: ->ɑ oʊ>ə
+axes.4: The principal moments in these directions are thirty point six and one hundred and thirty-eight. :: sounds 4.0: ->ɹ æ>- n>-
+axes.8: For a simulation the transformation into principal axes is not necessary, because a computer can integrate the equations with the full matrix. :: hiccup at 8.05s (50 ms)
+axes.9: Angular momentum and angular velocity are parallel only for a rotation about one of them. :: sounds 3.6: oʊ>ɑ j>- ->ɑ
+num.2: The first property is the arrangement. :: sounds 1.3: ->ə
+num.7: If the two moments are one hundred and one hundred and one, the principal axes rotate by more than twenty-two degrees. :: sounds 7.1: ɪ>- n>- w>- n>- oʊ>u
+valid.5: For our deployed satellite the largest moment is one hundred and forty-four, and the sum of the other two is one hundred and sixty-nine. :: sounds 8.3: ->ɹ n>- n>- ɪ>-
+valid.6: Values close to the limit are therefore plausible for a flat structure, but not for a compact satellite body. :: sounds 5.1: j>- ->ɑ ->ɑ
+valid.7: A controller should therefore be verified for a range of inertias, and not only for the nominal value. :: sounds 4.6: ->ɑ ->ɑ j>-
+recap.1: The inertia tensor relates the angular velocity to the angular momentum. :: sounds 2.9: j>- j>-

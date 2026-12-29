@@ -1,0 +1,22 @@
+open.4: As an example of the magnitudes, consider a satellite at an altitude of five hundred and fifty kilometres that images a target to the side of its track, with thirty degrees of roll, ten degrees of pitch and four degrees of yaw. :: hiccup at 5.55s (60 ms)
+open.4: As an example of the magnitudes, consider a satellite at an altitude of five hundred and fifty kilometres that images a target to the side of its track, with thirty degrees of roll, ten degrees of pitch and four degrees of yaw. :: sounds 4.2: æ>aʊ ɑ>oʊ*
+seq.7: A set of Euler angles is a compact notation for a product of three elementary rotations. :: sounds 3.9: ->w ɔɪ>i ->ɑ
+seq.7: A set of Euler angles is a compact notation for a product of three elementary rotations. :: the first word is only a tick
+names.5: We write phi for roll, theta for pitch and psi for yaw, as many authors do. :: sounds 2.3: θ>t eɪ>i
+extract.2: Yaw and roll each follow from two elements with the two-argument arc tangent, where the common factor cancels. :: hiccup at 6.16s (40 ms)
+extract.2: Yaw and roll each follow from two elements with the two-argument arc tangent, where the common factor cancels. :: sounds 4.9: ɑ>oʊ* s>- ɛ>-
+extract.5: Without this agreement every attitude has two sets of angles, because a pitch beyond ninety degrees can always be replaced by a rotation of yaw and roll by half a turn. :: sounds 4.5: j>- ->ɹ*
+extract.6: A yaw angle that passes one hundred and eighty degrees continues at minus one hundred and eighty, although the spacecraft moves smoothly. :: sounds 12.8: eɪ>ə ->ɹ* n>- j>ɲ n>- n>- ɪ>- k>-
+rates.2: The pitch rate must be transformed by the roll rotation, and the yaw rate by pitch and roll. :: sounds 2.4: l>-*
+rates.3: The matrix depends on pitch and roll, but not on yaw. :: sounds 2.0: ->ɹ*
+rates.4: The satellite has a pitch of thirty degrees and a roll of twenty degrees, and only the yaw angle changes, by one degree per second. :: sounds 3.0: ->ɹ*
+rates.4: A pure yaw motion is visible on all three sensors. :: sounds 2.4: ->ɹ*
+rates.6: Now assume a constant yaw error of five degrees. :: sounds 4.0: ɛ>-* ɹ>-*
+lock.3: The attitude matrix then contains only one combination of yaw and roll. :: sounds 2.0: ->ɹ*
+use.3: If a satellite keeps its attitude close to a reference frame, for instance to the orbit frame, then roll, pitch and yaw relative to that frame are small. :: hiccup at 4.10s (70 ms)
+use.4: In this range the three angles have separate effects on the payload, which is why pointing requirements are written in roll, pitch and yaw. :: sounds 5.0: l>- ->z ɚ>- ->ə
+use.4: For an instrument that looks to the nadir from five hundred and fifty kilometres, zero point one degrees of roll or pitch moves the image centre by nine hundred and sixty metres. :: sounds 17.9: ->ɑ æ>eɪ n>- ɪ>- æ>- n>- n>- n>- ɪ>- æ>-
+use.4: The same yaw error only rotates the image. :: sounds 2.0: ɚ>ɪ*
+use.6: Add cases with a pitch of exactly ninety degrees, cases that are one rounding error away from it, and cases on both sides of the range limits of yaw and roll. :: sounds 3.0: ->l*
+recap.3: At plus or minus ninety degrees yaw and roll are no longer separable, their rates are unbounded, and errors are amplified long before this point. :: sounds 2.7: ɑ>oʊ*
+recap.3: No set of three parameters avoids such singular points. :: sounds 2.0: θ>f z>-
