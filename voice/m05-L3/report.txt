@@ -1,13 +1,2 @@
-open.1: The Kalman filter of the previous lecture works in discrete steps and needs the matrices F and Q. :: sounds 4.4: l>-* l>-
-open.5: Then we treat constant inputs, continuous white noise and the process noise covariance. :: sounds 4.3: n>ɲ ->ɹ ɑ>oʊ i>-
-cont.1: The general linear model has three parts. :: sounds 1.6: ɪ>-
-phi.5: The model predicts an instability that doesn't exist. :: sounds 2.3: ɪ>- g>k
-zoh.3: The angular acceleration is zero point one one five degrees per second squared. :: sounds 4.4: j>- ə>ɛ oʊ>-
-psd.2: A single value of continuous white noise has no finite variance. :: sounds 2.7: n>ɲ ->ɹ
-psd.2: A single value of continuous white noise has no finite variance. :: the first word is only a tick
-qd.1: During one step, the noise acts on the system continuously. :: sounds 2.6: ->ɹ ->ɲ
-qd.5: It gives Gamma W Gamma transposed. :: sounds 4.6: æ>ɑ ə>-* æ>ɑ
-loan.7: Van Loan's method calculates F and Q d with one matrix exponential of twice the size. :: sounds 3.3: j>-* ð>θ
-err.1: Its derivative is a second white noise. :: sounds 1.6: ɔɪ>aɪ
-ver.3: For a step of zero, F must be the identity and Q d must be zero. :: sounds 3.8: j>-*
-ver.6: The process noise of the filter usually has to be larger than the noise in the simulation. :: sounds 3.9: ->ɹ ->ɹ
+err.2: The process noise prevents the filter from regarding the bias as known. :: hiccup at 2.13s (70 ms)
+err.8: White noise, random walk and the first-order Gauss Markov process are the building blocks for sensor errors. :: sounds 3.9: ->ɹ æ>ɑ
