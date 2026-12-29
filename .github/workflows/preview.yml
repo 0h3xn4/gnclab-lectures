@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 17
       matrix:
-        lecture: ["m03/L4_frames_and_time", "m03/L2_orbital_elements"]
+        lecture: ["m04/L1_cowell_and_j2"]
     name: ${{ matrix.lecture }}
     steps:
       - uses: actions/checkout@v5
@@ -42,4 +42,4 @@ jobs:
           source lectures/build/render.env
           set -o pipefail
           python lectures/pipeline/preview.py "lectures/${{ matrix.lecture }}.py" ../out 2>&1 | tail -n 60 | sed 's/^/PV /'
-# run 1798542983
+# run 1798546744
