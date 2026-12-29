@@ -123,5 +123,9 @@
  "Iott et al. 1985": "J. Iott, R. T. Haftka, H. M. Adelman: \"Selecting Step Sizes in Sensitivity Analysis by Finite Differences\", NASA TM-86382, 1985, https://ntrs.nasa.gov/citations/19850025225",
  "Vazquez et al. 2015": "R. Vazquez, F. Gavilan, E. F. Camacho: \"Pulse-Width Predictive Control for LTV Systems with Application to Spacecraft Rendezvous\", 2015, https://arxiv.org/abs/1511.00869",
  "Vedvik and Karlgaard 2024": "S. Vedvik, C. D. Karlgaard: \"Iterated Sigma-Point Kalman Filtering for Trajectory Reconstruction\", NASA/TM-20240001235, 2024, https://ntrs.nasa.gov/citations/20240001235",
- "Yu, Wang & Samworth 2014": "Y. Yu, T. Wang, R. J. Samworth: \"A useful variant of the Davis–Kahan theorem for statisticians\", 2014, https://arxiv.org/abs/1405.0680"
+ "Yu, Wang & Samworth 2014": "Y. Yu, T. Wang, R. J. Samworth: \"A useful variant of the Davis–Kahan theorem for statisticians\", 2014, https://arxiv.org/abs/1405.0680",
+ "Arm": "J. Yiu: \"A Beginner's Guide on Interrupt Latency - and Interrupt Latency of the Arm Cortex-M processors\", Arm Community blog, https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/beginner-guide-on-interrupt-latency-and-interrupt-latency-of-the-arm-cortex-m-processors",
+ "CubeSat Design Specification Rev. 14.1": "The CubeSat Program, Cal Poly SLO: \"CubeSat Design Specification (1U - 12U)\", Rev. 14.1, 2022, https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf",
+ "ECSS-Q-ST-40C Rev.1": "ECSS: \"Space product assurance: Safety\", standard ECSS-Q-ST-40C Rev.1, 2017, https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/",
+ "STM32F405 product page": "STMicroelectronics: product page of the microcontrollers STM32F405 and STM32F415, https://www.st.com/en/microcontrollers-microprocessors/stm32f405-415.html"
 }
