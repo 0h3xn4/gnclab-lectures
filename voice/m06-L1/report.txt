@@ -1,28 +1,3 @@
-open.4: We assume the linear Kalman filter, the process noise of a discrete model, and the test values NEES and NIS from module five. :: sounds 6.9: ->j ɪ>j ɑ>aʊ* ɑ>oʊ ɔɪ>oʊ ->j
-open.6: After this lecture you can write a nonlinear model for a filter, state the equations of the extended Kalman filter, verify partial derivatives numerically, process angles correctly, estimate the size of the linearisation error, and select a measure against an overconfident filter. :: hiccup at 2.88s (70 ms)
-open.6: After this lecture you can write a nonlinear model for a filter, state the equations of the extended Kalman filter, verify partial derivatives numerically, process angles correctly, estimate the size of the linearisation error, and select a measure against an overconfident filter. :: hiccup at 16.99s (20 ms)
-model.1: The noise is still added to the result. :: sounds 1.3: ->ɹ
-model.4: We calculate an example. :: sounds 1.3: j>-
-model.6: The extended Kalman filter approximates the functions and keeps only the mean and the covariance. :: hiccup at 4.24s (70 ms)
-model.6: The extended Kalman filter approximates the functions and keeps only the mean and the covariance. :: sounds 4.0: ɑ>aʊ* ->t* i>-
-model.7: Navigation models consist of two nonlinear functions, f for the motion and h for the measurement. :: sounds 3.9: ->ɑ* ->ɑ
-lin.2: Two Jacobian matrices are necessary. :: sounds 2.9: n>- ->ɛ
-lin.3: The point of the linearisation is the current estimate. :: sounds 1.9: ɪ>j
-lin.4: This choice has a consequence. :: sounds 1.3: ə>ɛ
-lin.4: In the linear filter, covariance and gain can be calculated before the flight, because they don't depend on the measured values. :: the first word is only a tick
-eqs.6: The textbooks call this the continuous-discrete extended Kalman filter. :: sounds 2.0: l>-*
-eqs.7: Everything else remains as in the linear filter, with the Joseph form for the covariance. :: sounds 3.2: ɪ>- ->ɑ
-fly.1: We now set up the model for the flyby. :: sounds 1.3: ->ɑ
-jac.1: For the update we need the matrix H with two rows and four columns. :: sounds 2.6: ->ɑ ɑ>-
-jac.2: There are three ways to obtain a Jacobian matrix. :: hiccup at 2.78s (80 ms)
-jac.5: If it is very small, rounding errors dominate, because two almost equal numbers are subtracted. :: hiccup at 6.00s (30 ms)
-jac.6: A step of zero point zero zero one is small for a position in metres and large for a component of a quaternion. :: sounds 6.2: p>b ɔɪ>aɪ ->ɑ i>-
-ver.4: This version is called the iterated extended Kalman filter. :: sounds 2.4: l>-*
-ver.6: Other measures don't need a new algorithm. :: sounds 1.6: θ>ð
-ver.6: Lecture five of this module presents a filter without Jacobian matrices. :: sounds 2.9: dʒ>d ə>ɛ
-ver.7: In flight, the innovations are monitored as described for the linear filter. :: hiccup at 3.82s (70 ms)
-ver.7: In flight, the innovations are monitored as described for the linear filter. :: sounds 2.9: v>ɹ ->ɑ
-recap.1: The extended Kalman filter uses the nonlinear functions for the estimate and their Jacobian matrices for the covariance and the gain. :: sounds 8.5: l>-* ->ɑ i>j ->ɑ i>-
-recap.2: Jacobian matrices are tested with central differences. :: hiccup at 1.51s (80 ms)
-recap.2: And the linearisation error is compared with the noise of the sensor, especially at the start of the filter. :: sounds 5.0: ɛ>- ->ɹ v>-
-recap.4: These models are the input for all attitude filters of this module. :: hiccup at 1.59s (80 ms)
+eqs.6: The textbooks call this the continuous-discrete extended Kalman filter. :: sounds 3.0: n>ɲ l>-*
+ver.4: This version is called the iterated extended Kalman filter. :: sounds 3.0: ɑ>aʊ* l>-*
+ver.7: In flight, the innovations are monitored as described for the linear filter. :: sounds 2.9: ->ɑ ɪ>-
