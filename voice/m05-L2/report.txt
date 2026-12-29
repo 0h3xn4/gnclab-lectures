@@ -1,0 +1,21 @@
+open.1: This lecture develops the Kalman filter for linear systems. :: sounds 2.3: v>b ɑ>aʊ*
+open.4: We assume the results of the previous lecture, the covariance of a linear transformation and weighted least squares. :: sounds 5.3: s>- i>- i>- ɑ>-
+open.6: After this lecture you can derive recursive least squares, state the model and the assumptions of the Kalman filter, explain prediction and update with their covariances, and interpret the results of a filter. :: sounds 6.9: v>f ɛ>- l>-* ɛ>- i>-
+rls.7: Recursive least squares treats the previous estimate as a measurement. :: sounds 2.6: ɛ>- i>j
+model.2: The new state is F times the old state plus the process noise w. :: sounds 3.0: ɑ>oʊ ə>-*
+model.2: The velocity remains constant, except for the process noise. :: sounds 2.6: ->ɑ ɔɪ>aɪ
+model.4: For the range finder it is a row with a one for the distance and a zero for the velocity. :: sounds 4.3: ->ɑ ->ɑ ->ɑ
+pred.2: The process noise is independent of this error, and its covariance Q is added. :: sounds 3.0: i>- j>-*
+pred.5: The standard deviation is six tenths of a metre after ten seconds, six metres after five minutes and fifteen metres after ten minutes. :: sounds 2.3: θ>-*
+upd.2: The covariance of the innovation gives the answer. :: sounds 2.0: v>- i>-
+gain.1: We need a criterion for the best gain. :: sounds 2.3: ->ɑ
+gain.2: First, the error after the update is written with the error before the update and the measurement noise. :: hiccup at 4.01s (50 ms)
+gain.5: For other distributions, the Kalman filter is still the best linear estimator. :: sounds 3.3: l>-* ɪ>-
+gain.6: No measured data and no simulation of the noise are necessary. :: sounds 2.6: ->ɹ ->ɛ
+gain.8: The Kalman gain minimises the trace of the covariance after the update. :: sounds 2.0: ɑ>æ*
+num.6: They don't store P, but a triangular factor or the U D factorisation, and P is always positive by construction. :: hiccup at 3.03s (80 ms)
+num.7: The short form is only valid for the optimal gain. :: sounds 2.3: ->ɑ ->n
+ver.7: Verify the implementation without process noise against batch least squares. :: sounds 3.6: ɪ>u ɔɪ>aɪ ɛ>-
+recap.1: Recursive least squares treats the previous estimate as a measurement. :: sounds 2.6: ɛ>- i>j
+recap.3: In the lesson you implement prediction, update and the Joseph form, combine them into a filter, and compare it with batch least squares. :: hiccup at 7.14s (70 ms)
+recap.3: In the lesson you implement prediction, update and the Joseph form, combine them into a filter, and compare it with batch least squares. :: sounds 6.0: j>- ɛ>ə ɛ>-
