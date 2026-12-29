@@ -1,14 +1,3 @@
-quat.1: The derivation for the quaternion follows the same steps. :: sounds 2.0: ->ɑ
-quat.4: The equation is linear in the quaternion for a given rate, and linear in the rate for a given quaternion. :: sounds 5.5: i>- ->ɑ ->ɑ i>-
-quat.5: Compare this with the rate equation of the Euler angles. :: sounds 2.3: ->ɹ
 const.2: The step quaternion has a first element of zero point zero zero zero eight seven, and a scalar part that differs from one by less than one millionth. :: sounds 7.5: ->ð z>ð ->ɹ i>-*
-const.5: The attitude filter in Markley and Crassidis uses exactly this step. :: sounds 3.9: t>tʃ ->k
-num.1: During a slew the rate vector changes continuously. :: sounds 2.0: v>f
-num.1: The roll rate increases to two degrees per second and returns to zero, a yaw rate of zero point two degrees per second is constant, and the pitch rate oscillates with zero point three degrees per second. :: hiccup at 11.27s (50 ms)
-num.1: The roll rate increases to two degrees per second and returns to zero, a yaw rate of zero point two degrees per second is constant, and the pitch rate oscillates with zero point three degrees per second. :: sounds 3.1: ɑ>aʊ*
-num.4: A general method for variable rates is the classical Runge Kutta method of fourth order. :: hiccup at 4.35s (70 ms)
 num.5: In our manoeuvre a step of one second leaves an error of about one thousandth of an arc second, which is far below any pointing requirement. :: sounds 3.0: d>-* ɚ>-
-num.7: The normalisation removes the error in the length only. :: sounds 2.0: ə>aɪ ->k
-recap.2: The derivative of the quaternion is one half omega times q. :: sounds 3.5: i>- oʊ>ɑ
-recap.3: For a variable rate a method of higher order needs the rate at intermediate points. :: sounds 3.9: ->ɑ ->ɹ
-recap.5: This lecture completes module one. :: sounds 2.0: dʒ>t l>-
+recap.2: The derivative of the quaternion is one half omega times q. :: sounds 3.5: w>- oʊ>ɑ

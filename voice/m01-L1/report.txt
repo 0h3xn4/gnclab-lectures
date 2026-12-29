@@ -1,11 +1,1 @@
-open.4: For a satellite at an altitude of five hundred and fifty kilometres that looks straight down, a pointing error of one arc minute moves the image centre by one hundred and sixty metres on the ground. :: sounds 7.1: ->ɑ v>f ->n ->ɹ
-frames.1: A reference frame consists of an origin and three orthogonal unit vectors. :: hiccup at 4.00s (60 ms)
-passive.3: As an example, we ask the rotation class of the Python library SciPy for a rotation by ninety degrees about the third axis. :: hiccup at 3.21s (60 ms)
-passive.3: As an example, we ask the rotation class of the Python library SciPy for a rotation by ninety degrees about the third axis. :: sounds 4.7: ɛ>- ->ɑ ->ɹ ->ə
 orth.7: A validity check in software therefore has two parts. :: sounds 2.0: ɛ>-
-euler.1: Euler's theorem provides one. :: sounds 1.7: ɔɪ>ɔɨ
-error.2: The pointing error is the Euler angle of this matrix. :: sounds 2.6: ->ɹ ɔɪ>u
-error.3: In floating point arithmetic it's inaccurate exactly where we need it, at small angles. :: sounds 3.3: ->ɹ ->ə
-error.3: In floating point arithmetic it's inaccurate exactly where we need it, at small angles. :: the first word is only a tick
-error.8: It is the input of the attitude controller in module seven, and it's the attitude state of the Kalman filter in module six. :: sounds 7.6: ->d dʒ>j l>-* ɪ>u ->d dʒ>j
-recap.4: In the lesson you implement these functions yourself, and automatic tests check them, including angles close to zero and close to one hundred and eighty degrees. :: sounds 6.4: ə>ɛ n>- ɪ>- n>-
