@@ -1,11 +1,4 @@
 open.5: Then we treat the motion of the node, the sun-synchronous orbit, and the choice and maintenance of its inclination. :: sounds 3.7: d>t* ->ɹ
-osc.2: The plot shows the osculating right ascension of the ascending node for our reference orbit, at five hundred and fifty kilometres and ninety-seven point six degrees. :: sounds 10.7: j>- d>t* v>- n>- ɪ>- æ>- n>-
+osc.2: The plot shows the osculating right ascension of the ascending node for our reference orbit, at five hundred and fifty kilometres and ninety-seven point six degrees. :: sounds 11.0: ->k j>- u>ɚ v>- n>- ɪ>- æ>- n>-
 osc.2: The oscillation repeats twice per revolution, and its total width is only one hundredth of a degree. :: sounds 2.4: d>-*
-node.7: The nodes separate by almost half a degree per day. :: sounds 2.3: ə>eɪ æ>ɑ
-dsg.1: The condition is then solved for the inclination. :: sounds 2.0: ->ɑ
-per.2: It is proportional to the mean motion, to J two, and to the square of the ratio of the Earth's radius to the semi-latus rectum. :: hiccup at 0.64s (50 ms)
-per.2: It is proportional to the mean motion, to J two, and to the square of the ratio of the Earth's radius to the semi-latus rectum. :: sounds 4.5: ɪ>- z>- aɪ>i
-per.5: The Molniya satellites used such orbits. :: sounds 2.6: oʊ>ɑ j>-
-frz.1: With an eccentricity of one thousandth, the altitude above a given latitude changes by fourteen kilometres during this time. :: sounds 4.2: ə>ɛ d>-*
-frz.7: For the initial state of a numerical propagator, the short-periodic part has to be added. :: sounds 3.3: ->ɑ ɪ>j
-frz.8: The mean eccentricity is about one thousandth, the argument of perigee is ninety degrees, and the altitude over each latitude is constant. :: sounds 6.3: ə>ɛ w>- n>- d>-* j>-
+per.2: It is proportional to the mean motion, to J two, and to the square of the ratio of the Earth's radius to the semi-latus rectum. :: sounds 4.8: ɪ>j θ>-
