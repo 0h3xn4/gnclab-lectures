@@ -1,0 +1,28 @@
+set.3: The semi-major axis a gives the size, and the eccentricity e gives the shape. :: sounds 3.3: aɪ>i ə>eɪ ə>ɛ
+set.3: The inclination and the right ascension of the ascending node give the orientation of the orbital plane. :: sounds 4.1: n>ŋ* d>t*
+set.5: The inclination determines the latitudes that are observed. :: sounds 2.4: n>ŋ*
+plane.2: Its range is zero to one hundred and eighty degrees. :: sounds 2.4: ɪ>ɚ
+plane.3: Most Earth observation satellites are slightly retrograde, for a reason that module four explains. :: sounds 4.5: ->ɑ u>j l>u
+plane.4: The inclination limits the ground coverage. :: sounds 2.4: n>ŋ*
+plane.4: The satellite never reaches a latitude higher than the inclination, or higher than one hundred and eighty degrees minus the inclination for a retrograde orbit. :: sounds 11.4: ->ð n>ŋ* ə>ɛ ɪ>- n>- n>ŋ* ->ɑ
+plane.7: The node vector n points to the ascending node. :: sounds 2.8: d>t* d>t*
+plane.7: It is often abbreviated as the node, or R A A N. :: sounds 1.4: d>t*
+plane.9: The inclination and the right ascension of the ascending node define the orbital plane. :: sounds 3.4: n>ŋ* ->ɹ
+arg.2: The semi-major axis is twenty-six thousand five hundred and sixty kilometres, the eccentricity is zero point seven two, and the inclination is sixty-three point four degrees. :: sounds 10.0: ɛ>ə aɪ>i ɪ>- n>- ə>ɛ i>s n>ŋ*
+arg.3: The Russian Molniya satellites use orbits of this type. :: sounds 3.0: l>- ->aɪ
+rv.4: The cosine of the inclination uses h, and the cosine of the node uses n. :: sounds 2.8: n>ŋ*
+rv.5: For the example, the arc cosine gives an inclination of sixty-three point four degrees, a node of forty degrees, an argument of periapsis of ninety degrees and a true anomaly of one hundred degrees. :: sounds 8.1: ->ɑ ɪ>- l>-* ->ɹ j>-
+rv.6: Semi-major axis, eccentricity, inclination, node and energy are all correct, so a superficial check doesn't detect the error. :: sounds 4.7: aɪ>i ə>ɛ n>ŋ*
+acc.1: This range is sufficient for the inclination, but not for the other three angles. :: sounds 4.6: ->ɑ n>ŋ* ->ɑ
+acc.4: For an inclination of ten to the minus six radians, this change is only five times ten to the minus thirteen. :: sounds 2.9: n>ŋ*
+acc.6: A program that needs a precise small inclination must use a different formula, which doesn't depend on the cosine alone. :: sounds 2.0: n>ŋ*
+acc.8: The node, the argument of periapsis and the true anomaly need a quadrant check. :: sounds 2.0: d>t*
+coe.4: One rotation about a third axis uses the node, one about a first axis uses the inclination, and one about a third axis uses the argument of periapsis. :: sounds 5.6: d>t* n>ŋ* j>-
+coe.7: An independent reference is required in addition, for example a simple orbit whose state can be written down by hand, such as a polar orbit at its ascending node. :: sounds 4.0: ɚ>- ->ə d>t*
+coe.8: A three one three rotation with the node, the inclination and the argument of periapsis transforms them into the inertial frame. :: sounds 6.1: d>t* n>ŋ* j>- ɪ>æ
+sing.2: For the equatorial ellipse it is the true longitude of the periapsis, from the x axis. :: sounds 3.8: ->ɑ ->ɛ
+sing.4: Vallado warns that some angles change rapidly near the boundary. :: sounds 2.6: v>b
+sing.5: We compute this sensitivity for a satellite at five hundred and fifty kilometres. :: hiccup at 3.15s (30 ms)
+sing.5: We compute this sensitivity for a satellite at five hundred and fifty kilometres. :: sounds 8.9: ->ɑ n>- ɪ>- æ>- n>-
+sing.7: Equinoctial elements avoid the singularities at zero eccentricity and zero inclination. :: sounds 4.1: j>- n>ŋ*
+sing.8: Combined angles, equinoctial elements or the state vector avoid the problem. :: hiccup at 4.66s (50 ms)
