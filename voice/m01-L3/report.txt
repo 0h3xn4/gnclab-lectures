@@ -1,4 +1,2 @@
-ext.4: After normalisation the attitude error is still one hundred and twenty-six arc seconds, which is far more than the rounding of the matrix can explain. :: hiccup at 4.88s (10 ms)
-ext.4: After normalisation the attitude error is still one hundred and twenty-six arc seconds, which is far more than the rounding of the matrix can explain. :: sounds 7.7: ə>aɪ n>- n>- ɪ>-
-err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: hiccup at 2.21s (30 ms)
-err.2: An error quaternion with a first element of zero point zero zero zero two therefore means a roll error of zero point four milliradians, or eighty-three arc seconds. :: sounds 10.0: ɛ>i ə>eɪ ɛ>ɪ* ɚ>eɪ*
+err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: hiccup at 3.01s (70 ms)
+err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: sounds 1.6: z>s*
