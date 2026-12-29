@@ -1,3 +1,1 @@
-open.4: We assume a rigid body with a known inertia tensor, the quaternion kinematics of module one and Euler's equation. :: sounds 4.9: ->j ð>θ ->ɹ
-state.3: It has seven elements, four for the quaternion and three for the angular velocity. :: sounds 4.2: ->ɑ i>j ->ɑ
-state.3: It has seven elements, four for the quaternion and three for the angular velocity. :: the first word is only a tick
+lib.6: Passive stabilisation uses these properties. :: sounds 2.0: ɪ>- ə>aɪ

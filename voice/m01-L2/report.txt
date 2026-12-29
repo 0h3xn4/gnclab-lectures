@@ -1,4 +1,3 @@
-extract.6: A yaw angle that passes one hundred and eighty degrees continues at minus one hundred and eighty, although the spacecraft moves smoothly. :: sounds 12.8: eɪ>ə ->ɹ* n>- j>ɲ n>- n>- ɪ>- k>-
-use.4: In this range the three angles have separate effects on the payload, which is why pointing requirements are written in roll, pitch and yaw. :: sounds 5.0: l>- ->z ɚ>- ->ə
-use.4: For an instrument that looks to the nadir from five hundred and fifty kilometres, zero point one degrees of roll or pitch moves the image centre by nine hundred and sixty metres. :: sounds 15.8: ->ɑ v>- n>- ɪ>- æ>- n>- n>- n>- ɪ>- æ>-
-use.4: The same yaw error only rotates the image. :: sounds 3.0: ð>- ɛ>-*
+extract.2: The yaw angle and the roll angle each follow from two elements with the two-argument arc tangent, where the common factor cancels. :: sounds 3.6: ->ɹ* ɛ>-
+recap.1: The three, two, one sequence starts with the yaw angle, then follow the pitch angle and the roll angle. :: sounds 2.0: ɑ>-*
+recap.1: The matrix is R one of roll, times R two of pitch, times R three of yaw. :: sounds 3.0: ɑ>aʊ* ɹ>-*

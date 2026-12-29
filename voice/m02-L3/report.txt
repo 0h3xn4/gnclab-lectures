@@ -1,2 +1,1 @@
-damp.3: The nutation of our oblate satellite with four point three degrees contains only four millijoules more energy than the pure spin. :: sounds 6.0: ->j oʊ>- ɔɪ>aɪ l>- l>-
-recap.3: A torque turns the angular momentum with a rate of torque divided by angular momentum. :: the first word is only a tick
+damp.3: For the flat satellite of our example, a nutation of four point three degrees contains only four millijoules more energy than the pure spin. :: sounds 4.9: ->ɑ ->j u>oʊ
