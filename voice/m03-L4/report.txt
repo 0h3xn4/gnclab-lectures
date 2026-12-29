@@ -1,0 +1,31 @@
+jd.1: Months have different lengths, and there are leap years. :: sounds 2.4: θ>k s>θ
+jd.3: The year terms are seven hundred and forty-three thousand nine hundred and nine, and minus three thousand five hundred and forty-nine. :: sounds 7.4: n>- n>- ɪ>- ɪ>ɚ
+jd.3: The month term is one hundred and eighty-three. :: sounds 2.3: w>- n>-
+jd.5: The reference epoch J two thousand has the Julian date two million four hundred and fifty-one thousand five hundred and forty-five. :: sounds 6.0: ɛ>i θ>s i>j ɪ>ɚ
+jd.5: The models for the rotation of the Earth and for the ephemerides use the time since this epoch in Julian centuries. :: sounds 6.2: ->ɑ ->ɑ ə>ɛ ɛ>-
+jd.5: One century has thirty-six thousand five hundred and twenty-five days. :: sounds 3.1: æ>- n>-
+sid.3: The angle is measured in the equatorial plane. :: sounds 1.6: ->ɛ
+sid.6: The polynomial gives about eight hundred and sixty-nine million seconds. :: sounds 4.0: æ>- n>- i>-
+sid.8: The deviation has to be on the level of rounding, about one millionth of a degree. :: sounds 2.6: i>j*
+sid.9: Greenwich Mean Sidereal Time is the angle from the vernal equinox to the Greenwich meridian. :: sounds 3.5: i>eɪ ɛ>-
+rot.3: In the example a satellite is above the equator at five hundred and fifty kilometres, and its inertial position has an angle of seventy-five degrees from the x axis. :: hiccup at 3.47s (70 ms)
+rot.3: In the example a satellite is above the equator at five hundred and fifty kilometres, and its inertial position has an angle of seventy-five degrees from the x axis. :: hiccup at 4.00s (70 ms)
+rot.3: In the example a satellite is above the equator at five hundred and fifty kilometres, and its inertial position has an angle of seventy-five degrees from the x axis. :: sounds 8.9: n>- ɪ>- æ>- n>-
+rot.3: The Greenwich meridian is at twenty-eight point four degrees. :: sounds 2.3: ɛ>- i>-
+vel.1: The velocity needs more than a rotation. :: sounds 1.6: ->ə
+vel.1: The transport theorem from module two connects the two time derivatives. :: hiccup at 4.34s (60 ms)
+vel.2: At the altitude of five hundred and fifty kilometres the cross product has a magnitude of up to five hundred and five metres per second. :: sounds 7.6: l>n v>- n>f æ>-
+vel.4: Consider a sun-synchronous orbit with an inclination of ninety-seven point six degrees. :: sounds 3.3: n>ŋ*
+lim.1: The sidereal rotation follows. :: sounds 2.7: ɪ>- l>-
+lim.1: We use only the sidereal rotation. :: sounds 2.4: ɪ>- l>-
+lim.4: The sidereal angle has a corresponding correction, the difference between apparent and mean sidereal time. :: sounds 4.0: i>- l>- i>-
+geo.1: The standard W G S eighty-four has an equatorial radius of six thousand three hundred and seventy-eight point one three seven kilometres, and the polar radius is twenty-one point four kilometres smaller. :: sounds 8.8: ə>-* ɪ>j θ>t ->ɹ
+geo.2: The geodetic latitude belongs to the normal of the ellipsoid, which is the local vertical, and gives the inclination of this normal to the same plane. :: sounds 5.0: oʊ>ə ɔɪ>aɪ n>ŋ*
+geo.8: At five hundred and fifty kilometres they differ by up to zero point one eight degrees, which is one point seven kilometres on the ground. :: sounds 6.9: d>n æ>h n>ɛ
+geo.8: A nadir mode has to state which one it uses. :: sounds 1.7: eɪ>ə
+loc.4: An error in the orbital period accumulates along the track. :: sounds 3.1: l>-
+loc.7: In the orbit at five hundred and fifty kilometres the rate is zero point zero six three degrees per second, about the negative y axis. :: hiccup at 0.98s (60 ms)
+loc.7: In the orbit at five hundred and fifty kilometres the rate is zero point zero six three degrees per second, about the negative y axis. :: hiccup at 1.61s (70 ms)
+loc.7: In the orbit at five hundred and fifty kilometres the rate is zero point zero six three degrees per second, about the negative y axis. :: hiccup at 6.12s (70 ms)
+loc.7: In the orbit at five hundred and fifty kilometres the rate is zero point zero six three degrees per second, about the negative y axis. :: sounds 8.7: n>- ɪ>- æ>- n>-
+recap.3: You derive the z coordinate of a point on the ellipsoid. :: sounds 2.4: z>-*

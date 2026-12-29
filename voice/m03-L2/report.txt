@@ -1,3 +1,1 @@
-plane.5: A launch without a later plane change reaches only inclinations that are at least as large as the latitude of the site. :: sounds 2.0: ɪ>ə*
-arg.3: The Russian Molniya satellites use orbits of this type. :: sounds 3.0: l>- j>-
-sing.8: Combined angles, equinoctial elements or the state vector avoid the problem. :: hiccup at 4.66s (50 ms)
+
