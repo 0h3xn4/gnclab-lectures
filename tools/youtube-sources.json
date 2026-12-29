@@ -127,5 +127,6 @@
  "Arm": "J. Yiu: \"A Beginner's Guide on Interrupt Latency - and Interrupt Latency of the Arm Cortex-M processors\", Arm Community blog, https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/beginner-guide-on-interrupt-latency-and-interrupt-latency-of-the-arm-cortex-m-processors",
  "CubeSat Design Specification Rev. 14.1": "The CubeSat Program, Cal Poly SLO: \"CubeSat Design Specification (1U - 12U)\", Rev. 14.1, 2022, https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf",
  "ECSS-Q-ST-40C Rev.1": "ECSS: \"Space product assurance: Safety\", standard ECSS-Q-ST-40C Rev.1, 2017, https://ecss.nl/standard/ecss-q-st-40c-rev-1-safety-15-february-2017/",
- "STM32F405 product page": "STMicroelectronics: product page of the microcontrollers STM32F405 and STM32F415, https://www.st.com/en/microcontrollers-microprocessors/stm32f405-415.html"
+ "STM32F405 product page": "STMicroelectronics: product page of the microcontrollers STM32F405 and STM32F415, https://www.st.com/en/microcontrollers-microprocessors/stm32f405-415.html",
+ "CelesTrak GP data": "T. S. Kelso: \"A New Way to Obtain GP Data (aka TLEs)\", CelesTrak, 2026, https://celestrak.org"
 }
