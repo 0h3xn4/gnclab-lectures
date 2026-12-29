@@ -13,14 +13,14 @@ jobs:
       fail-fast: false
       max-parallel: 17
       matrix:
-        lecture: ["m06/L2_sensor_models"]
+        lecture: ["m06/L3_wahba"]
     name: ${{ matrix.lecture }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
           repository: 0h3xn4/adcs-academy
-          ref: claude/professional-lectures-1798575750
+          ref: claude/professional-lectures-1798585650
           path: course
           sparse-checkout: |
             /*
@@ -42,4 +42,4 @@ jobs:
           source lectures/build/render.env
           set -o pipefail
           python lectures/pipeline/preview.py "lectures/${{ matrix.lecture }}.py" ../out 2>&1 | tail -n 60 | sed 's/^/PV /'
-# run 1798584749
+# run 1798587272
