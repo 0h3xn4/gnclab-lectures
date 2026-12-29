@@ -1,2 +1,3 @@
-open.4: Drag follows in the third lecture of the module. :: sounds 3.0: dʒ>d u>j l>oʊ
-open.4: The components of the acceleration aren't shown, because their derivation is your task. :: sounds 3.6: ə>ɛ ɹ>t
+pert.2: The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. :: sounds 9.3: v>- n>- ɪ>- æ>- n>-
+pert.2: For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: hiccup at 7.38s (60 ms)
+pert.2: For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: sounds 6.7: ->ɑ ɪ>j d>θ* θ>s*

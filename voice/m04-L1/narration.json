@@ -1546,272 +1546,272 @@
   "pert.2": {
    "file": "pert.2.ogg",
    "source": "copy",
-   "sha": "df0bf8544fd9",
-   "said": "The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. The flattening is about one part in a thousand. The next terms of the gravity field are about one part in one hundred thousand. For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram.",
+   "sha": "db200764b410",
+   "said": "The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. The flattening reaches almost three parts in a thousand. The next terms of the gravity field are about one part in one hundred thousand. For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram.",
    "words": [
     [
      0.0,
-     0.14
+     0.115
     ],
     [
-     0.12,
-     0.5
+     0.075,
+     0.535
     ],
     [
-     0.46,
-     0.92
+     0.495,
+     1.035
     ],
     [
-     0.84,
-     0.98
+     0.975,
+     1.095
     ],
     [
-     1.0,
-     1.84
+     1.175,
+     2.055
     ],
     [
-     1.82,
-     2.02
+     2.035,
+     2.255
     ],
     [
-     1.98,
-     2.16
+     2.255,
+     2.435
     ],
     [
-     2.2,
-     2.5
+     2.435,
+     2.502
     ],
     [
-     2.44,
-     2.56
+     2.502,
+     2.535
     ],
     [
-     2.54,
-     2.88
+     2.535,
+     2.875
     ],
     [
-     2.84,
-     3.52
+     2.855,
+     3.575
     ],
     [
-     3.66,
-     3.8
+     3.855,
+     4.015
     ],
     [
-     3.76,
-     3.94
+     3.955,
+     4.155
     ],
     [
-     3.9,
-     4.28
+     4.115,
+     4.515
     ],
     [
-     4.24,
-     4.86
+     4.475,
+     5.175
     ],
     [
-     5.26,
-     5.42
+     5.82,
+     5.96
     ],
     [
-     5.38,
-     6.0
+     5.92,
+     6.46
     ],
     [
-     6.0,
-     6.2
+     6.42,
+     6.84
     ],
     [
-     6.12,
-     6.5
+     6.86,
+     7.36
     ],
     [
-     6.5,
-     6.82
+     7.46,
+     7.72
     ],
     [
-     6.82,
-     7.26
+     7.84,
+     8.26
     ],
     [
-     7.24,
-     7.42
+     8.28,
+     8.46
     ],
     [
-     7.42,
-     7.42
+     8.46,
+     8.52
     ],
     [
-     7.42,
-     7.94
+     8.52,
+     9.12
     ],
     [
-     8.545,
-     8.685
+     9.745,
+     9.885
     ],
     [
-     8.685,
-     9.025
-    ],
-    [
-     9.005,
-     9.405
-    ],
-    [
-     9.385,
-     9.565
-    ],
-    [
-     9.505,
-     9.665
-    ],
-    [
-     9.625,
-     10.085
+     9.885,
+     10.185
     ],
     [
      10.085,
-     10.485
-    ],
-    [
-     10.465,
      10.585
     ],
     [
      10.565,
-     10.945
+     10.745
     ],
     [
-     10.925,
-     11.185
+     10.685,
+     10.805
     ],
     [
-     11.225,
-     11.625
+     10.825,
+     11.285
     ],
     [
-     11.645,
-     11.825
+     11.285,
+     11.705
     ],
     [
-     11.745,
-     11.965
+     11.725,
+     11.845
     ],
     [
-     11.905,
-     12.305
+     11.845,
+     12.225
     ],
     [
-     12.265,
-     12.705
+     12.205,
+     12.485
     ],
     [
-     13.29,
-     13.45
+     12.465,
+     12.885
     ],
     [
-     13.41,
-     13.57
+     12.865,
+     13.045
     ],
     [
-     13.59,
-     14.15
+     12.965,
+     13.085
     ],
     [
-     14.61,
-     14.77
+     13.045,
+     13.485
     ],
     [
-     14.77,
-     15.07
+     13.485,
+     13.985
     ],
     [
-     15.07,
-     15.21
+     14.56,
+     14.72
     ],
     [
-     15.21,
-     15.49
+     14.68,
+     14.84
     ],
     [
-     15.45,
-     15.99
+     14.86,
+     15.42
     ],
     [
-     16.09,
-     16.31
+     15.88,
+     16.04
     ],
     [
-     16.31,
-     16.39
+     16.04,
+     16.34
     ],
     [
-     16.39,
-     16.83
+     16.34,
+     16.48
     ],
     [
-     16.89,
-     17.07
+     16.48,
+     16.76
     ],
     [
-     17.13,
-     17.51
+     16.72,
+     17.26
     ],
     [
-     17.53,
-     17.71
+     17.36,
+     17.58
     ],
     [
-     17.75,
-     18.19
+     17.58,
+     17.66
     ],
     [
-     18.53,
-     18.73
+     17.66,
+     18.1
     ],
     [
-     18.67,
-     18.91
+     18.16,
+     18.34
     ],
     [
-     18.85,
-     19.31
+     18.4,
+     18.78
     ],
     [
-     19.31,
-     19.51
+     18.8,
+     18.98
     ],
     [
-     19.51,
-     19.53
+     19.02,
+     19.46
     ],
     [
-     19.53,
-     19.85
+     19.8,
+     20.0
     ],
     [
-     19.93,
-     20.25
+     19.94,
+     20.18
     ],
     [
-     20.33,
-     20.49
+     20.12,
+     20.58
     ],
     [
-     20.49,
-     21.13
+     20.58,
+     20.78
+    ],
+    [
+     20.78,
+     20.8
+    ],
+    [
+     20.8,
+     21.12
+    ],
+    [
+     21.2,
+     21.52
+    ],
+    [
+     21.6,
+     21.76
+    ],
+    [
+     21.76,
+     22.4
     ]
    ],
-   "seconds": 21.165,
+   "seconds": 22.435,
    "problems": [
-    "The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. :: sounds 8.7: ɛ>- ə>ɛ v>f n>tʃ æ>- n>-",
+    "The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. :: sounds 9.3: v>- n>- ɪ>- æ>- n>-",
     "For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: hiccup at 7.38s (60 ms)",
     "For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: sounds 6.7: ->ɑ ɪ>j d>θ* θ>s*"
    ],
    "takes": [
+    7,
+    2,
     0,
-    0,
-    1,
     6
    ]
   },
