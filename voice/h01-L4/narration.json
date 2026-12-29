@@ -4,8 +4,8 @@
   "open.1": {
    "file": "open.1.ogg",
    "source": "copy",
-   "sha": "ff0b18d9465f",
-   "said": "This video covers the noise characterisation of a gyroscope with the Allan deviation. The output of the sensor is recorded at rest for one to three hours, and its noise parameters are determined from this log. It's the subject of the lab in Module four.",
+   "sha": "be3ce07492dd",
+   "said": "This video covers the noise characterisation of a gyroscope with the Allan deviation. The output of the sensor is recorded at rest for one to three hours, and its noise parameters are determined from this record. It's the subject of the lab in Module four.",
    "words": [
     [
      0.01,
@@ -60,141 +60,141 @@
      4.83
     ],
     [
-     5.43,
-     5.59
+     5.425,
+     5.585
     ],
     [
-     5.61,
-     6.13
+     5.605,
+     6.145
     ],
     [
-     6.05,
-     6.25
+     6.125,
+     6.305
     ],
     [
-     6.19,
-     6.33
+     6.245,
+     6.405
     ],
     [
-     6.31,
-     6.77
+     6.365,
+     6.805
     ],
     [
-     6.81,
-     6.99
+     6.845,
+     7.045
     ],
     [
-     6.97,
-     7.53
+     7.025,
+     7.625
     ],
     [
-     7.51,
-     7.71
+     7.585,
+     7.825
     ],
     [
-     7.71,
-     8.07
+     7.745,
+     8.125
     ],
     [
-     8.03,
-     8.19
+     8.065,
+     8.245
     ],
     [
-     8.21,
-     8.47
+     8.265,
+     8.525
     ],
     [
-     8.43,
-     8.59
+     8.485,
+     8.665
     ],
     [
-     8.55,
-     8.77
+     8.645,
+     8.885
     ],
     [
-     8.81,
-     9.19
+     8.965,
+     9.405
     ],
     [
-     9.59,
-     9.87
+     9.825,
+     10.045
     ],
     [
-     9.83,
-     10.07
+     9.965,
+     10.165
     ],
     [
-     10.05,
-     10.35
+     10.205,
+     10.505
     ],
     [
-     10.33,
-     10.97
+     10.465,
+     11.165
     ],
     [
-     11.01,
-     11.13
+     11.205,
+     11.325
     ],
     [
-     11.09,
-     11.69
+     11.305,
+     11.905
     ],
     [
-     11.67,
-     11.93
+     11.865,
+     12.105
     ],
     [
-     11.87,
-     12.11
+     12.045,
+     12.265
     ],
     [
-     12.11,
-     12.29
+     12.245,
+     12.725
     ],
     [
-     12.97,
-     13.17
+     13.21,
+     13.43
     ],
     [
-     13.15,
-     13.31
+     13.45,
+     13.59
     ],
     [
-     13.27,
-     13.79
+     13.55,
+     14.15
     ],
     [
-     13.71,
-     13.89
-    ],
-    [
-     13.81,
-     13.97
-    ],
-    [
-     13.95,
+     14.11,
      14.29
     ],
     [
-     14.27,
-     14.47
+     14.25,
+     14.39
     ],
     [
-     14.43,
+     14.41,
      14.77
     ],
     [
-     14.83,
-     15.05
+     14.77,
+     14.97
+    ],
+    [
+     14.91,
+     15.33
+    ],
+    [
+     15.37,
+     15.57
     ]
    ],
-   "seconds": 15.3,
+   "seconds": 15.825,
    "problems": [
     "This video covers the noise characterisation of a gyroscope with the Allan deviation. :: sounds 3.9: ɪ>j ð>- æ>ɑ"
    ],
    "takes": [
     5,
-    1,
+    0,
     0
    ]
   },
@@ -3603,184 +3603,184 @@
   "proc.5": {
    "file": "proc.5.ogg",
    "source": "copy",
-   "sha": "7f320bba5b1f",
-   "said": "A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the averaged quantity has changed in the meantime.",
+   "sha": "e94391b2d529",
+   "said": "A sensor with white noise only would reach any accuracy, if the averaging time is long enough. No real gyroscope behaves like this. Beyond a certain time, a longer average no longer helps, because the measured quantity has changed in the meantime.",
    "words": [
     [
-     0.09,
-     0.09
+     0.16,
+     0.16
     ],
     [
-     0.09,
-     0.59
+     0.16,
+     0.62
     ],
     [
-     0.63,
-     0.87
+     0.58,
+     0.8
     ],
     [
-     0.85,
-     1.17
+     0.78,
+     1.12
     ],
     [
-     1.13,
-     1.45
+     1.1,
+     1.44
     ],
     [
-     1.51,
-     1.91
+     1.48,
+     1.86
     ],
     [
-     1.91,
-     2.13
+     2.14,
+     2.4
     ],
     [
-     2.13,
-     2.43
+     2.4,
+     2.74
     ],
     [
-     2.55,
-     2.83
+     2.82,
+     3.08
     ],
     [
-     2.87,
-     3.49
+     3.12,
+     3.7
     ],
     [
-     3.89,
-     4.09
+     4.16,
+     4.36
     ],
     [
-     4.05,
-     4.19
+     4.3,
+     4.46
     ],
     [
-     4.17,
-     4.67
+     4.46,
+     4.94
     ],
     [
-     4.65,
-     5.01
+     4.92,
+     5.28
     ],
     [
-     4.99,
-     5.17
+     5.24,
+     5.44
     ],
     [
-     5.15,
-     5.45
+     5.4,
+     5.64
     ],
     [
-     5.39,
-     5.81
+     5.56,
+     5.92
     ],
     [
-     6.505,
-     6.665
+     6.585,
+     6.745
     ],
     [
-     6.685,
-     6.945
+     6.805,
+     7.105
     ],
     [
-     6.905,
-     7.545
+     7.325,
+     8.165
     ],
     [
-     7.485,
-     7.885
+     8.485,
+     8.945
     ],
     [
-     7.845,
-     8.105
+     8.925,
+     9.205
     ],
     [
-     8.045,
-     8.345
+     9.145,
+     9.445
     ],
     [
-     8.99,
-     9.41
+     10.105,
+     10.545
     ],
     [
-     9.41,
-     9.45
+     10.545,
+     10.565
     ],
     [
-     9.45,
-     9.83
+     10.565,
+     10.985
     ],
     [
-     9.81,
-     10.19
+     10.945,
+     11.365
     ],
     [
-     10.19,
-     10.55
+     11.365,
+     12.125
     ],
     [
-     10.55,
-     10.93
+     12.125,
+     12.505
     ],
     [
-     10.93,
-     11.35
+     12.525,
+     12.965
     ],
     [
-     11.39,
-     11.57
+     13.065,
+     13.225
     ],
     [
-     11.59,
-     11.91
+     13.265,
+     13.625
     ],
     [
-     11.91,
-     12.37
+     13.585,
+     14.025
     ],
     [
-     12.77,
-     13.13
+     14.525,
+     14.885
     ],
     [
-     13.11,
-     13.25
+     14.825,
+     14.985
     ],
     [
-     13.27,
-     13.67
+     14.965,
+     15.345
     ],
     [
-     13.67,
-     14.17
+     15.305,
+     15.865
     ],
     [
-     14.15,
-     14.41
+     15.945,
+     16.185
     ],
     [
-     14.39,
-     14.91
+     16.185,
+     16.645
     ],
     [
-     14.87,
-     15.05
+     16.585,
+     16.765
     ],
     [
-     14.97,
-     15.13
+     16.665,
+     16.825
     ],
     [
-     15.09,
-     15.69
+     16.785,
+     17.345
     ]
    ],
-   "seconds": 15.795,
+   "seconds": 17.41,
    "problems": [],
    "takes": [
-    2,
     0,
-    1
+    4,
+    0
    ]
   },
   "proc.6": {

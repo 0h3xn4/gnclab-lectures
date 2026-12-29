@@ -112,90 +112,89 @@
      9.44
     ],
     [
-     10.17,
-     10.39
+     10.13,
+     10.37
     ],
     [
-     10.37,
-     10.51
+     10.33,
+     10.45
     ],
     [
-     10.49,
-     11.07
+     10.43,
+     11.05
     ],
     [
-     11.11,
+     11.01,
+     11.21
+    ],
+    [
+     11.17,
      11.31
     ],
     [
-     11.29,
-     11.43
+     11.31,
+     11.65
     ],
     [
-     11.43,
-     11.61
+     11.63,
+     11.75
     ],
     [
-     11.95,
-     12.15
+     11.75,
+     12.07
     ],
     [
-     12.11,
-     12.45
+     12.13,
+     12.57
     ],
     [
-     12.51,
-     12.97
+     12.75,
+     12.95
     ],
     [
-     13.56,
-     13.78
+     12.87,
+     13.07
     ],
     [
-     13.7,
-     13.92
+     12.99,
+     13.39
     ],
     [
-     13.86,
-     14.28
+     13.33,
+     13.47
     ],
     [
-     14.24,
-     14.38
+     13.45,
+     13.97
     ],
     [
-     14.34,
-     14.82
+     13.91,
+     14.35
     ],
     [
-     14.8,
-     15.28
+     14.33,
+     14.51
     ],
     [
-     15.28,
-     15.48
+     14.47,
+     14.61
     ],
     [
-     15.44,
-     15.6
+     14.61,
+     15.11
     ],
     [
-     15.62,
-     16.12
-    ],
-    [
-     16.1,
-     16.28
+     15.09,
+     15.39
     ]
    ],
-   "seconds": 16.475,
+   "seconds": 15.41,
    "problems": [
-    "It's the subject of the lab in Module five, and it uses the static record of the previous lab. :: hiccup at 5.63s (60 ms)",
-    "It's the subject of the lab in Module five, and it uses the static record of the previous lab. :: sounds 3.7: b>p i>j b>-"
+    "It's the subject of the lab in Module five, and it uses the static record of the previous lab. :: sounds 4.3: ð>- n>- l>- i>j"
    ],
    "takes": [
     4,
-    5
+    8
    ]
   },
   "open.2": {
@@ -4235,70 +4234,69 @@
     ],
     [
      16.86,
-     17.02
+     17.0
     ],
     [
-     17.38,
+     17.08,
+     17.44
+    ],
+    [
+     17.44,
      17.76
     ],
     [
-     17.74,
-     18.08
-    ],
-    [
-     18.02,
-     18.28
+     17.7,
+     18.0
     ],
     [
      18.24,
      18.48
     ],
     [
-     18.46,
-     18.72
+     18.42,
+     18.68
     ],
     [
-     18.72,
+     18.7,
      19.1
     ],
     [
-     19.26,
-     19.46
+     19.12,
+     19.3
     ],
     [
-     19.44,
-     20.04
+     19.3,
+     19.86
     ],
     [
-     20.5,
-     20.68
+     20.34,
+     20.54
     ],
     [
-     20.6,
-     20.82
+     20.44,
+     20.66
+    ],
+    [
+     20.58,
+     20.78
     ],
     [
      20.72,
-     20.92
+     21.04
     ],
     [
-     20.86,
-     21.16
-    ],
-    [
-     21.14,
-     21.58
+     21.04,
+     21.52
     ]
    ],
-   "seconds": 21.65,
+   "seconds": 21.565,
    "problems": [
-    "They also point out that this choice is uncertain, and that it needs tuning. :: hiccup at 1.78s (70 ms)",
-    "They also point out that this choice is uncertain, and that it needs tuning. :: sounds 3.6: ->ɹ ->ə ->j"
+    "They also point out that this choice is uncertain, and that it needs tuning. :: sounds 3.9: ->ɹ ->ɹ n>ə"
    ],
    "takes": [
     0,
     0,
-    7
+    8
    ]
   },
   "mod.9": {
@@ -12264,226 +12262,229 @@
   "qd.4": {
    "file": "qd.4.ogg",
    "source": "copy",
-   "sha": "e368e1d3c66d",
-   "said": "The continuous model and the step size determine this matrix completely. In Module five, the method of Van Loan was implemented for this purpose. The inputs are the system matrix, the noise input, the densities and the step size. The output is the discrete process noise, in the lectures called Q d.",
+   "sha": "9b90f202f188",
+   "said": "The continuous model and the step size determine this matrix completely. In Module five, the method of Charles Van Loan was implemented for this purpose. The inputs are the system matrix, the noise input, the densities and the step size. The output is the discrete process noise, in the lectures called Q d.",
    "words": [
     [
      0.0,
-     0.12
+     0.14
     ],
     [
-     0.08,
-     0.62
+     0.1,
+     0.7
     ],
     [
-     0.6,
-     0.92
+     0.7,
+     1.0
     ],
     [
-     0.94,
-     1.14
+     0.98,
+     1.18
     ],
     [
-     1.06,
-     1.2
+     1.08,
+     1.22
     ],
     [
-     1.16,
-     1.5
+     1.18,
+     1.52
     ],
     [
-     1.42,
-     1.8
+     1.46,
+     1.88
     ],
     [
-     1.84,
-     2.4
+     1.94,
+     2.5
     ],
     [
-     2.36,
-     2.56
+     2.42,
+     2.64
     ],
     [
-     2.54,
-     2.98
+     2.64,
+     3.14
     ],
     [
-     2.94,
-     3.5
+     3.12,
+     3.72
     ],
     [
-     4.19,
-     4.37
+     4.37,
+     4.57
     ],
     [
-     4.31,
-     4.63
+     4.49,
+     4.75
     ],
     [
-     4.69,
-     5.15
+     4.91,
+     5.37
     ],
     [
-     5.15,
-     5.31
+     5.59,
+     5.73
     ],
     [
-     5.29,
-     5.69
-    ],
-    [
-     5.65,
-     5.77
-    ],
-    [
-     5.77,
+     5.69,
      6.07
     ],
     [
-     5.99,
-     6.27
+     6.01,
+     6.17
     ],
     [
-     6.21,
-     6.43
+     6.15,
+     6.55
     ],
     [
-     6.43,
-     7.13
+     6.51,
+     6.75
+    ],
+    [
+     6.71,
+     7.05
     ],
     [
      7.07,
-     7.23
+     7.29
     ],
     [
-     7.19,
-     7.43
+     7.27,
+     7.89
     ],
     [
-     7.43,
-     7.91
+     7.85,
+     8.01
     ],
     [
-     8.565,
-     8.685
+     7.99,
+     8.21
     ],
     [
-     8.605,
-     9.165
+     8.21,
+     8.63
     ],
     [
-     9.145,
-     9.265
+     9.31,
+     9.43
     ],
     [
-     9.245,
-     9.405
+     9.35,
+     9.95
     ],
     [
-     9.345,
-     9.665
+     10.11,
+     10.23
     ],
     [
-     9.665,
-     10.225
+     10.21,
+     10.37
     ],
     [
-     10.425,
-     10.565
+     10.33,
+     10.71
     ],
     [
-     10.545,
-     10.885
+     10.65,
+     11.31
     ],
     [
-     10.865,
-     11.325
+     11.75,
+     11.89
     ],
     [
-     11.605,
-     11.745
+     11.89,
+     12.27
     ],
     [
-     11.725,
-     12.385
+     12.31,
+     12.85
     ],
     [
-     12.425,
-     12.645
+     13.39,
+     13.53
     ],
     [
-     12.545,
-     12.685
+     13.53,
+     14.29
     ],
     [
-     12.625,
-     12.965
+     14.35,
+     14.53
     ],
     [
-     12.885,
-     13.305
+     14.45,
+     14.61
     ],
     [
-     13.845,
-     13.985
+     14.55,
+     14.91
     ],
     [
-     14.025,
-     14.525
+     14.85,
+     15.29
     ],
     [
-     14.545,
-     14.725
+     16.11,
+     16.27
     ],
     [
-     14.665,
-     14.825
+     16.27,
+     16.81
     ],
     [
-     14.785,
-     15.385
+     16.87,
+     17.05
     ],
     [
-     15.405,
-     15.885
+     17.01,
+     17.17
     ],
     [
-     15.885,
-     16.285
+     17.15,
+     17.65
     ],
     [
-     16.785,
-     16.985
+     17.61,
+     18.13
     ],
     [
-     16.925,
-     17.065
+     18.11,
+     18.53
     ],
     [
-     17.025,
-     17.525
+     18.99,
+     19.15
     ],
     [
-     17.485,
-     17.865
+     19.09,
+     19.23
     ],
     [
-     17.865,
-     18.105
+     19.19,
+     19.79
     ],
     [
-     18.125,
-     18.305
+     19.83,
+     20.23
+    ],
+    [
+     20.57,
+     20.79
+    ],
+    [
+     20.85,
+     21.03
     ]
    ],
-   "seconds": 18.415,
+   "seconds": 21.175,
    "problems": [
-    "In Module five, the method of Van Loan was implemented for this purpose. :: sounds 2.9: l>- ə>ɛ",
-    "In Module five, the method of Van Loan was implemented for this purpose. :: the first word is only a tick"
+    "In Module five, the method of Charles Van Loan was implemented for this purpose. :: sounds 3.3: u>j l>u ə>ɛ"
    ],
    "takes": [
-    0,
-    8,
+    5,
+    7,
     0,
     0
    ]
