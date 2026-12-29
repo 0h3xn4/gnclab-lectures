@@ -1,6 +1,4 @@
-ext.4: After normalisation the attitude error is still one hundred and twenty-six arc seconds, which is far more than the rounding of the matrix can explain. :: sounds 7.5: l>n ə>aɪ t>tʃ s>- ɪ>- æ>ɚ
-prod.8: For a unit quaternion the inverse is the conjugate, which means that the vector part changes its sign. :: sounds 3.9: ->ɑ i>- eɪ>ə
+ext.4: After normalisation the attitude error is still one hundred and twenty-six arc seconds, which is far more than the rounding of the matrix can explain. :: hiccup at 4.88s (10 ms)
+ext.4: After normalisation the attitude error is still one hundred and twenty-six arc seconds, which is far more than the rounding of the matrix can explain. :: sounds 7.7: ə>aɪ n>- n>- ɪ>-
 err.2: For small errors, twice the vector part gives the three error angles about the body axes. :: hiccup at 2.21s (30 ms)
-err.2: An error quaternion with a first element of zero point zero zero zero two therefore means a roll error of zero point four milliradians, or eighty-three arc seconds. :: sounds 9.8: i>- oʊ>- ɛ>eɪ* i>j
-err.8: A hysteresis, which keeps the previous sign until the scalar part has clearly crossed zero, avoids the problem. :: sounds 4.4: i>j aɪ>ə i>ə
-impl.2: The software should therefore check the norm before the correction, and reject the quaternion if the deviation exceeds a limit. :: sounds 4.3: ɛ>- n>ɛ i>n
+err.2: An error quaternion with a first element of zero point zero zero zero two therefore means a roll error of zero point four milliradians, or eighty-three arc seconds. :: sounds 10.0: ɛ>i ə>eɪ ɛ>ɪ* ɚ>eɪ*

@@ -1,3 +1,1 @@
 const.2: The step quaternion has a first element of zero point zero zero zero eight seven, and a scalar part that differs from one by less than one millionth. :: sounds 7.5: ->ð z>ð ->ɹ i>-*
-num.5: In our manoeuvre a step of one second leaves an error of about one thousandth of an arc second, which is far below any pointing requirement. :: sounds 3.0: d>-* ɚ>-
-recap.2: The derivative of the quaternion is one half omega times q. :: sounds 3.5: w>- oʊ>ɑ

@@ -1,3 +1,1 @@
-euler.4: According to the previous lecture this is the case only for a rotation about a principal axis. :: sounds 3.3: ->ɑ oʊ>ə
-wheel.3: A change of the wheel momentum by fifty millinewton metres about axis one accelerates our satellite by zero point zero two degrees per second squared. :: the first word is only a tick
-stab.8: In the literature the behaviour is known as the Dzhanibekov effect or as the tennis racket effect. :: hiccup at 5.34s (50 ms)
+
