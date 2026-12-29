@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 17
       matrix:
-        lecture: ["m02/L4_numerics", "m02/L3_axisymmetric", "m01/L2_euler_angles", "m01/L3_quaternions", "m01/L4_kinematics"]
+        lecture: ["m02/L4_numerics", "m02/L3_axisymmetric"]
     name: ${{ matrix.lecture }}
     steps:
       - uses: actions/checkout@v5
@@ -42,4 +42,4 @@ jobs:
           source lectures/build/render.env
           set -o pipefail
           python lectures/pipeline/preview.py "lectures/${{ matrix.lecture }}.py" ../out 2>&1 | tail -n 60 | sed 's/^/PV /'
-# run 1798527938
+# run 1798530674
