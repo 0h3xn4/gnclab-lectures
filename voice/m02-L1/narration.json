@@ -4905,19 +4905,19 @@
   "shift.1": {
    "file": "shift.1.ogg",
    "source": "copy",
-   "sha": "ed4615281dcd",
-   "said": "The inertia of a component is usually given about its own centre of mass. In the spacecraft the component is mounted at some distance from the common centre. The angular momentum about another point has two parts. One is the angular momentum about the own centre of mass, and the other is that of the total mass concentrated in this centre.",
+   "sha": "cf5d644c8334",
+   "said": "The inertia of a component is usually given about its own centre of mass. In the spacecraft the component is mounted at some distance from the common centre. The angular momentum about another point has two parts. One is the angular momentum of the component about its centre of mass, and the other is that of its total mass concentrated in this centre.",
    "words": [
     [
      0.0,
      0.095
     ],
     [
-     0.0,
-     0.655
+     0.015,
+     0.595
     ],
     [
-     0.635,
+     0.695,
      0.815
     ],
     [
@@ -4926,240 +4926,248 @@
     ],
     [
      0.835,
-     1.575
+     1.475
     ],
     [
-     1.575,
-     1.775
+     1.415,
+     1.595
     ],
     [
-     1.735,
-     2.155
+     1.595,
+     1.995
     ],
     [
-     2.155,
-     2.515
+     1.995,
+     2.355
     ],
     [
-     2.475,
-     2.875
+     2.335,
+     2.755
     ],
     [
-     2.795,
-     2.995
+     2.735,
+     2.955
     ],
     [
-     3.055,
-     3.355
+     2.975,
+     3.255
     ],
     [
-     3.375,
-     3.775
+     3.255,
+     3.675
     ],
     [
-     3.755,
-     3.935
+     3.655,
+     3.855
     ],
     [
-     3.935,
-     4.235
+     3.855,
+     4.155
     ],
     [
-     4.895,
-     5.075
+     4.855,
+     5.035
     ],
     [
-     4.995,
-     5.135
+     4.955,
+     5.095
     ],
     [
-     5.115,
+     5.055,
+     5.915
+    ],
+    [
+     5.835,
      5.975
     ],
     [
-     5.915,
-     6.055
+     5.955,
+     6.655
     ],
     [
-     6.035,
-     6.715
+     6.595,
+     6.795
     ],
     [
-     6.695,
-     6.875
+     6.815,
+     7.315
     ],
     [
-     6.855,
-     7.295
+     7.315,
+     7.515
     ],
     [
-     7.255,
-     7.455
+     7.435,
+     7.715
     ],
     [
-     7.395,
-     7.675
+     7.675,
+     8.135
     ],
     [
-     7.695,
-     8.215
+     8.095,
+     8.335
     ],
     [
-     8.195,
+     8.295,
      8.435
     ],
     [
-     8.375,
-     8.515
+     8.415,
+     8.755
     ],
     [
-     8.495,
-     8.875
+     8.715,
+     9.135
     ],
     [
-     8.835,
-     9.275
+     9.84,
+     10.0
     ],
     [
-     9.97,
-     10.13
+     10.0,
+     10.38
     ],
     [
-     10.13,
-     10.51
+     10.36,
+     10.94
     ],
     [
-     10.49,
-     11.07
+     10.96,
+     11.36
     ],
     [
-     11.09,
-     11.49
+     11.32,
+     11.7
     ],
     [
-     11.45,
-     11.83
+     11.7,
+     12.08
     ],
     [
-     11.83,
-     12.21
+     12.06,
+     12.32
     ],
     [
-     12.19,
-     12.45
+     12.36,
+     12.54
     ],
     [
-     12.49,
-     12.67
+     12.68,
+     13.18
     ],
     [
-     12.81,
-     13.31
+     13.88,
+     14.2
     ],
     [
-     13.995,
-     14.235
+     14.26,
+     14.46
     ],
     [
-     14.155,
-     14.335
+     14.42,
+     14.56
     ],
     [
-     14.275,
-     14.415
+     14.56,
+     14.94
     ],
     [
-     14.455,
-     14.815
+     14.9,
+     15.48
     ],
     [
-     14.795,
-     15.355
+     15.48,
+     15.68
     ],
     [
-     15.295,
-     15.655
+     15.62,
+     15.76
     ],
     [
-     15.595,
-     15.735
+     15.72,
+     16.36
     ],
     [
-     15.755,
-     15.995
+     16.3,
+     16.72
     ],
     [
-     15.955,
-     16.315
+     16.66,
+     16.86
     ],
     [
-     16.255,
-     16.455
+     16.76,
+     17.2
     ],
     [
-     16.435,
-     16.815
+     17.18,
+     17.36
     ],
     [
-     17.035,
-     17.235
+     17.34,
+     17.66
     ],
     [
-     17.135,
-     17.275
+     17.96,
+     18.16
     ],
     [
-     17.315,
-     17.615
+     18.08,
+     18.22
     ],
     [
-     17.675,
-     17.855
+     18.22,
+     18.48
     ],
     [
-     17.815,
-     17.975
+     18.84,
+     19.04
     ],
     [
-     18.055,
-     18.235
+     19.0,
+     19.32
     ],
     [
-     18.175,
-     18.335
+     19.32,
+     19.54
     ],
     [
-     18.315,
-     18.675
+     19.48,
+     19.7
     ],
     [
-     18.675,
-     19.035
+     19.68,
+     20.1
     ],
     [
-     19.295,
-     20.175
+     20.12,
+     20.44
     ],
     [
-     20.155,
-     20.335
+     20.46,
+     21.36
     ],
     [
-     20.275,
-     20.435
+     21.32,
+     21.52
     ],
     [
-     20.395,
-     20.875
+     21.44,
+     21.6
+    ],
+    [
+     21.56,
+     22.02
     ]
    ],
-   "seconds": 21.03,
+   "seconds": 22.095,
    "problems": [
     "The angular momentum about another point has two parts. :: sounds 2.3: j>- oʊ>u"
    ],
    "takes": [
-    1,
     0,
+    2,
     3,
     0
    ]
@@ -6066,8 +6074,8 @@
   "shift.6": {
    "file": "shift.6.ogg",
    "source": "copy",
-   "sha": "cb56536488a8",
-   "said": "The squared distance from axis one is six point one two square metres. Multiplied by the mass this gives one hundred and twenty-two, and with the own inertia one hundred and twenty-four kilogram metres squared. The own inertia of the panel contributes about one percent. The mounting position is therefore more important than the details of the panel.",
+   "sha": "c2d585137f20",
+   "said": "The squared distance from axis one is six point one two square metres. Multiplied by the mass this gives one hundred and twenty-two, and together with the inertia of the panel itself one hundred and twenty-four kilogram metres squared. The panel's own inertia contributes about one percent. The mounting position is therefore more important than the details of the panel.",
    "words": [
     [
      0.0,
@@ -6122,193 +6130,201 @@
      4.26
     ],
     [
-     4.95,
-     5.65
+     4.96,
+     5.64
     ],
     [
-     5.61,
-     5.77
+     5.6,
+     5.76
     ],
     [
-     5.75,
-     5.89
+     5.78,
+     5.94
     ],
     [
-     5.87,
-     6.19
+     5.94,
+     6.24
     ],
     [
-     6.21,
-     6.43
+     6.24,
+     6.48
     ],
     [
-     6.41,
-     6.73
+     6.46,
+     6.78
     ],
     [
-     6.71,
-     6.83
+     6.86,
+     7.1
     ],
     [
-     6.79,
-     7.13
+     7.04,
+     7.38
     ],
     [
-     7.07,
-     7.19
+     7.34,
+     7.46
     ],
     [
-     7.13,
-     7.69
+     7.38,
+     7.98
     ],
     [
-     8.21,
-     8.41
+     8.36,
+     8.56
     ],
     [
-     8.37,
-     8.51
+     8.5,
+     8.92
     ],
     [
-     8.49,
-     8.69
+     8.92,
+     9.06
     ],
     [
-     8.71,
-     8.97
+     9.02,
+     9.22
     ],
     [
-     8.95,
-     9.43
+     9.26,
+     9.72
     ],
     [
-     9.71,
-     9.93
+     9.8,
+     10.02
     ],
     [
-     9.87,
-     10.19
+     9.96,
+     10.1
     ],
     [
-     10.19,
-     10.19
+     10.08,
+     10.5
     ],
     [
-     10.19,
-     10.67
+     10.4,
+     10.96
     ],
     [
-     10.75,
-     11.19
+     11.36,
+     11.62
     ],
     [
-     11.17,
-     11.79
+     11.56,
+     11.9
     ],
     [
-     11.73,
-     12.29
+     11.84,
+     11.96
     ],
     [
-     12.905,
-     13.065
+     11.88,
+     12.42
     ],
     [
-     13.045,
-     13.305
+     12.8,
+     13.28
     ],
     [
-     13.285,
-     13.765
+     13.3,
+     13.9
     ],
     [
-     13.745,
-     13.925
+     13.96,
+     14.28
     ],
     [
-     13.845,
-     14.005
+     15.02,
+     15.16
     ],
     [
-     13.985,
-     14.305
+     15.16,
+     15.58
     ],
     [
-     14.325,
-     14.945
+     15.64,
+     15.9
     ],
     [
-     14.905,
-     15.265
+     15.82,
+     16.3
     ],
     [
-     15.205,
-     15.465
+     16.32,
+     16.9
     ],
     [
-     15.425,
-     15.985
+     16.86,
+     17.28
     ],
     [
-     16.4,
-     16.54
-    ],
-    [
-     16.52,
-     16.94
-    ],
-    [
-     16.9,
-     17.4
-    ],
-    [
-     17.4,
-     17.58
+     17.3,
+     17.56
     ],
     [
      17.54,
-     17.9
+     18.2
     ],
     [
-     17.92,
-     18.12
+     18.695,
+     18.835
     ],
     [
-     18.14,
-     18.76
+     18.815,
+     19.235
     ],
     [
-     18.7,
-     18.92
+     19.195,
+     19.755
     ],
     [
-     18.84,
-     19.0
+     19.735,
+     19.935
     ],
     [
-     18.98,
-     19.52
+     19.915,
+     20.295
     ],
     [
-     19.52,
-     19.7
+     20.355,
+     20.535
     ],
     [
-     19.64,
-     19.78
+     20.555,
+     21.155
     ],
     [
-     19.76,
-     20.1
+     21.075,
+     21.295
+    ],
+    [
+     21.215,
+     21.375
+    ],
+    [
+     21.375,
+     21.975
+    ],
+    [
+     21.995,
+     22.175
+    ],
+    [
+     22.095,
+     22.255
+    ],
+    [
+     22.215,
+     22.595
     ]
    ],
-   "seconds": 20.205,
+   "seconds": 22.7,
    "problems": [
-    "Multiplied by the mass this gives one hundred and twenty-two, and with the own inertia one hundred and twenty-four kilogram metres squared. :: sounds 7.9: w>- n>- æ>- n>- æ>- n>-"
+    "Multiplied by the mass this gives one hundred and twenty-two, and together with the inertia of the panel itself one hundred and twenty-four kilogram metres squared. :: sounds 10.1: æ>- n>- ->ɛ ->ɚ æ>- n>- ->l"
    ],
    "takes": [
     1,
-    7,
+    4,
     0,
     0
    ]
@@ -6904,199 +6920,199 @@
   "comp.1": {
    "file": "comp.1.ogg",
    "source": "copy",
-   "sha": "fd9fd095e8b9",
-   "said": "The mass properties of a spacecraft are computed from a list of its components. The list contains structure, electronics boxes, reaction wheels, sensors and tanks, each with a mass, a position and an own inertia. The method is the same for two components and for several hundred.",
+   "sha": "5b37f7a99c53",
+   "said": "The mass properties of a spacecraft are computed from a list of its components. The list contains structure, electronics boxes, reaction wheels, sensors and tanks, each with its mass, its position and its own inertia. The method is the same for two components and for several hundred.",
    "words": [
     [
-     0.015,
-     0.155
+     0.0,
+     0.12
     ],
     [
-     0.135,
-     0.415
+     0.1,
+     0.38
     ],
     [
-     0.455,
-     1.195
+     0.42,
+     1.16
     ],
     [
-     1.135,
-     1.315
+     1.1,
+     1.28
     ],
     [
-     1.315,
-     1.315
+     1.28,
+     1.28
     ],
     [
-     1.315,
-     2.195
+     1.28,
+     2.14
     ],
     [
-     2.175,
-     2.295
+     2.12,
+     2.24
     ],
     [
-     2.335,
-     3.055
+     2.24,
+     2.92
     ],
     [
-     3.015,
-     3.315
+     2.88,
+     3.14
     ],
     [
-     3.315,
-     3.335
+     3.14,
+     3.18
     ],
     [
-     3.335,
-     3.715
+     3.18,
+     3.52
     ],
     [
-     3.695,
-     3.895
+     3.44,
+     3.64
     ],
     [
-     3.815,
-     4.015
+     3.56,
+     3.76
     ],
     [
-     3.975,
-     4.735
+     3.74,
+     4.42
     ],
     [
-     5.29,
-     5.43
+     4.96,
+     5.1
     ],
     [
-     5.41,
-     5.77
+     5.08,
+     5.44
     ],
     [
-     5.73,
-     6.31
+     5.42,
+     5.82
     ],
     [
-     6.21,
-     6.83
+     5.74,
+     6.32
     ],
     [
-     7.25,
-     7.93
+     6.64,
+     7.26
     ],
     [
-     7.93,
-     8.53
+     7.22,
+     7.78
     ],
     [
-     8.93,
-     9.45
+     7.86,
+     8.36
     ],
     [
-     9.41,
-     9.95
+     8.3,
+     8.72
     ],
     [
-     10.09,
-     10.75
+     8.76,
+     9.34
     ],
     [
-     10.75,
-     10.97
+     9.32,
+     9.52
     ],
     [
-     10.93,
-     11.43
+     9.46,
+     9.94
     ],
     [
-     11.81,
-     12.05
+     10.4,
+     10.68
     ],
     [
-     12.01,
-     12.23
+     10.66,
+     10.9
     ],
     [
-     12.23,
-     12.27
+     10.82,
+     11.04
     ],
     [
-     12.27,
-     12.61
+     11.04,
+     11.38
     ],
     [
-     12.61,
-     12.77
+     11.4,
+     11.6
     ],
     [
-     12.77,
-     13.33
+     11.58,
+     12.12
     ],
     [
-     13.41,
-     13.63
+     12.06,
+     12.26
     ],
     [
-     13.53,
-     13.73
+     12.18,
+     12.38
     ],
     [
-     13.75,
-     14.01
+     12.34,
+     12.56
     ],
     [
-     13.95,
-     14.47
+     12.52,
+     13.0
     ],
     [
-     15.39,
-     15.53
+     13.7,
+     13.84
     ],
     [
-     15.51,
-     15.97
+     13.84,
+     14.3
     ],
     [
-     15.93,
-     16.11
+     14.3,
+     14.48
     ],
     [
-     16.09,
-     16.23
+     14.42,
+     14.56
     ],
     [
-     16.21,
-     16.61
+     14.52,
+     14.88
     ],
     [
-     16.61,
-     16.77
+     14.86,
+     15.04
     ],
     [
-     16.79,
-     16.97
+     15.02,
+     15.22
     ],
     [
-     16.97,
-     17.73
+     15.22,
+     15.88
     ],
     [
-     17.75,
-     17.95
+     15.92,
+     16.12
     ],
     [
-     17.89,
-     18.05
+     16.04,
+     16.2
     ],
     [
-     18.05,
-     18.49
+     16.18,
+     16.54
     ],
     [
-     18.51,
-     19.13
+     16.52,
+     17.02
     ]
    ],
-   "seconds": 19.14,
+   "seconds": 17.065,
    "problems": [],
    "takes": [
     0,
