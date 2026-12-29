@@ -1,0 +1,26 @@
+open.1: Module four treats real orbits. :: sounds 1.4: l>-
+open.2: A satellite at five hundred and fifty kilometres is more than six hundred kilometres away from the two-body prediction after one day. :: sounds 7.6: n>- ɪ>- æ>- n>-
+open.4: Drag follows in the third lecture of the module. :: sounds 3.0: dʒ>d u>j l>oʊ
+open.4: The components of the acceleration aren't shown, because their derivation is your task. :: sounds 3.6: ə>ɛ ɹ>t
+pert.2: The chart compares the accelerations at five hundred and fifty kilometres with the central attraction. :: sounds 8.7: ɛ>- ə>ɛ v>f n>tʃ æ>- n>-
+pert.2: For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: hiccup at 7.38s (60 ms)
+pert.2: For the atmosphere we use a mean density and a ratio of area to mass of one hundredth of a square metre per kilogram. :: sounds 6.7: ->ɑ ɪ>j d>θ* θ>s*
+cow.1: The equation is written in an inertial frame with Cartesian coordinates. :: sounds 3.0: ->ə ->z ʒ>j
+cow.4: For the J two term alone this transformation isn't necessary. :: sounds 2.9: ->ɑ ->ɛ
+num.3: We integrate the orbit at five hundred and fifty kilometres over one day with fixed steps. :: sounds 5.4: v>f æ>- n>- oʊ>ə
+num.5: This is the same behaviour that module three showed for an error in the initial state. :: sounds 2.6: ->ə ->ɑ
+num.6: A step that is suitable for the apogee is too large for the perigee, and the reverse is a waste of time. :: sounds 3.6: ->ɑ oʊ>ɚ ->ɑ
+pot.3: We follow geodesy and Vallado. :: sounds 2.3: ɑ>oʊ ɑ>aː
+pot.6: For the point mass the potential is mu over r. :: sounds 1.6: ->ɑ
+jtwo.2: The third is the ratio of the equatorial radius to the distance, squared. :: hiccup at 2.07s (80 ms)
+jtwo.2: The third is the ratio of the equatorial radius to the distance, squared. :: sounds 3.3: ɪ>j ->ɛ
+jtwo.4: The function of the latitude is the second Legendre polynomial. :: sounds 3.6: ʒ>s ɹ>dʒ
+jtwo.5: The arrows show the gradient of this term at an altitude of five hundred and fifty kilometres. :: hiccup at 4.70s (80 ms)
+jtwo.5: The arrows show the gradient of this term at an altitude of five hundred and fifty kilometres. :: hiccup at 4.90s (40 ms)
+jtwo.5: The arrows show the gradient of this term at an altitude of five hundred and fifty kilometres. :: sounds 3.9: i>j ɚ>u ɪ>-
+jtwo.7: Above the equator the additional acceleration at five hundred and fifty kilometres is one point four parts in a thousand of the central attraction. :: sounds 8.7: ə>ɛ v>- n>- ɪ>- æ>- n>-
+jtwo.8: Zonal terms depend only on the latitude, others also on the longitude. :: sounds 2.6: l>ɹ dʒ>g
+con.2: The J two term must have the correct sign. :: sounds 1.3: ->h
+con.3: The second is the z component of the angular momentum. :: sounds 3.3: z>-* j>-
+con.6: The same is true for a wrong radius. :: sounds 1.6: ->ɑ
+con.7: The acceleration is compared with a numerical gradient. :: sounds 2.3: ə>ɛ
