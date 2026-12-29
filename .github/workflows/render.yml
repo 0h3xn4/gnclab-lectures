@@ -22,8 +22,10 @@ on:
 permissions:
   contents: write   # release assets
 
+# Runs for different lectures go on at the same time (every job uploads its own files). Runs that
+# also build the app wait for each other. Never start two runs for the same lecture.
 concurrency:
-  group: render
+  group: render-${{ inputs.app && 'app' || inputs.lectures }}
   cancel-in-progress: false
 
 defaults:
