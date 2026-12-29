@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: 0h3xn4/adcs-academy
-          ref: claude/professional-lectures-1798486413
+          ref: claude/professional-lectures-1798534941
           path: course
           sparse-checkout: |
             /*
@@ -42,4 +42,4 @@ jobs:
           source lectures/build/render.env
           set -o pipefail
           python lectures/pipeline/preview.py "lectures/${{ matrix.lecture }}.py" ../out 2>&1 | tail -n 60 | sed 's/^/PV /'
-# run 1798535609
+# run 1798535878
