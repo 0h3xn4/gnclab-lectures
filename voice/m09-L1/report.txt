@@ -1,8 +1,1 @@
-best.2: It arrives exactly at the target after four hundred and twenty-three seconds. :: sounds 4.0: ->ə ɪ>- n>-
 best.3: We need a condition for the optimum. :: sounds 1.3: ->ɑ
-best.5: Pontryagin's principle then says that the control must minimise the Hamiltonian at every moment. :: sounds 5.3: p>h i>w ɑ>aɪ i>-
-best.5: For the thrust direction, the answer is clear. :: sounds 2.0: ->ɑ
-law.4: Its best burn time agrees within one hundredth of a second, and its angles lie on the same curve. :: sounds 2.0: d>-*
-law.5: The thrust acceleration doesn't appear in the condition for the direction. :: sounds 2.6: ə>ɛ ->ɑ
-round.3: If we fly it unchanged over a round Moon, the vehicle ends seventeen kilometres too high and climbs with almost one hundred and ninety metres per second. :: sounds 6.0: w>- n>- æ>- n>-
-recap.4: There, the vehicle must arrive at a prescribed point with zero velocity. :: sounds 2.7: ->ə
