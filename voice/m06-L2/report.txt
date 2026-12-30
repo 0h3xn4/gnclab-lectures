@@ -1,5 +1,11 @@
-dens.5: We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. :: sounds 6.9: ->j θ>-* ->ɑ ->ə oʊ>l
-allan.1: The Allan variance separates the processes by their time scale. :: sounds 2.7: ->t ɑ>oʊ
-opt.3: The software identifies the stars and calculates the complete attitude, usually as a quaternion. :: sounds 4.0: ɛ>- j>- i>-
+dens.5: The filter estimates the bias as long as the star tracker works, but a residual error remains. :: sounds 3.7: ə>eɪ æ>ɑ*
+dens.5: We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. :: sounds 5.3: ->j ->w θ>-* ->ɑ
+disc.7: Then a change to the star tracker model doesn't change the noise of the gyro, and two versions of the filter can be compared with exactly the same data. :: sounds 4.6: æ>ə* ->ɹ
+allan.1: The Allan variance separates the processes by their time scale. :: hiccup at 1.97s (40 ms)
+allan.1: The Allan variance separates the processes by their time scale. :: sounds 4.2: ->t* i>-
+opt.3: The software identifies the stars and calculates the complete attitude, usually as a quaternion. :: sounds 3.8: ɑ>- l>- i>-
 opt.6: In our example, the combined random error is at most seven tenths of an arcsecond about every axis. :: sounds 2.3: θ>-*
-bud.1: We return to the failure of the star tracker. :: sounds 1.6: ɪ>j
+bud.1: We return to the failure of the star tracker. :: sounds 3.3: ɪ>j æ>ə*
+bud.5: After the failure, the filter gives the new star tracker data too little weight. :: sounds 3.9: ɪ>- v>- ->d
+bud.8: Verify it with a Monte Carlo simulation, and verify the parameters with laboratory data and flight data. :: sounds 4.9: ɪ>- ->ɛ ->ɑ ɑ>-
+recap.2: The Allan deviation of a long recording at rest shows the angle random walk as a falling line and the rate random walk as a rising line. :: sounds 5.3: ->ð ->ð w>- ->ð w>-
