@@ -1,0 +1,7 @@
+model.2: Its acceleration is the sum of the thrust acceleration and gravity. :: sounds 3.0: ə>ɛ θ>s ə>ɛ
+law.1: The classical choice is the integral of the squared acceleration. :: sounds 4.7: l>- l>oʊ ɛ>- ə>ɛ
+law.3: A linear function has two coefficients, the initial value and the slope. :: sounds 3.0: ɪ>- v>ɹ
+law.3: The coefficients therefore follow from two linear equations. :: hiccup at 1.30s (70 ms)
+final.3: The command contains the zero-effort miss, the zero-effort velocity error and now the desired final acceleration. :: sounds 4.1: i>- ɚ>- ə>ɛ
+final.5: With the best flight time for this law, our lander needs one hundred and eighty-eight metres per second instead of one hundred and seventy. :: sounds 10.4: aɪ>æ w>- n>- ɪ>- n>- w>- n>- ɪ>- n>-
+limits.6: The polynomial doesn't know that the ground exists. :: sounds 2.0: ɪ>j s>-
