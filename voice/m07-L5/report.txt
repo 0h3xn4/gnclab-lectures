@@ -1,8 +1,1 @@
-att.6: In an example of Åström and Murray for a vertical take-off aircraft, the inner loop has ten times the bandwidth of the outer loop. :: sounds 6.3: ɚ>oʊ eɪ>i ->ɑ f>v
-mixer.7: The geometry also determines the largest torque. :: sounds 3.3: i>j ɹ>-*
-mixer.7: With constant total thrust, the largest roll torque is two point two newton metres, and the largest yaw torque only zero point two one. :: sounds 4.4: l>-* n>-
-alloc.3: Only eighty-five percent of the roll torque and seventy-six percent of the pitch torque remain, but eighty-nine percent of the yaw torque. :: hiccup at 3.91s (30 ms)
-alloc.7: If roll and pitch don't fit even without yaw, there are two options. :: hiccup at 1.53s (80 ms)
-alloc.7: If roll and pitch don't fit even without yaw, there are two options. :: sounds 2.0: ɑ>oʊ*
-verify.1: The rate loop runs at the rate of the gyro, often several hundred times per second for a drone. :: hiccup at 4.71s (70 ms)
-verify.3: On the hardware, the first test uses one actuator at a time. :: sounds 2.4: ɛ>ɚ ɹ>k
+alloc.3: Only eighty-five percent of the roll torque and seventy-six percent of the pitch torque remain, but eighty-nine percent of the yaw torque. :: sounds 2.0: ɑ>oʊ*
