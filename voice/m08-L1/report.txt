@@ -1,18 +1,1 @@
-rocket.1: The velocity change is the effective exhaust velocity multiplied by the natural logarithm of the mass ratio. :: hiccup at 1.64s (70 ms)
-rocket.2: For our examples we assume two hundred and twenty seconds for a simple chemical thruster, three hundred and twenty for a large chemical engine, and one thousand five hundred for an electric thruster. :: hiccup at 11.09s (60 ms)
-rocket.2: For our examples we assume two hundred and twenty seconds for a simple chemical thruster, three hundred and twenty for a large chemical engine, and one thousand five hundred for an electric thruster. :: sounds 8.5: aʊ>ə ɪ>- ->ɑ l>- ->ɑ ->ɑ
-speed.1: No other orbital element is necessary. :: sounds 1.6: ->ɛ
-speed.5: The period changes as well. :: sounds 1.1: 
-hoh.4: If the satellite has to arrive at a certain point of the outer orbit, it must wait for the right moment to start. :: sounds 4.2: ->ə ->ɹ ->ɑ
-hoh.5: We raise our Earth observation satellite from five hundred to five hundred and sixty kilometres. :: sounds 4.3: ɪ>- æ>- n>-
-three.4: We compare both for a ratio of twenty, starting at an altitude of five hundred kilometres. :: sounds 3.6: ->ɑ ɪ>j ɪ>ɚ
-three.5: For the usual orbits around the Earth this case doesn't occur. :: sounds 2.3: ->ɑ
-plane.3: In our orbit at five hundred and sixty kilometres, one degree of inclination costs one hundred and thirty-two metres per second. :: hiccup at 1.13s (50 ms)
-plane.3: In our orbit at five hundred and sixty kilometres, one degree of inclination costs one hundred and thirty-two metres per second. :: sounds 5.3: ɚ>- æ>- n>- s>-
-plane.6: Often it is better to avoid the burn. :: sounds 1.3: ->ɹ
-comb.3: Making the orbit circular requires one thousand four hundred and seventy-two metres per second, and the separate plane change one hundred and sixty-eight. :: sounds 6.8: ɚ>- æ>- n>- ɪ>- æ>- n>ɚ
-comb.3: The combined burn requires one thousand four hundred and ninety. :: hiccup at 3.27s (30 ms)
-comb.3: The combined burn requires one thousand four hundred and ninety. :: sounds 2.6: ɪ>- ɚ>-
-budget.2: We assume forty-five for the maintenance during five years and five for collision avoidance. :: sounds 3.3: v>d ->ɑ
-budget.2: The sum is one hundred and eighty-six. :: sounds 2.4: æ>- n>-
-budget.6: Some consumers are easily forgotten. :: sounds 1.3: ->ə
+
