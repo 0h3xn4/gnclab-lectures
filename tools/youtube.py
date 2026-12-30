@@ -76,7 +76,7 @@ def catalogue() -> dict[str, dict]:
     """Our texts, with the module, in the order of the course."""
     texts = json.loads((ROOT / "tools" / "youtube.json").read_text())
     mods = {m["id"]: m for m in json.loads((ROOT / "site" / "modules.json").read_text())}
-    return {k: {**v, "module": mods[k.split(".")[0]]} for k, v in texts.items()}
+    return {k: {**v, "module": mods.get(k.split(".")[0])} for k, v in texts.items()}
 
 
 def number(lid: str) -> str:
@@ -147,7 +147,7 @@ def sources(meta: dict) -> list[str]:
 
 def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     folder = lid.split(".")[0]
-    mod = next(m for m in json.loads((ROOT / "site" / "modules.json").read_text()) if m["id"] == folder)
+    mod = next((m for m in json.loads((ROOT / "site" / "modules.json").read_text()) if m["id"] == folder), None)   # none for the introduction
     n = int(lid[-1])
     if folder == "h01":
         lab, task, link = LABS[n]
