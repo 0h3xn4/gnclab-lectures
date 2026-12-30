@@ -1,6 +1,1 @@
-law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.04s (60 ms)
-law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.60s (60 ms)
-law.8: The controller combines the vector part of the error quaternion with the rate. :: sounds 2.9: i>j
-unwind.4: With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. :: hiccup at 4.26s (40 ms)
-unwind.4: With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. :: hiccup at 5.14s (50 ms)
-unwind.4: With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. :: sounds 5.0: w>oʊ i>-
+
