@@ -1,0 +1,15 @@
+open.2: A satellite with several axes, actuator dynamics and flexible modes has many states, and they influence each other. :: sounds 4.2: l>- tʃ>s ɚ>ɪ
+open.3: The same mathematics leads to the Kalman filter of module five. :: sounds 5.0: ɪ>- l>-* dʒ>d l>ð
+open.4: We assume that you know eigenvalues, the stability margins of the last lecture, and the idea of the Kalman filter. :: sounds 3.6: ->t l>-*
+reach.1: Åström and Murray use the word reachable for this property. :: sounds 3.0: ->æ eɪ>i
+reach.5: We calculate a model with a body and two arrays. :: sounds 2.3: j>- ->ə
+place.3: Numerical libraries contain better algorithms for this case, for example the function place poles in SciPy. :: sounds 4.3: ɛ>- æ>- l>aʊ θ>ð
+lqr.1: The linear quadratic regulator uses an optimisation. :: sounds 3.2: ɪ>j j>-
+lqr.5: A good first choice is Bryson's rule. :: sounds 1.3: ->ɹ
+robust.2: For one input, the Nyquist curve never enters the circle with a radius of one around the critical point. :: sounds 4.2: ->ɹ ->ə ->ɹ
+integ.5: For the linear quadratic regulator, the integral state receives a weight in Q. :: sounds 2.6: j>-*
+obs.7: With a star tracker noise of five arcseconds and ten measurements per second, the noise of the rate estimate is half an arcsecond per second for a factor of three. :: hiccup at 8.94s (80 ms)
+obs.8: The Kalman filter has the same structure as this observer. :: sounds 2.3: l>-*
+obs.8: The difference is the method for the gain. :: sounds 1.3: ->ɑ
+obs.10: Its error decays with the eigenvalues of A minus L times C. :: sounds 2.3: t>p z>-
+sep.3: The combination of an optimal regulator and a Kalman filter is called linear quadratic Gaussian control. :: sounds 6.2: ->ð eɪ>ə ->l s>f i>s
