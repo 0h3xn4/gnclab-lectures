@@ -40,7 +40,8 @@ class CatalogTest(unittest.TestCase):
             fake_video(self.course, lid, title)
         cat = build_catalog.build(self.site, self.course)
         mods = {m["id"]: m for m in cat["modules"]}
-        self.assertEqual(len(cat["modules"]), 11)                  # ten modules and the hardware series
+        self.assertEqual(len(cat["modules"]), 12)                  # the introduction, ten modules and the hardware series
+        self.assertEqual(cat["modules"][0]["id"], "m00")
         self.assertEqual([lec["id"] for lec in mods["h01"]["lectures"]], ["h01.L3"])
         self.assertEqual(sorted(n for v in mods["h01"]["labs"].values() for n in v), list(range(1, 10)))
         self.assertEqual([lec["id"] for lec in mods["m07"]["lectures"]], ["m07.L2", "m07.L10"])

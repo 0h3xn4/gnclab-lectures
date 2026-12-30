@@ -24,7 +24,8 @@ What it does:
   live in the app.
 - **Lectures**: plays a lecture with English subtitles, chapters (tap to
   jump), speed control, and a "Next lecture" button. Remembers where you
-  stopped. Works in landscape too. The nine videos of the hardware project
+  stopped. Works in landscape too. The introduction to the course (`m00`)
+  comes first. The nine videos of the hardware project
   (the drone labs, series `h01`) have their own group at the end; a module
   page links to the video for its drone lab.
 - **Practice**: numeric drills with fresh numbers, the daily review queue
