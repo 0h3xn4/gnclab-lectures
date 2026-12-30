@@ -1,13 +1,8 @@
-rate.2: Our drone has a mass of one point five kilograms and a roll inertia of zero point zero one five kilogram metres squared. :: sounds 4.7: d>dʒ ->ɚ ->t
-rate.8: Below its bandwidth, the closed loop behaves like an ideal actuator for the rate. :: sounds 3.0: θ>- ->ɑ
-att.6: In an example of Åström and Murray for a vertical take-off aircraft, the inner loop has ten times the bandwidth of the outer loop. :: sounds 6.2: ɚ>u eɪ>i ->ɑ θ>s
-att.7: Without the integral term in the rate loop, a constant error of one point four degrees remains. :: sounds 3.0: eɪ>aɪ ɛ>ɪ*
-att.8: In three dimensions, the attitude error is the vector part of the error quaternion, with the sign of the scalar part. :: hiccup at 3.94s (70 ms)
-mixer.4: Their ratio is therefore constant and has the unit of a length. :: sounds 2.7: ɛ>ə ɪ>-
-alloc.2: In our example, the drone climbs with a thrust of twenty-four newtons, and roll, pitch and yaw torque are commanded at the same time. :: sounds 3.7: l>-* k>t
-alloc.4: Roll and pitch determine this direction, and with it the acceleration of the drone. :: sounds 2.9: ->d oʊ>ə
-alloc.8: For a satellite, the same question has a different answer. :: sounds 1.9: ->ɑ
+att.6: In an example of Åström and Murray for a vertical take-off aircraft, the inner loop has ten times the bandwidth of the outer loop. :: sounds 6.3: ɚ>oʊ eɪ>i ->ɑ f>v
+mixer.7: The geometry also determines the largest torque. :: sounds 3.3: i>j ɹ>-*
+mixer.7: With constant total thrust, the largest roll torque is two point two newton metres, and the largest yaw torque only zero point two one. :: sounds 4.4: l>-* n>-
+alloc.3: Only eighty-five percent of the roll torque and seventy-six percent of the pitch torque remain, but eighty-nine percent of the yaw torque. :: hiccup at 3.91s (30 ms)
+alloc.7: If roll and pitch don't fit even without yaw, there are two options. :: hiccup at 1.53s (80 ms)
+alloc.7: If roll and pitch don't fit even without yaw, there are two options. :: sounds 2.0: ɑ>oʊ*
+verify.1: The rate loop runs at the rate of the gyro, often several hundred times per second for a drone. :: hiccup at 4.71s (70 ms)
 verify.3: On the hardware, the first test uses one actuator at a time. :: sounds 2.4: ɛ>ɚ ɹ>k
-verify.5: The simulation varies the uncertain parameters. :: sounds 1.7: ->ə
-recap.3: For a drone this is yaw, for a satellite it depends on the mission. :: sounds 3.9: ->ɑ ->ɑ
-recap.4: The next module treats orbital manoeuvres and navigation. :: sounds 2.7: ->ə l>-
