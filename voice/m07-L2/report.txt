@@ -1,0 +1,16 @@
+open.2: The problems occur around it. :: sounds 2.0: ->ə ->ɹ
+loop.1: The controller compares the reference with the measurement and calculates a command from the error. :: sounds 4.9: l>- j>- u>-
+loop.5: Sensor noise and unknown dynamics are found at high frequencies, where L must be small. :: hiccup at 2.40s (60 ms)
+pid.2: The derivative term is therefore necessary here. :: sounds 2.1: ->ɛ
+pid.3: A constant disturbance torque of one hundred micronewton metres acts on our satellite. :: hiccup at 1.90s (50 ms)
+pid.3: A constant disturbance torque of one hundred micronewton metres acts on our satellite. :: sounds 3.5: oʊ>n n>j
+pid.4: This is valid also for a nonlinear plant and for an unknown disturbance, provided that the loop is stable and the actuator isn't saturated. :: sounds 5.1: ->ɑ ->ɑ tʃ>t
+prac.2: We calculate the effect for a star tracker with a noise of five arcseconds and ten measurements per second. :: sounds 4.6: j>- ->ɑ ð>z ->ɹ
+prac.4: For a step of one degree the peak is one hundred and fifty millinewton metres in our loop. :: sounds 3.3: ->ɑ ɚ>- p>-
+wind.2: The error remains large, so the integral continues to grow, far beyond the value that the actuator can produce. :: sounds 4.0: n>ɲ j>- tʃ>t ->w
+disc.2: They are forward Euler, backward Euler, and the Tustin rule. :: sounds 2.6: ->ɹ ->ɹ
+disc.5: A usual combination is forward Euler for the integral and backward Euler for the filtered derivative. :: sounds 5.8: ->ɹ ->ɑ ->ɹ ->ɑ
+disc.7: For the plant, no approximation is necessary. :: sounds 2.9: ->ɑ ->ɛ
+shape.1: Near the gain crossover it must have enough phase margin. :: sounds 1.9: ->h
+shape.7: It shows early whether a requirement for a faster loop is feasible. :: sounds 3.3: ɚ>- ->ɑ
+flex.7: After the analysis of the linear loop comes the nonlinear simulation with saturation, sampling, quantisation and the original flight code. :: sounds 6.5: ->j ɪ>- j>- u>-
