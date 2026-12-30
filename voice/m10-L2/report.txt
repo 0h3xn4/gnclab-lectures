@@ -1,0 +1,25 @@
+open.6: After this lecture you can build a software-in-the-loop simulation of a quadrotor. :: sounds 2.9: ɛ>- ->ð
+sil.3: The simulation doesn't show whether the software finishes its calculations in time. :: sounds 4.3: ð>z j>- w>- ɛ>ɹ
+sil.3: It examines the algorithms and their interaction. :: sounds 2.3: g>k θ>ð
+sil.4: The flight software receives only the outputs of the sensors, with noise and bias. :: sounds 2.7: ɚ>ɪ ->ɹ
+sil.7: The simulation examines algorithms, not execution times. :: sounds 4.0: j>- æ>- l>ɑ θ>ð
+casc.1: A quadrotor can accelerate sideways only by an inclination. :: the first word is only a tick
+casc.2: The position controller calculates a desired acceleration. :: sounds 3.0: j>- ɚ>- ə>ɛ
+casc.5: An example in the literature, a vectored-thrust aircraft, uses a bandwidth of one radian per second for the position, and ten radians per second for the inclination. :: sounds 6.3: θ>s ->ɑ ->ɑ
+casc.5: An example in the literature, a vectored-thrust aircraft, uses a bandwidth of one radian per second for the position, and ten radians per second for the inclination. :: the first word is only a tick
+pos.3: Why is the integral part necessary? :: sounds 1.6: ->ɛ
+pos.4: The diagram shows the altitude in our simulation. :: sounds 2.4: ɚ>- j>-
+att.1: The next step converts the acceleration into commands. :: sounds 2.1: æ>-
+att.8: If the authority isn't sufficient for all commands, the yaw axis should be reduced first. :: sounds 2.4: æ>ɑ ɑ>aʊ*
+att.9: The error quaternion with the correct sign supplies the shortest rotation. :: sounds 2.9: i>j
+spec.8: If the vehicle holds its position for a longer time, its mean acceleration is zero. :: sounds 3.0: ->ɑ ə>ɛ
+filt.2: For a constant rate, there's an exact formula, which you know from the first module. :: sounds 3.4: ->ɑ l>-
+filt.5: In the first experiment, the software uses only the gyro. :: sounds 2.3: w>- ɛ>ɹ
+filt.6: In the second experiment, the software uses only the accelerometer for the attitude. :: sounds 3.2: ɛ>- ->ɑ
+filt.7: The bias of our gyro is about two tenths of a degree per second. :: sounds 2.6: θ>-*
+time.5: The largest inclination increases from three tenths of a degree to seven tenths. :: sounds 2.3: θ>-*
+time.6: With one hundred and fifty milliseconds, an oscillation begins and grows in each period. :: sounds 3.5: æ>- n>-
+req.3: In hover, the largest position error is one point six centimetres, and the largest direction error is eight tenths of a degree. :: sounds 2.3: θ>-*
+req.4: One hundred hover runs are calculated with random combinations. :: sounds 2.9: l>- j>-
+req.7: The simulation has thus produced a new requirement for the operation. :: sounds 3.2: aɪ>ɑ ->ɑ
+req.8: The software must not have access to the true values. :: sounds 2.9: ɛ>- ->h
