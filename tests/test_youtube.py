@@ -16,7 +16,7 @@ META = {"id": "m01.L1", "title": "Frames", "duration": 600.0,
 class TextTest(unittest.TestCase):
     def test_every_lecture_has_texts(self):
         texts = youtube.catalogue()
-        self.assertEqual(51, len(texts))
+        self.assertEqual(52, len(texts))
         for lid, t in texts.items():
             with self.subTest(lid):
                 second, x0, y0, x1, y1 = t["thumb"]
@@ -67,6 +67,16 @@ class TextTest(unittest.TestCase):
         got = youtube.sources({"id": "m06.L3", "sources": cites})
         self.assertEqual(["[SciPy documentation] or [SciPy 1.18 documentation] SciPy", "[m03.L1] or [m03.L2] Lecture of this course (m"],
                          [x.split(":")[0] for x in got])
+
+    def test_the_introduction_comes_first_and_is_no_lecture(self):
+        texts = youtube.catalogue()
+        self.assertEqual(["m00.L1", "m01.L1"], list(texts)[:2])
+        out = youtube.description("m00.L1", META, texts["m00.L1"], "Frames")
+        self.assertIn("This is the introduction to the course", out)
+        self.assertIn("Next in the playlist: Frames", out)
+        self.assertNotRegex(out, "Module 0|lecture 1 of|lessons/m00|starts with lecture")
+        self.assertEqual("Introduction to ADCS Academy | Spacecraft ADCS & GNC Course",
+                         youtube.video_title("m00.L1", "Introduction to ADCS Academy"))
 
     def test_an_unknown_source_stops_the_build(self):
         with self.assertRaises(SystemExit):
@@ -125,7 +135,7 @@ class TextsTest(unittest.TestCase):
 class PlanTest(unittest.TestCase):
     def test_groups(self):
         self.assertEqual(["m01.L1 m01.L2 m01.L3", "m01.L4 h01.L2"], youtube.plan("m01 h01.L2 m01.L1"))
-        self.assertEqual(51, sum(len(g.split()) for g in youtube.plan("all")))
+        self.assertEqual(52, sum(len(g.split()) for g in youtube.plan("all")))
         with self.assertRaises(SystemExit):
             youtube.plan("m99")
 
