@@ -1,0 +1,23 @@
+convex.5: Interior-point methods need a few tens of iterations. :: sounds 2.6: i>- ->ɹ
+convex.5: For a required accuracy, the number of operations is bounded by a polynomial of the problem size. :: hiccup at 3.22s (80 ms)
+convex.5: For a required accuracy, the number of operations is bounded by a polynomial of the problem size. :: hiccup at 4.35s (50 ms)
+convex.5: For a required accuracy, the number of operations is bounded by a polynomial of the problem size. :: hiccup at 5.44s (50 ms)
+convex.5: For a required accuracy, the number of operations is bounded by a polynomial of the problem size. :: sounds 4.2: ->ɑ ɚ>- u>-
+relax.1: For our lander, the solution then needs two hundred and fifteen kilograms of propellant. :: hiccup at 3.46s (70 ms)
+relax.2: It's written as a capital gamma. :: sounds 1.3: ->ə
+relax.6: An interior point pays for an effect that it doesn't use. :: sounds 2.6: i>j ->ɑ
+relax.6: Açıkmeşe and Ploen gave the proof. :: sounds 4.3: s>- ɪ>- ->ə ->n
+mass.1: A suitable choice of variables makes the equations linear. :: sounds 3.2: ->ɹ
+disc.1: The unknowns are the values in the intervals and the states at the nodes. :: sounds 2.4: d>t* z>s*
+disc.2: The state at the next node therefore follows exactly from the state at the present node, without numerical integration. :: sounds 3.2: d>t* d>t*
+disc.3: With sixty intervals, our problem has four hundred and eighty-five unknowns. :: sounds 3.6: æ>- n>-
+disc.4: How many intervals are necessary? :: sounds 1.6: ->ɛ
+disc.4: With only twelve intervals, the propellant increases by three tenths of a percent, because the thrust can change only at the nodes. :: sounds 2.0: θ>-*
+disc.5: The critical point is the path between the nodes. :: sounds 2.4: d>t* z>s*
+disc.5: The solver enforces the constraints only at the nodes. :: sounds 2.4: d>t* z>s*
+disc.5: In our example with twelve intervals, all nodes satisfy the glide slope, but the path between them falls almost two metres below the limit. :: hiccup at 5.64s (50 ms)
+disc.6: More nodes reduce the effect. :: sounds 3.4: d>t* z>s* ɪ>-
+sol.3: Without the glide slope, the path would run about fifty metres below the limit, and the lander would save only seven tenths of a kilogram. :: hiccup at 3.19s (70 ms)
+sol.3: Without the glide slope, the path would run about fifty metres below the limit, and the lander would save only seven tenths of a kilogram. :: sounds 2.0: θ>-*
+sol.8: The algorithm calculated a landing trajectory in one hundred milliseconds on a processor with one point four gigahertz. :: sounds 5.2: ɪ>- l>ɑ θ>ð ɑ>oʊ
+sol.10: The decisive advantage is that the constraints are guaranteed at the nodes. :: sounds 1.7: d>t*
