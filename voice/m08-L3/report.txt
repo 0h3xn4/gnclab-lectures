@@ -1,5 +1,1 @@
-gib.2: For real sensor data, Vallado reports angles up to three degrees. :: hiccup at 3.31s (50 ms)
-gib.2: For real sensor data, Vallado reports angles up to three degrees. :: sounds 3.7: l>- ɑ>ɚ oʊ>ə
-gib.3: The method uses three auxiliary vectors. :: sounds 3.0: θ>t i>-
-gau.1: Gauss developed the method for the minor planet Ceres. :: sounds 3.0: ->ɑ i>-
-iter.4: For a satellite in an inclined geosynchronous orbit, we found three positive roots, at about twenty-four thousand five hundred, forty-one thousand eight hundred and forty-five thousand nine hundred kilometres. :: sounds 7.4: ->ɑ k>p θ>t ɪ>-
+gib.2: With measured data, Vallado reports angles up to three degrees. :: hiccup at 3.37s (70 ms)
