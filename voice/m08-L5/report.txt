@@ -1,13 +1,2 @@
-cw.7: The Clohessy-Wiltshire equations are linear with constant coefficients. :: sounds 3.0: l>- ɪ>-
-aim.7: Avoid the times at which this block is singular. :: hiccup at 0.81s (80 ms)
-safe.5: Now the accuracy of the model. :: sounds 1.3: j>-
-safe.6: With an eccentricity of only one thousandth, the error of our transfer reaches forty metres. :: sounds 3.6: ə>ɛ d>-*
-safe.6: With an eccentricity of only one thousandth, the error of our transfer reaches forty metres. :: the first word is only a tick
-safe.6: With one hundredth it is up to two hundred and seventy metres. :: sounds 7.0: ð>z θ>-* n>- ɪ>-
-safe.7: The linear model remains useful for the design and for the onboard software. :: sounds 3.9: ɪ>- ->ɑ ->ɑ
-exe.5: A deviation of three standard deviations in-track is already two hundred and forty-four metres. :: sounds 3.6: l>- ɪ>-
-mc.9: Check it with the linear covariance analysis. :: sounds 1.6: i>-
-runs.3: With one hundred runs, nine of ten campaigns give a value between about one hundred and eighty and two hundred and sixty metres. :: sounds 4.7: ð>θ æ>- æ>- n>-
-runs.6: It belongs to a required success rate and an accepted risk of a wrong conclusion. :: sounds 3.2: aɪ>ɑ ->ə
-runs.8: Zero failures give only an upper limit. :: sounds 1.7: ɪ>j
-recap.4: In the project of this module, you plan a rendezvous and determine the orbit from tracking data. :: sounds 3.6: l>- ɪ>eɪ ->d
+cw.2: The terms with two n are Coriolis accelerations, and they couple the radial and the in-track direction. :: sounds 4.2: ɪ>- ə>ɛ ɪ>j
+sol.6: A hold point above or below the chief needs continuous thrust. :: sounds 2.4: oʊ>ɛ θ>f
