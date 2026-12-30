@@ -147,9 +147,10 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
     n = int(lid[-1])
     if folder == "h01":
         lab, task, link = LABS[n]
-        place = (f"This is part {n} of {mod['lessons']} of the Drone Series, the hands-on part of ADCS Academy, in which your own flight "
-                 f"software flies a quadrotor of about 50 g. This part prepares you to {task}. It is intended for engineers, software developers and graduate students, and assumes basic Python"
-                 + (f", some C and the lessons up to Module {lab}." if lab else " and some C. The parts are ordered in Module 2 of the course."))
+        place = (f"This is part {n} of {mod['lessons']} of the Drone Series, the hands-on part of ADCS Academy: your own flight "
+                 f"software flies a quadrotor of about 50 g. This part prepares you to {task}. It is for engineers, software "
+                 "developers and graduate students with basic Python"
+                 + (f", some C and the lessons up to Module {lab}." if lab else " and some C."))
         practise = f"Written instructions for this part:\n{COURSE}/{link}"
         last = "This is the last part of the series. The lectures of the course on this channel cover the theory behind it."
     else:
@@ -171,7 +172,9 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         practise,
         f"Next in the playlist: {following}" if following else last,
         "Chapters\n" + "\n".join(chapters(meta)),
-        "About ADCS Academy\nADCS Academy is a free course on attitude determination and control systems (ADCS) and on guidance, navigation and control (GNC). "
+        "About ADCS Academy\nADCS Academy is a free course on "
+        + ("spacecraft attitude control and GNC. " if folder == "h01" else
+           "attitude determination and control systems (ADCS) and on guidance, navigation and control (GNC). ") +
         f"{series}Lessons, exercises, exams, a textbook and apps are open source:\n{COURSE}",
         "Sources\nThe short name at the top right of the video stands for:\n"
         + "\n".join(f"- {x}" for x in sources(meta))
