@@ -17,8 +17,21 @@ if ! $SUDO apt-get update -qq; then
   $SUDO grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r $SUDO rm -f
   $SUDO apt-get update -qq
 fi
-$SUDO apt-get install -y -qq --no-install-recommends ffmpeg texlive-latex-base texlive-latex-extra \
-  texlive-fonts-recommended texlive-science dvisvgm fonts-inter libcairo2-dev libpango1.0-dev pkg-config >/dev/null
+PACKAGES="ffmpeg texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm fonts-inter
+  libcairo2-dev libpango1.0-dev pkg-config"
+# The download takes one minute, but one runner needed 33 minutes (2026-12-29, a slow
+# mirror), another one got nothing in 50 minutes (2026-12-30). So stop it after five
+# minutes and go on with Ubuntu's own server instead of the mirror of the runner.
+for try in 1 2 3; do
+  # shellcheck disable=SC2086
+  $SUDO timeout 300 apt-get install -y -qq --download-only --no-install-recommends -o Acquire::Retries=3 $PACKAGES >/dev/null && break
+  echo "::warning::download of the packages stopped (try $try)"
+  $SUDO sed -i 's#[a-z0-9.-]*azure.archive.ubuntu.com#archive.ubuntu.com#g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
+    /etc/apt/sources.list.d/* 2>/dev/null || true
+  $SUDO timeout 180 apt-get update -qq || true
+done
+# shellcheck disable=SC2086
+$SUDO timeout 600 apt-get install -y -qq --no-install-recommends $PACKAGES >/dev/null
 
 # Course tool with the lecture extras. PyAV 19 breaks faster-whisper 1.2.1.
 python3 -m venv "$B/venv-adcs-academy"
