@@ -1,2 +1,1 @@
-guard.5: The normalisation of a quaternion fails if its length is zero, and a sampling interval of zero leads to a division by zero. :: sounds 5.4: ə>aɪ i>j ->k
-guard.5: The contract lists these cases with their status and their fallback value. :: sounds 3.4: ð>- æ>eɪ
+
