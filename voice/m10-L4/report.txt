@@ -1,0 +1,23 @@
+open.1: The control system of this module has been modelled, simulated and programmed. :: sounds 3.3: ð>t ->d dʒ>j
+open.3: A software module of the inertial reference system was taken over from Ariane four, where it had worked well. :: sounds 5.2: ɛ>- ->d dʒ>j ɛ>-
+terms.3: The first lecture of this module verified a simulator. :: hiccup at 1.56s (40 ms)
+terms.4: The example of Ariane five concerns both terms. :: sounds 2.0: ɪ>- i>-
+terms.6: Verification supplies evidence for the fulfilment of the requirements. :: hiccup at 2.30s (60 ms)
+req.2: The sentence, the satellite shall point precisely, can't be verified. :: sounds 3.2: l>- ->ɹ
+req.5: Record the source of the number with the requirement. :: sounds 2.6: ->ɑ ɚ>-
+meth.5: Such a test costs time, or it shows that a requirement hasn't been written down. :: hiccup at 1.29s (70 ms)
+meth.5: Such a test costs time, or it shows that a requirement hasn't been written down. :: sounds 3.6: ->ə aɪ>ɑ ->ə
+disp.4: The alignment of the star tracker has an error of up to zero point zero five five degrees per axis. :: sounds 3.6: v>-
+disp.5: As in the previous lectures, the flight software receives only the nominal values. :: sounds 3.3: i>j ɑ>oʊ ɛ>-
+res.1: Three hundred and eighty-nine runs fulfil the requirement, which is ninety-seven point three percent. :: hiccup at 2.05s (60 ms)
+res.5: We assume a remaining error of zero point zero two degrees per axis. :: hiccup at 2.02s (70 ms)
+res.6: The campaign can't detect this error itself. :: sounds 2.0: æ>ɑ*
+conf.4: For three hundred and eighty-nine successes in four hundred runs, the interval reaches from ninety-five point one to ninety-eight point six percent. :: sounds 6.7: n>- ɪ>- æ>- n>-
+size.1: How many runs are necessary? :: sounds 1.3: ->ɛ
+size.2: The simplest plan permits no failure. :: sounds 1.6: ɪ>j
+size.3: For ninety-nine percent, two hundred and thirty runs are necessary, and for ninety-nine point nine percent more than two thousand three hundred. :: sounds 5.4: æ>- n>- ->ɛ
+size.4: A plan can also permit failures. :: sounds 1.3: ɪ>j
+size.4: With one permitted failure, ninety-nine percent requires three hundred and eighty-eight runs instead of two hundred and thirty. :: sounds 11.1: ɪ>- ɚ>- æ>- n>- n>- ɪ>- æ>- n>-
+level.1: The LADEE project used them for the integration of the software, for timing and communication, and for the effect of delays on the control algorithms. :: hiccup at 5.78s (60 ms)
+level.1: The LADEE project used them for the integration of the software, for timing and communication, and for the effect of delays on the control algorithms. :: sounds 6.3: ->ɑ ->ɑ ->d θ>z
+recap.4: The methods of these ten modules are the same for a satellite, a launch vehicle and a lander. :: sounds 3.2: l>- ->ɑ
