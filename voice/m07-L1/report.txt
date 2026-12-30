@@ -1,1 +1,1 @@
-step.7: In measured data, noise is added. :: sounds 1.3: ->ɹ
+diff.2: For n states, the forward difference needs n plus one calls of the function, the central difference two n. :: sounds 3.0: ->d* l>-
