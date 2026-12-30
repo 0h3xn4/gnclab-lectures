@@ -1,4 +1,5 @@
 [
+ {"id": "m00", "title": "Introduction", "lessons": 1},
  {"id": "m01", "title": "Attitude representations and kinematics", "lessons": 4},
  {"id": "m02", "title": "Rigid-body dynamics and numerics", "lessons": 4},
  {"id": "m03", "title": "Orbital mechanics I: the two-body problem", "lessons": 4},

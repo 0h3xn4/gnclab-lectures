@@ -12,10 +12,11 @@ export const fmt = (s) => {
 };
 export const mb = (b) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
 export const modNo = (id) => +String(id).slice(1, 3);        // "m03.L2" -> 3
-// The hardware videos (h01) belong to no module: they have their own short and long name.
-export const isModule = (id) => String(id)[0] === "m";
-export const groupTag = (id) => (isModule(id) ? `M${modNo(id)}` : "HW");
-export const groupName = (id, title = "") => (isModule(id) ? `Module ${modNo(id)}${title && `: ${title}`}` : title || "Hardware project");
+// The introduction (m00) and the hardware videos (h01) belong to no module: they have their own short and long name.
+const isIntro = (id) => String(id).startsWith("m00");
+export const isModule = (id) => String(id)[0] === "m" && !isIntro(id);
+export const groupTag = (id) => (isModule(id) ? `M${modNo(id)}` : isIntro(id) ? "Intro" : "HW");
+export const groupName = (id, title = "") => (isModule(id) ? `Module ${modNo(id)}${title && `: ${title}`}` : title || (isIntro(id) ? "Introduction" : "Hardware project"));
 
 // el("div", {class: "x", onclick: f}, child, [children], "text")
 export function el(tag, attrs = {}, ...kids) {
