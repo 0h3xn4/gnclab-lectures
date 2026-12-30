@@ -1,15 +1,4 @@
-open.2: Such a method is needed wherever a filter can't start alone. :: sounds 3.0: ɪ>y l>t t>ð
-open.4: We assume the attitude matrix, the quaternion, least squares and the covariance matrix. :: sounds 3.8: s>- i>-
-pairs.1: The input is a set of vector pairs. :: hiccup at 1.52s (60 ms)
-pairs.4: A count shows what is necessary. :: sounds 1.6: ->ɛ
-wahba.2: The criterion is a least squares sum. :: sounds 2.3: ɛ>-
-wahba.7: An ordinary least squares solution for the nine elements would ignore the orthogonality and wouldn't be a rotation. :: sounds 4.7: z>- ->ɑ θ>s
-dav.6: For a continuous output, the sign that is closer to the previous quaternion is selected. :: hiccup at 4.99s (80 ms)
-dav.7: At ten degrees the difference is only three tenths of a percent. :: sounds 2.0: θ>-*
-dav.8: The optimal quaternion is the normalised eigenvector of K for the largest eigenvalue. :: sounds 4.0: w>oʊ i>- ->ɑ
 impl.5: The returned quaternion, however, is the conjugate of ours. :: sounds 2.9: i>j eɪ>ɪ
 impl.6: For a star tracker with an error of two arcseconds, the weight in inverse square radians is about ten billion. :: sounds 4.5: ->ɑ ɛ>- i>-
-cov.4: A simulation with forty thousand random measurements gives the same values within one percent. :: the first word is only a tick
-cov.7: Nine stars in a field of view of twelve degrees, each with an error of two arcseconds, give seven tenths of an arcsecond perpendicular to the boresight and about eight arcseconds around it. :: sounds 2.4: θ>-*
-ver.1: Wahba's criterion also supplies a test of the data. :: sounds 2.0: 
-ver.8: Twice the minimum of Wahba's criterion is a chi-square test for the data. :: sounds 4.3: ɛ>- ->ɑ
+cov.7: Nine stars in a field of view of twelve degrees, each with an error of two arcseconds, give seven tenths of an arcsecond perpendicular to the boresight and about eight arcseconds around it. :: sounds 4.3: ð>f θ>-* ->ə
+ver.8: Twice the minimum of Wahba's criterion is a chi-square test for the data. :: sounds 4.6: ɛ>- ->ɑ
