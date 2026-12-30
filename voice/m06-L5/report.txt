@@ -1,4 +1,1 @@
-points.4: Usually the Cholesky factor is selected, because it is a triangular matrix and quick to calculate. :: hiccup at 2.63s (80 ms)
-points.4: The figure shows both for the same covariance. :: sounds 2.3: j>- ->ɑ
-weights.3: It is alpha squared times the sum of n and kappa, minus n. :: the first word is only a tick
-weights.3: The common settings in the report of Vedvik and Karlgaard all use a kappa of zero. :: sounds 4.4: l>ɹ ->ɚ
+
