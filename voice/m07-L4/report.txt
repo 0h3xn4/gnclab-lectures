@@ -1,16 +1,4 @@
-open.4: We assume that you know quaternions from module one, the equations of a rigid body from module two, and the damping ratio of a second-order system. :: sounds 5.6: i>- l>- ->ə ->ə ɪ>-
-error.3: The error quaternion is the actual quaternion multiplied by the inverse of the desired quaternion. :: hiccup at 2.48s (70 ms)
-error.3: The error quaternion is the actual quaternion multiplied by the inverse of the desired quaternion. :: sounds 6.4: i>- l>- w>- i>-
-error.5: This is the reason why the quaternion is preferred for control over Euler angles. :: hiccup at 2.68s (60 ms)
-law.5: A turn of ten degrees about the diagonal of the body axes ends below zero point one degrees after one hundred and twenty-seven seconds. :: sounds 3.1: aʊ>ə s>z*
-law.8: The controller combines the vector part of the error quaternion with the rate. :: sounds 2.7: 
-unwind.1: A quaternion and the same quaternion with the opposite sign describe the same attitude. :: sounds 3.5: i>j i>j
-unwind.1: For a mathematical description this is harmless. :: sounds 2.0: ->ɑ
-unwind.4: With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. :: sounds 4.3: w>ɹ i>- ɪ>ɚ
-unwind.5: A star tracker or an attitude filter can change the sign of its output from one measurement to the next, and both outputs are correct. :: the first word is only a tick
-hyst.2: We simulate a satellite with coarse sensors and a noise of about one degree. :: sounds 2.6: j>- ->ɹ
-hyst.3: For a very small noise this effect is rare, but the theory is strict. :: sounds 2.8: ->ɑ
-hyst.6: In our simulation with a width of zero point one, no change occurs, and the satellite starts the turn immediately. :: sounds 5.0: j>- u>ɪ ->ɹ
-hyst.7: With a width of zero point one, it can turn up to one hundred and ninety-one degrees instead of one hundred and sixty-nine. :: sounds 6.2: ɪ>- n>- æ>- n>-
-hyst.9: A sign without memory can chatter near one hundred and eighty degrees. :: sounds 2.7: æ>- n>-
-recap.2: The sign of the scalar part prevents unwinding, and a memory with hysteresis prevents chattering close to one hundred and eighty degrees. :: sounds 5.5: ->ð w>- n>- ɪ>-
+law.1: The first is proportional to the vector part of the error quaternion and turns the spacecraft back. :: hiccup at 2.22s (50 ms)
+law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.04s (60 ms)
+law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.60s (60 ms)
+law.8: The controller combines the vector part of the error quaternion with the rate. :: sounds 2.9: i>j
