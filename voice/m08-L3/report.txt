@@ -1,9 +1,5 @@
-gib.2: For real sensor data, Vallado reports angles up to three degrees. :: sounds 3.3: v>ð oʊ>-
+gib.2: For real sensor data, Vallado reports angles up to three degrees. :: hiccup at 3.31s (50 ms)
+gib.2: For real sensor data, Vallado reports angles up to three degrees. :: sounds 3.7: l>- ɑ>ɚ oʊ>ə
 gib.3: The method uses three auxiliary vectors. :: sounds 3.0: θ>t i>-
-hg.8: It works well for small angles, where the Gibbs method fails, and it becomes inaccurate for large ones. :: sounds 4.0: l>oʊ ɛ>- u>-
-sel.1: Above five degrees, Gibbs is superior. :: sounds 1.7: ɪ>-
-sel.1: The exact point between these values depends on the errors of the data, and in the lesson you determine it for a radar. :: sounds 4.6: ->ɹ ->ɑ ->ɹ ->ə
-sel.2: For one minute, Gibbs has an error of six metres per second, and Herrick-Gibbs of zero point four. :: sounds 3.9: b>p ->p
-sel.2: In both cases, the wrong choice increases the error by more than a factor of ten. :: hiccup at 4.31s (70 ms)
-sel.3: The real Earth is flattened, but both methods assume a point mass. :: hiccup at 1.80s (70 ms)
-gau.1: Gauss developed the method for the minor planet Ceres. :: sounds 3.0: ð>- ->ɑ
+gau.1: Gauss developed the method for the minor planet Ceres. :: sounds 3.0: ->ɑ i>-
+iter.4: For a satellite in an inclined geosynchronous orbit, we found three positive roots, at about twenty-four thousand five hundred, forty-one thousand eight hundred and forty-five thousand nine hundred kilometres. :: sounds 7.4: ->ɑ k>p θ>t ɪ>-
