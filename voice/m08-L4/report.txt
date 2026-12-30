@@ -1,0 +1,17 @@
+open.4: We assume that you know linear least squares and the consistency test from module five, the state transition matrix of a linear system from module seven, and the initial orbit from the last lecture. :: sounds 8.1: j>- ɪ>- ɛ>- ->j ɪ>j l>-
+task.3: A Kalman filter, as in module five, processes them one after the other and updates the state each time. :: sounds 5.6: eɪ>ə l>-* ->d dʒ>j
+task.3: A Kalman filter, as in module five, processes them one after the other and updates the state each time. :: the first word is only a tick
+task.3: Batch methods are common on the ground, where the data arrive in passes. :: sounds 2.9: ɛ>- ->ɚ
+task.7: In our example, one hundred and twelve measurements determine six unknowns. :: sounds 3.7: aʊ>ə æ>- n>-
+meas.6: Each measurement has a noise level. :: sounds 1.6: ɔɪ>oʊ
+meas.6: In our simulation, the standard deviation is ten metres for the range and two centimetres per second for the range rate. :: sounds 4.9: ɚ>- j>- ->ɑ ->ɑ
+stm.4: For an initial deviation of ten kilometres it is already nine hundred metres, and for one hundred kilometres it is ninety kilometres. :: hiccup at 8.07s (50 ms)
+var.1: For an orbit, A changes with time. :: sounds 1.3: ->ɑ
+norm.6: An orthogonal decomposition of H avoids the square. :: sounds 3.1: θ>s ->ɹ
+iter.2: Vallado recommends this test because the corrections rarely become exactly zero. :: sounds 3.5: ɑ>æ g>k
+iter.6: Until the third pass after thirteen hours, the error of our initial estimate has grown to about one thousand kilometres. :: sounds 4.5: l>- æ>ɑ
+cov.2: In our example, the total position uncertainty is one hundred and fifty-two metres after two passes. :: hiccup at 4.10s (80 ms)
+real.3: We repeat the fit with new noise and calculate the normalised estimation error squared each time, as in module five. :: sounds 6.0: ->ɹ æ>ɑ j>- u>j l>oʊ
+real.5: The deceleration is sixty-five billionths of a metre per second squared, which is less than the static atmosphere model of module four gives at this altitude. :: sounds 6.5: i>-* ->ð ɛ>- ɪ>-
+real.6: The covariance is too small by a factor of more than one hundred. :: hiccup at 2.55s (80 ms)
+real.6: The covariance is too small by a factor of more than one hundred. :: sounds 2.3: i>-
