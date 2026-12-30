@@ -1,13 +1,2 @@
-frames.2: The third axis has consequences for the signs. :: sounds 2.9: ə>ɛ ->ɑ
 frames.3: Rotations about these axes are called roll, pitch and yaw. :: sounds 2.0: ɑ>æ*
 frames.4: They're the reference for every sign check in this module. :: sounds 1.9: ɚ>-
-frames.7: The world frame has the axes north, east and down. :: sounds 2.0: ɚ>ɑ
-state.4: There are three for the position, three for the velocity, four for the quaternion and three for the angular velocity. :: sounds 6.2: ->ɑ ->ɑ ->ɑ ->ɑ
-trans.6: An error at this point is hard to see. :: sounds 1.3: ->ɹ
-rot.5: The attitude follows from the kinematic equation of the quaternion. :: hiccup at 3.14s (30 ms)
-couple.2: There's no actuator for a horizontal force. :: sounds 1.6: ->ɑ
-couple.2: For a horizontal acceleration, the vehicle must first rotate. :: sounds 2.6: ->ɑ ə>ɛ
-rotor.2: Rotors three and four turn clockwise. :: sounds 1.6: θ>-
-integ.6: A step of four milliseconds is a suitable choice for this module. :: sounds 3.6: ɪ>ɚ ->ɹ l>-
-integ.6: A step of four milliseconds is a suitable choice for this module. :: the first word is only a tick
-verif.10: The second error would make the yaw control unstable. :: sounds 2.0: ->ɹ*
