@@ -1,0 +1,19 @@
+open.5: The first two treat nonlinear models and their linearisation. :: sounds 2.3: ə>aɪ
+model.6: This gives four equilibria, at zero, ninety, one hundred and eighty and two hundred and seventy degrees. :: sounds 5.4: i>oʊ w>- n>- ɪ>ɚ
+lin.1: For the linearisation we introduce deviations. :: sounds 2.9: ->ɑ ə>aɪ
+lin.1: Near the equilibrium both are small. :: sounds 2.3: i>-
+lin.1: All linear models in this module calculate with such deviations, not with the absolute values. :: sounds 4.6: ->ð ɪ>- u>- l>oʊ
+lin.7: Above twenty-two micronewton metres, the nonlinear model has no equilibrium near the vertical. :: sounds 4.3: ə>aʊ oʊ>ə ->j
+lin.7: The linear model gives no warning. :: sounds 1.3: ɪ>-
+lin.10: The linear model contains the first derivatives of f and h at the equilibrium. :: sounds 3.1: i>- i>-
+lin.10: Each equilibrium has its own matrices. :: sounds 1.6: 
+diff.1: The simulation with aerodynamics, flexible parts and tables exists as a program, and the matrices are calculated from it with finite differences. :: hiccup at 7.94s (70 ms)
+diff.3: The first error is the truncation error, because the higher terms of the Taylor series are neglected. :: hiccup at 6.43s (60 ms)
+stab.2: For a real matrix, complex eigenvalues always occur in conjugate pairs, so that the sum is a real oscillation. :: sounds 5.1: ->ɑ eɪ>ɪ u>ɪ
+stab.6: What does this mean for the nonlinear system? :: sounds 1.9: ->ɑ
+tf.5: For the rate it is zero, because the satellite stops at its new equilibrium. :: sounds 2.9: ->ɑ
+step.1: Requirements for a control loop are often written for the step response. :: hiccup at 2.81s (70 ms)
+step.1: Requirements for a control loop are often written for the step response. :: sounds 5.0: ->ɑ ->t ->ə ->ɑ
+step.7: In measured data, noise is added. :: sounds 1.3: ->ɹ
+second.7: In our attitude control loop, the dominant pair has a real part of minus zero point zero six. :: the first word is only a tick
+recap.1: A nonlinear model is linearised about an equilibrium. :: sounds 2.8: i>-
