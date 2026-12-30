@@ -1,0 +1,31 @@
+open.4: You write the weighted sums of the transform as formulas, and you derive the variance that the method gives for the square of a random variable. :: sounds 5.3: i>- ->ɑ ->ə
+idea.5: No derivatives are necessary. :: sounds 1.3: ->ɛ
+idea.6: The assumption of the Kalman filter remains, however. :: sounds 2.0: ɑ>æ*
+idea.6: It doesn't turn the Kalman filter into an exact solution of the nonlinear problem. :: sounds 2.7: l>-*
+idea.7: Derivatives aren't necessary. :: sounds 1.9: ->ɛ
+points.4: Usually the Cholesky factor is selected, because it is a triangular matrix and quick to calculate. :: hiccup at 2.63s (80 ms)
+points.4: The figure shows both for the same covariance. :: sounds 2.3: j>- ->ɑ
+weights.1: Each point has a weight for the mean and a weight for the covariance. :: sounds 2.9: ->ɑ ->ɑ
+weights.1: For the covariance, a correction with the parameters alpha and beta is added. :: sounds 3.3: ->ɑ æ>aɪ
+weights.2: The weights for the mean have the sum one. :: sounds 1.3: ->ɑ
+weights.3: It is alpha squared times the sum of n and kappa, minus n. :: the first word is only a tick
+weights.3: The common settings in the report of Vedvik and Karlgaard all use a kappa of zero. :: sounds 4.0: ɛ>i l>-
+weights.4: One of these settings uses an alpha of one thousandth. :: hiccup at 2.70s (60 ms)
+weights.4: One of these settings uses an alpha of one thousandth. :: sounds 3.0: θ>t d>-*
+weights.5: This has consequences for the arithmetic. :: sounds 2.6: ə>ɛ ɚ>ɑ
+weights.5: We calculate the expected distance of the asteroid with single precision numbers. :: sounds 3.2: j>- ->ɹ
+weights.5: With double precision, the error is less than a millionth of a metre. :: sounds 2.3: i>-*
+weights.7: In your derivation you calculate the variance of a squared variable, and you find out how it depends on alpha, beta and kappa. :: hiccup at 2.78s (50 ms)
+weights.7: In your derivation you calculate the variance of a squared variable, and you find out how it depends on alpha, beta and kappa. :: sounds 5.5: ɪ>- ə>eɪ d>dʒ
+weights.8: It is three and a half for an alpha of one, four point nine for one half, and seven point eight for one thousandth. :: sounds 5.3: æ>ɪ ->ɑ ->ɚ d>-*
+trans.3: It has one row per state and one column per output. :: the first word is only a tick
+exact.1: For a linear function, the result is exact. :: sounds 2.0: ->ɑ
+exact.1: In this case, the method agrees with the linear Kalman filter up to rounding errors. :: sounds 3.0: l>-*
+exact.2: For a nonlinear function, we compare the Taylor series of the mean. :: sounds 2.3: ɪ>-
+exact.5: For a skewed distribution, this is incorrect. :: sounds 1.7: ->ɑ
+filter.3: This is necessary because the old points don't contain the process noise. :: sounds 2.6: ->ɛ oʊ>u
+filter.6: For a linear measurement, all equations give the result of the linear Kalman filter. :: hiccup at 3.52s (50 ms)
+filter.6: For a linear measurement, all equations give the result of the linear Kalman filter. :: hiccup at 5.07s (60 ms)
+filter.6: For a linear measurement, all equations give the result of the linear Kalman filter. :: sounds 3.9: ->ɑ ɪ>j ->z
+comp.7: With good initial values, both agreed to one microradian. :: sounds 2.4: oʊ>-
+impl.4: Quaternions can't be averaged directly either. :: sounds 2.0: k>- ɪ>-
