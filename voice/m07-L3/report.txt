@@ -1,4 +1,3 @@
 open.4: We assume that you know eigenvalues, the stability margins of the last lecture, and the idea of the Kalman filter. :: sounds 4.6: ->j j>- l>-*
-reach.1: Åström and Murray use the word reachable for this property. :: sounds 3.3: ->ɑ eɪ>i
 obs.8: The Kalman filter has the same structure as this observer. :: sounds 2.3: l>-*
 obs.8: The difference is the method for the gain. :: sounds 1.3: ->ɑ
