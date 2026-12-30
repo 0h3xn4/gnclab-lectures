@@ -13,14 +13,14 @@ jobs:
       fail-fast: false
       max-parallel: 17
       matrix:
-        lecture: ["m10/L1_sixdof_model"]
+        lecture: ["m10/L2_closed_loop_sil"]
     name: ${{ matrix.lecture }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
           repository: 0h3xn4/adcs-academy
-          ref: claude/professional-lectures-1798603371
+          ref: claude/professional-lectures-1798623978
           path: course
           sparse-checkout: |
             /*
@@ -42,4 +42,4 @@ jobs:
           source lectures/build/render.env
           set -o pipefail
           python lectures/pipeline/preview.py "lectures/${{ matrix.lecture }}.py" ../out 2>&1 | tail -n 60 | sed 's/^/PV /'
-# run 1798622666
+# run 1798625623
