@@ -1,6 +1,5 @@
-open.4: We assume white noise, its spectral density and the random walk from module five. :: sounds 5.3: ->j ->ɹ ->d dʒ>j ->ə
-open.5: Then follow the noise densities, the discrete simulation and the Allan variance. :: sounds 3.3: ->ɹ ɛ>ɑ i>-
-gyro.3: The noise is denoted by eta v. :: sounds 1.3: i>eɪ
-opt.1: A coarse Sun sensor consists of photocells. :: the first word is only a tick
-opt.4: Perpendicular to the boresight, the random error is seven tenths of an arcsecond. :: sounds 2.4: θ>-*
+dens.5: We assume a residual error of three tenths of a degree per hour for the micromechanical gyro. :: sounds 6.9: ->j θ>-* ->ɑ ->ə oʊ>l
+allan.1: The Allan variance separates the processes by their time scale. :: sounds 2.7: ->t ɑ>oʊ
+opt.3: The software identifies the stars and calculates the complete attitude, usually as a quaternion. :: sounds 4.0: ɛ>- j>- i>-
 opt.6: In our example, the combined random error is at most seven tenths of an arcsecond about every axis. :: sounds 2.3: θ>-*
+bud.1: We return to the failure of the star tracker. :: sounds 1.6: ɪ>j
