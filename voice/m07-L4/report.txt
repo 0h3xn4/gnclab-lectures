@@ -1,4 +1,1 @@
-law.1: The first is proportional to the vector part of the error quaternion and turns the spacecraft back. :: hiccup at 2.22s (50 ms)
-law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.04s (60 ms)
-law.8: The controller combines the vector part of the error quaternion with the rate. :: hiccup at 2.60s (60 ms)
-law.8: The controller combines the vector part of the error quaternion with the rate. :: sounds 2.9: i>j
+unwind.4: With a negative scalar part, the error quaternion corresponds to three hundred and fifty degrees. :: sounds 4.3: w>ɹ i>- ɪ>ɚ
