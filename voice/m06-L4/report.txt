@@ -1,0 +1,36 @@
+open.4: We assume the extended Kalman filter, the gyro model and the quaternion product. :: sounds 4.6: l>-* oʊ>ə w>-
+state.1: In the update, a Kalman filter adds a correction to the state. :: sounds 3.0: eɪ>ə l>-*
+state.2: A quaternion must have the length one, and the sum generally violates this condition. :: sounds 3.6: eɪ>ə ->h ->k
+state.2: A correction of length one tenth, perpendicular to the quaternion, gives a length of one point zero zero five. :: sounds 5.3: ->k i>- ->ɹ
+state.3: The Kalman filter is based on an estimate without bias, so the mean of the estimated quaternions should be the true one. :: sounds 2.3: l>-*
+state.3: An unbiased estimate therefore can't have the length one, except when it has no error. :: hiccup at 2.48s (70 ms)
+state.3: An unbiased estimate therefore can't have the length one, except when it has no error. :: sounds 3.3: ->h ->k
+state.4: For a tenth of a degree, the ratio is more than nine hundred. :: sounds 2.6: ->ɑ ɪ>j
+mult.1: The true quaternion is the product of the error quaternion and the estimate. :: sounds 3.1: i>j ɹ>oʊ
+mult.3: The order of the product defines the axes of the error. :: hiccup at 1.41s (60 ms)
+mult.4: They can be compared directly with a requirement for the pointing knowledge, without any conversion. :: sounds 3.9: ɚ>- ->ɑ ->ɹ
+prop.4: The length of the quaternion is preserved, apart from rounding errors. :: sounds 2.6: ->k ->ɛ
+prop.5: We differentiate the product and use the kinematic equation for the true and for the estimated quaternion. :: sounds 4.9: ɪ>- ɚ>- ->ɑ i>-
+prop.6: It is minus the bias error minus the white noise eta v. :: sounds 2.3: ->ɹ i>eɪ
+prop.7: The expected values of noise and bias error are zero. :: sounds 2.3: ->ɹ
+cov.2: At half a degree per second and a step of one second, the neglected part is less than one ten-thousandth. :: sounds 2.3: d>-*
+meas.4: A star tracker supplies a quaternion. :: hiccup at 1.94s (60 ms)
+meas.4: Twice its vector part divided by its scalar part is the innovation, and it directly contains the three error angles. :: hiccup at 5.15s (80 ms)
+meas.4: Twice its vector part divided by its scalar part is the innovation, and it directly contains the three error angles. :: hiccup at 6.14s (50 ms)
+meas.5: The covariance of the star tracker belongs to its own axes. :: hiccup at 1.37s (60 ms)
+meas.5: In the example, it has seven tenths of an arcsecond perpendicular to the boresight and eight arcseconds around it. :: sounds 2.6: θ>-*
+meas.6: The gain is calculated as in every Kalman filter, from the covariance, the sensitivity matrix and the measurement noise. :: sounds 5.7: l>- l>-* ->ɹ
+meas.6: The covariance is updated in the Joseph form of lecture six point one. :: hiccup at 1.39s (80 ms)
+reset.1: The reset moves the correction into the quaternion and into the bias, and sets the error state to zero. :: sounds 3.7: ɛ>-*
+reset.2: For the attitude, half of the error vector and the number one form a quaternion. :: sounds 4.0: ->ɑ eɪ>ə i>-
+reset.3: After that, the error state is zero again, and the first order formulas are valid for the next step. :: sounds 3.9: u>- ->ɑ
+res.2: With the Sun sensor and the magnetometer, the total error decreases from two point four degrees to six tenths after one minute, and to two tenths after ten minutes. :: sounds 5.3: ->ɹ θ>-* θ>-*
+res.6: With the fibre optic gyro, the error remains at zero point zero zero five degrees. :: sounds 6.9: ->ə oʊ>l z>- i>- oʊ>-
+res.8: According to the textbook, the unscented Kalman filter is more robust against errors of the initial state. :: sounds 2.0: oʊ>ə z>s*
+res.9: During a failure, only the quality of the gyro counts. :: sounds 2.3: ɪ>- oʊ>ə
+cons.3: The normalised innovation is about five hundred and fifty instead of three, so the error is obvious. :: hiccup at 4.13s (80 ms)
+cons.3: The normalised innovation is about five hundred and fifty instead of three, so the error is obvious. :: sounds 5.4: n>- ɛ>-* b>- i>j
+cons.8: A limit for the innovation needs a procedure for the case that it rejects everything. :: sounds 2.9: ->ɑ ->ɑ
+recap.1: The error state has three components for the attitude and three for the gyro bias. :: sounds 3.2: ->ɑ ->ɑ
+recap.3: The innovations must be monitored continuously, but they don't detect every error. :: sounds 2.8: ɛ>ɪ*
+recap.4: It replaces the linearisation by a set of selected points and needs no derivatives. :: hiccup at 2.99s (30 ms)
