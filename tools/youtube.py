@@ -56,6 +56,7 @@ LABS = {                                                       # drone part: mod
     7: (7, "tune the attitude control on a test stand", "blob/main/labs/m07_attitude_test_stand.md"),
     8: (9, "control the altitude and land", "blob/main/labs/m09_guided_landing.md"),
     9: (10, "take off, hover and land autonomously", "blob/main/labs/m10_autonomous_hover.md")}
+INTRO = "m00.L1"                                               # the short introduction to the whole course, before lecture 1.1
 AUDIENCE = ("It is intended for engineers and software developers in the space industry and for master's and postgraduate students in "
             "aerospace engineering.")
 SHORT_DISCLAIMER = "For learning only, no warranty. Not checked or endorsed by the authors and organisations named as sources."
@@ -79,14 +80,17 @@ def catalogue() -> dict[str, dict]:
 
 
 def number(lid: str) -> str:
-    """m01.L2 -> 1.2, h01.L3 -> Drone 3"""
+    """m01.L2 -> 1.2, h01.L3 -> Drone 3; the introduction has no number"""
+    if lid == INTRO:
+        return "Introduction"
     mod, les = lid.split(".L")
     return f"Drone {les}" if mod[0] == "h" else f"{int(mod[1:])}.{les}"
 
 
 def video_title(lid: str, title: str) -> str:
-    n = number(lid)
-    tail = f"ADCS Academy Drone Series, Part {lid.split('.L')[1]}" if lid[0] == "h" else f"Spacecraft ADCS & GNC Course {n}"
+    course = "Spacecraft ADCS & GNC Course"
+    tail = (course if lid == INTRO else f"ADCS Academy Drone Series, Part {lid.split('.L')[1]}" if lid[0] == "h" else
+            f"{course} {number(lid)}")
     return f"{title} | {tail}"
 
 
@@ -153,6 +157,11 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
                  + (f", some C and the lessons up to Module {lab}." if lab else " and some C."))
         practise = f"Written instructions for this part:\n{COURSE}/{link}"
         last = "This is the last part of the series. The lectures of the course on this channel cover the theory behind it."
+    elif lid == INTRO:
+        place = (f"This is the introduction to the course, before the first lecture. {AUDIENCE} The course assumes linear algebra, "
+                 "calculus, basic mechanics and Python, but no experience with spacecraft.")
+        practise = f"Start of the course, with the apps for Windows, Linux and Android:\n{COURSE}"
+        last = ""                                               # never used: the lectures follow
     else:
         place = (f"This is lecture {n} of {mod['lessons']} in Module {int(folder[1:])}, \"{mod['title']}\", of a free course on spacecraft "
                  f"attitude control and GNC. The module covers {GOALS[folder]}. {AUDIENCE} It assumes linear algebra, calculus, basic "
@@ -184,7 +193,8 @@ def description(lid: str, meta: dict, text: dict, following: str | None) -> str:
         "How this video was made\nThe narrator is an AI voice, modelled on the author's own voice with the author's consent. "
         "Scripts and animations were made with the help of AI and checked against the sources. The pictures are drawn by our own code. "
         "Tools: Manim, LaTeX, FFmpeg, the font Inter, Chatterbox Turbo (Resemble AI), DeepFilterNet."
-        + ("" if folder == "h01" else " Map outlines, where shown: Natural Earth."),
+        + ("" if folder == "h01" else " Map outlines, where shown: Natural Earth.")
+        + (" The screenshots show the apps and the textbook of ADCS Academy." if lid == INTRO else ""),
         "Licence\nYou may share this video unchanged, with credit to ADCS Academy, and not for money (CC BY-NC-ND 4.0). "
         "The course code has the MIT licence.",
         f"Questions and corrections are welcome in the comments or here:\n{COURSE}/issues",
