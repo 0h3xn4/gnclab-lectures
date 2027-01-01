@@ -215,6 +215,9 @@ class CourseBundleTest(unittest.TestCase):
 
     def test_recall_says_its_text_once(self):
         """The recall card says what the paragraph above its cell says."""
+        import importlib.util
+        if not importlib.util.find_spec("adcs_academy"):
+            self.skipTest("needs the course; the apk workflow runs it")
         class L:
             id = "m02.L1"
         md = ("# M02 \u00b7 L1 \u2014 T\n\n## Read\n\n**Recall first.** Two questions\nfrom before.\n\n"
