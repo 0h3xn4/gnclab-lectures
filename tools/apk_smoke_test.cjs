@@ -80,6 +80,12 @@ async function connect() {
   if (!(lessonCheck.formulas > 10)) fail("lesson maths not rendered");
   if (lessonCheck.broken) fail("lesson figures do not load");
   shot("2-lesson");
+  // Parts that scroll sideways take the keyboard focus (WCAG 2.1.1, course validation VAL-06).
+  const wide = await run(`const w = [...document.querySelectorAll("#view pre, #view table, #view .katex-display")]
+    .filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.querySelector("a, button, input, select"));
+    return { wide: w.length, noFocus: w.filter((e) => e.tabIndex < 0).length };`);
+  console.log("wide parts:", JSON.stringify(wide));
+  if (wide.noFocus) fail(`${wide.noFocus} wide parts cannot take the keyboard focus`);
 
   // Place in the lesson (UX audit AUX-10): saved while scrolling, the same place after a
   // restart, and a recap with "Continue there" on a normal visit.
