@@ -123,7 +123,7 @@ base64-encoded); the build then signs with that key.
 ## Local test
 
 ```bash
-pip install markdown && python3 -m unittest discover -s tests -v
+pip install markdown-it-py && python3 -m unittest discover -s tests -v
 npm ci --prefix tools/katex
 # with the course repository checked out and installed (pip install -e <course>):
 tools/assemble_site.sh <folder with mNN-LN.* files> _site <course repo>

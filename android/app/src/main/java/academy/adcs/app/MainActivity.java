@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -21,10 +22,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -50,7 +54,8 @@ public class MainActivity extends Activity {
     static final String START = "https://" + HOST + "/index.html";
     static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)");
     static final int SAVE_FILE = 1, OPEN_FILE = 2;
-    private String pendingSave;
+    private static String restartAt;    // the page to open after its process stopped (onRenderProcessGone)
+    private static long stoppedAt;
 
     private WebView web;
     private FrameLayout root;
@@ -95,6 +100,23 @@ public class MainActivity extends Activity {
             public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
                 updateBack();                    // the page's history changed (screens, figure, exam)
             }
+
+            // Android can stop the process that draws the page (little memory: Python in the page needs
+            // a lot). Without this the whole app would crash. Start the page again on the same
+            // screen: progress, code and a running exam are saved after each step.
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                Log.w("adcs-academy", "the page process stopped; starting it again");
+                // stopped twice within 20 s: this screen may be the cause, so open the start screen
+                long now = android.os.SystemClock.elapsedRealtime();
+                restartAt = view.getUrl() == null || (stoppedAt > 0 && now - stoppedAt < 20000) ? START : view.getUrl();
+                stoppedAt = now;
+                if (fullView != null) { root.removeView(fullView); fullView = null; fullCallback = null; setSystemBars(true); }
+                root.removeView(view);
+                view.destroy();
+                recreate();
+                return true;
+            }
         });
         chrome = new WebChromeClient() {
             @Override
@@ -138,8 +160,8 @@ public class MainActivity extends Activity {
         }
         applyScheme();
 
-        if (state != null) web.restoreState(state);
-        else web.loadUrl(START);
+        if (restartAt != null) { web.loadUrl(restartAt); restartAt = null; }
+        else if (state == null || web.restoreState(state) == null) web.loadUrl(START);
         updateBack();
     }
 
@@ -257,7 +279,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void save(String name, String text) {
             runOnUiThread(() -> {
-                pendingSave = text;
+                // in a file: Android may stop the app while the file picker is open
+                try (OutputStream out = new FileOutputStream(pendingSave())) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
+                catch (IOException e) { reply("save", false, "no free storage"); return; }
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("application/json");
@@ -279,10 +303,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    private File pendingSave() { return new File(getCacheDir(), "progress-to-save.json"); }
+
     private void reply(String kind, boolean ok, String text) {
-        String js = "window.academyFileResult && window.academyFileResult(" + org.json.JSONObject.quote(kind) + ","
-            + ok + "," + org.json.JSONObject.quote(text == null ? "" : text) + ")";
-        web.post(() -> web.evaluateJavascript(js, null));
+        String js = "window.academyFileResult ? (window.academyFileResult(" + org.json.JSONObject.quote(kind) + ","
+            + ok + "," + org.json.JSONObject.quote(text == null ? "" : text) + "), true) : false";
+        boolean cancelled = !ok && "cancelled".equals(text);
+        // The page does not wait for an answer if Android stopped the app behind the file picker:
+        // the learner must still learn whether the file was saved.
+        web.post(() -> web.evaluateJavascript(js, (got) -> {
+            if ("true".equals(got) || cancelled) return;
+            Toast.makeText(this, kind.equals("save") ? (ok ? "Progress saved." : "Your progress was not saved. Try again.")
+                : "Nothing was loaded. Open the file again.", Toast.LENGTH_LONG).show();
+        }));
     }
 
     @Override
@@ -293,18 +326,24 @@ public class MainActivity extends Activity {
         // The file is read or written on a background thread (up to 20 MB; UX audit AUX-22);
         // reply() hands the result to the page on the UI thread.
         if (request == SAVE_FILE) {
-            String text = pendingSave;
-            pendingSave = null;
-            if (uri == null || text == null) { reply("save", false, "cancelled"); return; }
+            File text = pendingSave();
+            if (uri == null) { text.delete(); reply("save", false, "cancelled"); return; }
             new Thread(() -> {
-                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-                    out.write(text.getBytes(StandardCharsets.UTF_8));
-                    reply("save", true, "");
-                } catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
+                try { copy(text, uri); reply("save", true, ""); }
+                catch (IOException | RuntimeException e) { reply("save", false, String.valueOf(e.getMessage())); }
+                finally { text.delete(); }
             }, "adcs-academy-save").start();
         } else if (request == OPEN_FILE) {
             if (uri == null) { reply("open", false, "cancelled"); return; }
             new Thread(() -> readFile(uri), "adcs-academy-open").start();
+        }
+    }
+
+    private void copy(File from, Uri to) throws IOException {
+        try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(to, "wt")) {
+            if (out == null) throw new IOException("the file cannot be written");
+            byte[] b = new byte[65536];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
         }
     }
 

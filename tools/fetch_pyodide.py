@@ -26,7 +26,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "pyodide" / "node_modules" / "pyodide"
-PACKAGES = ["numpy", "scipy", "sympy", "pytest", "matplotlib"]
+PACKAGES = ["numpy", "scipy", "sympy", "pytest", "matplotlib", "cvxpy-base"]     # cvxpy: M09 L3
 RUNTIME = ["pyodide.js", "pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip",
            "pyodide-lock.json", "package.json"]
 # Pure-Python wheels from PyPI that Pyodide does not ship (graders of M04 L4 and M07).

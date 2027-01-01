@@ -89,7 +89,10 @@ jobs:
           ref: ${{ needs.plan.outputs.course_ref }}
           path: course
           fetch-depth: 0     # tags, for the course version shown in the app
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v6     # python3.13 for tools/compile_wheels.py (Pyodide's version)
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-python@v6     # the default python from here on
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v5
@@ -97,9 +100,11 @@ jobs:
           node-version: 22
       - name: Install the course and the page tools
         run: |
-          pip install -e ./course -c course/constraints.txt "markdown==3.11.4"
+          pip install -e ./course -c course/constraints.txt "markdown-it-py==4.4.0"
           npm ci --prefix tools/katex --no-audit --no-fund
           npm ci --prefix tools/pyodide --no-audit --no-fund --ignore-scripts
+      - name: Tool tests with the course (the check workflow has no course)
+        run: python -m unittest discover -s tests
       - name: Put the app, the lectures and the course into the APK assets
         run: tools/assemble_site.sh android/app/src/main/assets/www course
       - uses: actions/setup-java@v5

@@ -10,16 +10,18 @@ let ready = null;
 
 async function init() {
   const t0 = Date.now();
-  // frac: share of the start time done (measured: Python 15 %, packages 27 %, course 58 %)
+  // frac: share of the start time done (measured: Python 32 %, packages 39 %, course 29 %)
   say("starting", "Starting Python (step 1 of 3)…", 0);
+  const course = fetch(new URL("course/python.zip", BASE)).then((r) => r.arrayBuffer());
+  course.catch(() => {});          // reported below, where it is used
   py = await loadPyodide({ indexURL: new URL("pyodide/", BASE).href });
-  say("starting", "Loading numpy, scipy and sympy (step 2 of 3)…", 0.15);
+  say("starting", "Loading numpy, scipy and sympy (step 2 of 3)…", 0.32);
   const want = ["numpy", "scipy", "sympy"];
   await py.loadPackage(want, { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
   const missing = want.filter((n) => !(n in py.loadedPackages));
   if (missing.length) throw new Error(`these Python packages are missing from the app: ${missing.join(", ")}`);
-  say("starting", "Loading the course (step 3 of 3)…", 0.42);
-  const zip = await (await fetch(new URL("course/python.zip", BASE))).arrayBuffer();
+  say("starting", "Loading the course (step 3 of 3)…", 0.71);
+  const zip = await course;
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide/course" });
   py.runPython(`
 import os, sys
@@ -29,7 +31,7 @@ os.environ["ADCS_ACADEMY_ROOT"] = "/home/pyodide/course"
 import academy_app
 `);
   extraIndex = await (await fetch(new URL("pyodide/extra/index.json", BASE))).json();
-  loadable = ["matplotlib", "pytest", ...Object.keys(extraIndex)];
+  loadable = ["matplotlib", "pytest", ...Object.keys(IN_PYODIDE), ...Object.keys(extraIndex)];
   py.globals.set("_loadable", JSON.stringify(loadable));
   py.runPython(`academy_app.LOADABLE = set(__import__("json").loads(_loadable))`);
   say("ready", `Python ready (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
@@ -37,6 +39,8 @@ import academy_app
 
 // Extra packages, loaded on first use: matplotlib (explorers), pytest (graders), and the pure
 // wheels in pyodide/extra/ (control, sgp4) that some graders need.
+// IN_PYODIDE: packages of Pyodide whose name is not the name that Python code imports.
+const IN_PYODIDE = { cvxpy: "cvxpy-base" };
 const NEEDS = { run_cell: ["matplotlib"], update_explorer: ["matplotlib"], run_grader: ["pytest"], run_own_cell: ["matplotlib"] };
 const loading = new Map();
 let extraIndex = null;
@@ -48,12 +52,13 @@ function need(name) {
       say("busy", `Loading ${name}…`);
       if (name === "control") await need("matplotlib");
       let target = name;
-      if (!["matplotlib", "pytest"].includes(name)) {
+      if (IN_PYODIDE[name]) target = IN_PYODIDE[name];
+      else if (!["matplotlib", "pytest"].includes(name)) {
         if (!extraIndex[name]) throw new Error(`${name} is not in this app`);
         target = new URL(`pyodide/${extraIndex[name]}`, BASE).href;
       }
       await py.loadPackage([target], { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
-      if (target === name && !(name in py.loadedPackages)) throw new Error(`${name} is missing from the app`);
+      if (!target.includes("/") && !(target in py.loadedPackages)) throw new Error(`${name} is missing from the app`);
       say("ready", "Python ready");
     })().catch((e) => { loading.delete(name); throw e; }));
   }

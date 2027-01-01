@@ -11,5 +11,7 @@ python3 tools/build_course.py "$COURSE" "$OUT"
 # Python in the app (drills, derivations, explorers): needs npm ci --prefix tools/pyodide.
 if [ -z "${NO_PYODIDE:-}" ]; then
   python3 tools/fetch_pyodide.py "$OUT/pyodide"
+  # compiled packages start faster; the same Python version as in Pyodide
+  python3.13 tools/compile_wheels.py "$OUT/pyodide"
 fi
 du -sh "$OUT"

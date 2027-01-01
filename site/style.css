@@ -97,6 +97,8 @@
   --shadow: 0 1px 2px rgb(16 24 40 / .08), 0 1px 3px rgb(16 24 40 / .06);
 }
 * { box-sizing: border-box; }
+/* hidden means hidden, also where a class sets display (.btn, .row, ...) */
+[hidden] { display: none !important; }
 /* scrollIntoView keeps things clear of the sticky header and the tab bar */
 html { scroll-padding: var(--sticky-top) 0 calc(var(--tabs-total) + var(--gap)); }
 html, body { margin: 0; background: var(--bg); color: var(--text);
@@ -126,9 +128,6 @@ pre code { background: none; padding: 0; font-size: inherit; }
 @media (max-height: 480px) { .bar { position: static; } }
 .bar .logo { width: 32px; height: 32px; flex: none; margin-right: .5rem; }
 #back:not([hidden]) + .logo { display: none; }   /* the back button takes its place */
-/* .icon-btn sets display, which would beat the hidden attribute: the five top screens
-   (one per tab) have no Back button. */
-.icon-btn[hidden] { display: none; }
 /* 48 x 48 dp tap target with a round state layer (M3 icon button) */
 .icon-btn { background: none; border: 0; border-radius: var(--radius-full); cursor: pointer; color: var(--text);
   min-width: var(--target); min-height: var(--target); padding: 0; margin-left: -.75rem; margin-right: .25rem;
@@ -137,7 +136,6 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .where { font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--on-tonal); background: var(--tonal);
   padding: .2rem .6rem; border-radius: var(--radius-full); margin-right: .5rem;
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.where[hidden] { display: none; }
 .recap .steps { margin: .5rem 0 .75rem; }
 
 /* ---------- navigation bar (compact) ---------- */
@@ -153,7 +151,6 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .tabs.compact a:not(.on) .ti { padding-inline: 12px; }   /* the narrow tabs keep their pill inside */
 .tabs.compact a:not(.on) .tl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-height: 480px) { .tabs a { flex-direction: row; gap: .4rem; min-height: 3rem; } }
-.tabs a[hidden] { display: none; }
 /* icons: inline SVG (the same on every phone), 24 dp as in M3; the selected one sits on a
    64 x 32 dp pill and turns filled */
 .tabs a .ti { width: 24px; height: 24px; padding: 4px 20px; box-sizing: content-box; border-radius: var(--radius-full); flex: none;
@@ -225,6 +222,7 @@ h2 { font-size: var(--fs-title); font-weight: 400; line-height: 1.75rem; margin:
 .card .t { font-size: var(--fs-title-m); font-weight: var(--fw-medium); line-height: 1.5rem; }
 .card .muted.small { line-height: 1.25rem; }
 .card .bar-prog { margin-top: .75rem; }
+.card .kicker { margin: 0; font-size: var(--fs-label); line-height: 1rem; }
 .card .row { align-items: center; gap: .75rem; }
 .card .row > .grow { min-width: 0; overflow-wrap: anywhere; }
 /* the next step: a primary container ("hero") card */
@@ -265,8 +263,10 @@ h2 { font-size: var(--fs-title); font-weight: 400; line-height: 1.75rem; margin:
 .lecture-card > * + * { margin-top: 0; }
 .lecture-card img { width: 112px; height: 63px; border-radius: var(--radius-s); object-fit: cover; flex: none; background: var(--field); }
 .lecture-card .info { flex: 1; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
-.tile { background: var(--card); border-radius: var(--radius-m); padding: .875rem 1rem; box-shadow: var(--shadow); }
+/* three in a row on a phone; two when the text is large */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .5rem; }
+.tile { background: var(--card); border-radius: var(--radius-m); padding: .75rem .875rem; box-shadow: var(--shadow); min-width: 0; }
+.tile .small { font-size: var(--fs-label); line-height: 1rem; }
 .tile .muted.small:last-child { margin-top: .125rem; }
 .big-n { font-size: 1.75rem; font-weight: 400; line-height: 2.25rem; font-variant-numeric: tabular-nums; }
 .big-n .muted { font-size: var(--fs-small); }
@@ -357,7 +357,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 #continue .lecture .bar-prog { background: var(--hero-line); }
 #summary { margin: 1.25rem 0 .75rem; font-size: var(--fs-small); }
 .video-wrap { background: var(--video); position: sticky; top: var(--sticky-top); z-index: 2; }
-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--video); }
+video { color-scheme: dark; display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--video); }
 /* Landscape phone: a full-width video is taller than the screen and its controls would sit
    under the tab bar. Fit it between the header and the tabs; it scrolls with the page. */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -401,7 +401,6 @@ input.answer { width: 100%; font-family: var(--mono); font-size: 1rem; flex: 1; 
 .small-btn { margin-top: .5rem; padding: .375rem 1rem; font-size: var(--fs-small); }
 /* busy line (busy.js): text, percent or time, Stop, and a bar */
 .busy { margin: .5rem 0; }
-.busy[hidden] { display: none; }
 .busy .row { min-height: var(--target); }
 .busy-bar { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 4px; border: 0; border-radius: var(--radius-full);
   background: var(--card-high); overflow: hidden; }
@@ -411,9 +410,11 @@ input.answer { width: 100%; font-family: var(--mono); font-size: 1rem; flex: 1; 
   animation: busy 1.4s linear infinite; }
 .busy-bar:indeterminate::-webkit-progress-bar { background: transparent; }
 @keyframes busy { from { background-position: 100% 0; } to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .busy-bar:indeterminate { animation: none; } .bar, .tabs a .ti, .module > summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .busy-bar:indeterminate { animation: none; } .bar, .tabs a .ti, summary::after { transition: none !important; } }
 
 /* ---------- code exercises ---------- */
+/* the extra keys stay on screen while the code does, not over the results below it */
+.editor-box { position: relative; }
 .code-editor { width: 100%; height: 58vh; min-height: 18rem; font: 13px/1.5 var(--mono);
   white-space: pre; overflow: auto; tab-size: 4; resize: vertical; border-radius: var(--radius-m); padding: .75rem; }
 .keys { display: flex; gap: var(--gap); overflow-x: auto; padding: .5rem 0; position: sticky; top: var(--sticky-top); background: var(--bg); z-index: 1; }
@@ -524,4 +525,20 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
 .goal-input { max-width: 8rem; }
 .btn.text { border-color: transparent; }
 details.why { margin-top: .75rem; }
-details.why summary { cursor: pointer; color: var(--accent); min-height: 48px; display: flex; align-items: center; }
+details.why summary { cursor: pointer; color: var(--accent); min-height: var(--target); display: flex; align-items: center; }
+/* parts that open: one arrow, the same as in the lecture list (display: flex drops the browser's) */
+:is(details.code, details.why, .last-box, .sources-box, .error-box details, details.worked-hidden) > summary { display: flex; align-items: center; gap: .25rem; min-height: var(--target); cursor: pointer; list-style: none; }
+:is(details.code, details.why, .last-box, .sources-box, .error-box details, details.worked-hidden) > summary::-webkit-details-marker { display: none; }
+:is(details.code, details.why, .last-box, .sources-box, .error-box details, details.worked-hidden) > summary::after { content: ""; flex: none; width: 1.25rem; height: 1.25rem; background: currentColor;
+  -webkit-mask: var(--i-expand) center / contain no-repeat; mask: var(--i-expand) center / contain no-repeat; transition: transform .2s; }
+:is(details.code, details.why, .last-box, .sources-box, .error-box details, details.worked-hidden)[open] > summary::after { transform: rotate(180deg); }
+/* Check yourself: room between the questions */
+.sec-check ol > li { margin-bottom: 1.5rem; }
+.sec-check ol > li:last-child { margin-bottom: .5rem; }
+/* weekly goal on the start page */
+.goal-line .bar-prog { margin-top: .375rem; }
+/* the phone did not save (app.js onFull) */
+.storage-full { position: fixed; z-index: 9; left: calc(1rem + var(--inset-l)); right: calc(1rem + var(--inset-r)); bottom: calc(var(--tabs-total) + .75rem);
+  max-width: 32rem; margin: 0 auto; display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: var(--radius-m);
+  background: var(--bad-bg); color: var(--on-bad-bg); font-size: var(--fs-small); box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+.storage-full .btn { color: inherit; border-color: currentColor; }

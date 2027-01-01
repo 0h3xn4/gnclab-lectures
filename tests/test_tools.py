@@ -205,6 +205,71 @@ class CourseBundleTest(unittest.TestCase):
         self.assertEqual([m["tex"] for m in math], ["q", "A(q)"])
         self.assertEqual(info["cells"], 2)
 
+    def test_a_list_in_a_list_stays_a_list(self):
+        """A nested list with 3 spaces ran together in one paragraph (m04.L1, m07.L2, three projects)."""
+        page = self.bc.md_to_html("1. First:\n   - a\n   - b\n2. Second\n\n| x | y |\n|---|---|\n| 1 | 2 |")
+        self.assertEqual(page.count("<ol>"), 1)
+        self.assertEqual(page.count("<ul>"), 1)
+        self.assertEqual(page.count("<li>"), 4)
+        self.assertIn("<table>", page)
+
+    def test_recall_says_its_text_once(self):
+        """The recall card says what the paragraph above its cell says."""
+        import importlib.util
+        if not importlib.util.find_spec("adcs_academy"):
+            self.skipTest("needs the course; the apk workflow runs it")
+        class L:
+            id = "m02.L1"
+        md = ("# M02 \u00b7 L1 \u2014 T\n\n## Read\n\n**Recall first.** Two questions\nfrom before.\n\n"
+              "```python\nfrom adcs_academy import recall\nrecall(\"m02.L1\")\n```\n\nText.\n")
+        page, _ = self.bc.lesson_page(L, md, lambda cells: [], [])
+        self.assertEqual(page.count('data-hook="recall"'), 1)
+        self.assertNotIn("Recall first", page)
+        self.assertIn("Text.", page)
+
+
+class CompileWheelsTest(unittest.TestCase):
+    """tools/compile_wheels.py: Python starts faster with compiled packages."""
+
+    def test_wheels_and_lock_file(self):
+        import hashlib
+        import io
+        import json
+        import marshal
+        import subprocess
+        import zipfile
+        here = ".".join(map(str, sys.version_info[:2]))
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "extra").mkdir()
+            for f in (d / "a-1-py3-none-any.whl", d / "extra" / "b-1-py3-none-any.whl"):
+                with zipfile.ZipFile(f, "w") as z:
+                    z.writestr("a/__init__.py", "X = 41 + 1\n")
+                    z.writestr("a/tests/test_x.py", "assert False\n")
+                    z.writestr("a/other.py", "print 1\n")
+                    z.writestr("a/data.txt", "data")
+                    z.writestr("a-1.dist-info/METADATA", "Name: a")
+            lock = {"info": {"python": here + ".2"},
+                    "packages": {"a": {"file_name": "a-1-py3-none-any.whl", "sha256": "old"},
+                                 "c": {"file_name": "c-1.whl", "sha256": "same"}}}
+            (d / "pyodide-lock.json").write_text(json.dumps(lock))
+            tool = [sys.executable, str(ROOT / "tools" / "compile_wheels.py"), tmp]
+            subprocess.run(tool, check=True, capture_output=True)
+            got = json.loads((d / "pyodide-lock.json").read_text())["packages"]
+            data = (d / "a-1-py3-none-any.whl").read_bytes()
+            self.assertEqual(got["a"]["sha256"], hashlib.sha256(data).hexdigest())
+            self.assertEqual(got["c"]["sha256"], "same")
+            for f in (io.BytesIO(data), d / "extra" / "b-1-py3-none-any.whl"):
+                with zipfile.ZipFile(f) as z:
+                    self.assertEqual(sorted(z.namelist()), ["a-1.dist-info/METADATA", "a/__init__.pyc", "a/data.txt", "a/other.py"])
+                    ns = {}
+                    exec(marshal.loads(z.read("a/__init__.pyc")[16:]), ns)
+                    self.assertEqual(ns["X"], 42)
+            # compiled for another Python version, they would not load: stop the build
+            lock["info"]["python"] = "3.1.0"
+            (d / "pyodide-lock.json").write_text(json.dumps(lock))
+            self.assertNotEqual(subprocess.run(tool, capture_output=True).returncode, 0)
+
 
 class PngSizeTest(unittest.TestCase):
     """run_cells.png_size reads a figure's size for the <img> width and height."""

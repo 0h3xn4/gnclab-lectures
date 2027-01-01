@@ -19,26 +19,83 @@ export const STATE_VERSION = 2;
 // after the first correct answer: Leitner box 2 or higher (as LEARNED_BOX in adcs_academy/progress.py).
 export const LEARNED_BOX = 2;
 
+// A list screen asks for the watch marks of 50 lectures: the text is parsed again only when it changed.
+const cache = new Map();
+function cached(key, shape) {
+  const text = localStorage.getItem(key);
+  const c = cache.get(key);
+  if (c && c.text === text) return c.value;
+  let value;
+  try { value = shape(JSON.parse(text)); } catch { value = shape(null); }
+  cache.set(key, { text, value });
+  return value;
+}
 const read = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
-const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// Every write goes through put(): a full storage (about 5 MB for the app, or a full phone) must
+// not stop a drill or an exam in the middle. First the parts that can go make room: the copy for
+// "Undo the load", then the older half of the event log. Returns false if it still does not fit;
+// the app then tells the learner (onFull, app.js).
+let fullHandler = null;
+export const onFull = (fn) => { fullHandler = fn; };
+function makeRoom(step) {
+  if (step === 0 && localStorage.getItem("adcs-academy:undo-load") != null) localStorage.removeItem("adcs-academy:undo-load");
+  if (step === 1) {
+    const log = readLog();
+    if (log.length > 200) { logCache = log.slice(Math.ceil(log.length / 2)); localStorage.setItem(LOG_KEY, JSON.stringify(logCache)); }
+  }
+}
+export function put(key, text) {
+  for (let step = 0; step < 3; step++) {
+    try { localStorage.setItem(key, text); return true; } catch { try { makeRoom(step); } catch { /* the next step */ } }
+  }
+  fullHandler?.();
+  return false;
+}
+const write = (k, v) => put(k, JSON.stringify(v));
+
+// ---------- the shape of saved progress ----------
+const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d/.test(v);
+
+// Progress with only the entries that the screens can read. A damaged file, or one edited by
+// hand, must not leave the app with empty screens. Unknown fields stay: another version may use them.
+export function cleanState(data) {
+  const s = { ...(isObj(data) ? data : {}) };
+  const keep = (v, ok) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).filter(([, e]) => isObj(e) && ok(e)));
+  s.version = isNum(s.version) ? s.version : 1;
+  s.concepts = keep(s.concepts, (e) => isNum(e.box));
+  for (const e of Object.values(s.concepts)) {
+    e.box = Math.min(Math.max(0, Math.round(e.box)), INTERVALS.length - 1);
+    if (!isDay(e.due)) e.due = today();          // not known: ask it now
+    e.right = isNum(e.right) ? e.right : 0; e.wrong = isNum(e.wrong) ? e.wrong : 0;
+  }
+  s.lessons = keep(s.lessons, () => true);
+  for (const e of Object.values(s.lessons)) if ("grader" in e && !isObj(e.grader)) delete e.grader;
+  s.derivations = keep(s.derivations, () => true);
+  for (const e of Object.values(s.derivations)) {
+    e.tries = isNum(e.tries) ? e.tries : 0;
+    if ("due" in e && !isDay(e.due)) delete e.due;
+  }
+  s.interview = isObj(s.interview) ? s.interview : {};
+  s.exams = (Array.isArray(s.exams) ? s.exams : []).filter((e) => isObj(e) && typeof e.module === "string" && isNum(e.score));
+  if ("goal" in s && !isObj(s.goal)) delete s.goal;
+  if ("reflections" in s) s.reflections = keep(s.reflections, (e) => typeof e.text === "string");
+  return s;
+}
 
 export const watch = {
-  all() { return read(WATCH_KEY, {}); },
+  all() { return cached(WATCH_KEY, (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, e]) => isObj(e))) : {})); },
   get(id) { return this.all()[id] || {}; },
   set(id, patch) {
-    const all = this.all();
+    const all = { ...this.all() };
     all[id] = { ...all[id], ...patch, t: Date.now() };
     write(WATCH_KEY, all);
   },
 };
 
-const empty = () => ({ version: STATE_VERSION, concepts: {}, lessons: {}, derivations: {}, interview: {}, exams: [] });
-
-export function load() {
-  const s = read(STATE_KEY, null) || empty();
-  for (const [k, v] of Object.entries(empty())) if (!(k in s)) s[k] = v;
-  return s;
-}
+export const load = () => cleanState(read(STATE_KEY, null) || { version: STATE_VERSION });
 function change(fn) {
   const s = load();
   const r = fn(s);
@@ -83,14 +140,26 @@ export function recordConcept(cid, correct, day = today(), detail = {}) {
 // LOG_MAX (the oldest go first). It is in the backup file.
 export const LOG_KEY = "adcs-academy:log";
 export const LOG_MAX = 5000;
+// The log can reach 1 MB, and it is read for each screen with the weekly goal: it is parsed once.
+let logCache = null;
 export function readLog() {
-  try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
+  if (!logCache) {
+    const v = read(LOG_KEY, []);
+    logCache = Array.isArray(v) ? v.filter(isObj) : [];
+  }
+  return logCache;
 }
 export function logEvent(event, fields = {}) {
   const log = readLog();
   log.push({ time: new Date().toISOString(), event, day: today(), ...fields });
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-LOG_MAX))); } catch { /* storage full: the log is optional */ }
+  if (log.length > LOG_MAX) log.splice(0, log.length - LOG_MAX);
+  // storage full: the older half goes; if that is not enough, the log waits (it is optional)
+  for (let k = 0; k < 2; k++) {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); return; } catch { log.splice(0, Math.ceil(log.length / 2)); }
+  }
 }
+// A backup was loaded: what was read before is old.
+export function forget() { logCache = null; cache.clear(); }
 
 export function dueConcepts(day = today()) {
   const c = load().concepts;
@@ -157,7 +226,7 @@ export const pos = {
 const CODE_KEY = "adcs-academy:code";
 export const code = {
   get(mid) { return read(CODE_KEY, {})[mid]?.text ?? null; },
-  set(mid, text) { const all = read(CODE_KEY, {}); all[mid] = { text, t: Date.now() }; write(CODE_KEY, all); },
+  set(mid, text) { const all = read(CODE_KEY, {}); all[mid] = { text, t: Date.now() }; return write(CODE_KEY, all); },   // false: not saved
   clear(mid) { const all = read(CODE_KEY, {}); delete all[mid]; write(CODE_KEY, all); },
 };
 

@@ -88,14 +88,17 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
   const card = el("div", { class: "drill" });
   box.replaceChildren(card, status);
 
-  async function ask() {
+  // note: a line above the problem, e.g. why it is a new one
+  async function ask(note = "") {
     if (i >= conceptIds.length) return finish();
     const cid = conceptIds[i];
     card.replaceChildren(el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length}`),
       el("p", { class: "muted" }, "Making a problem…"));
     let p;
     try { p = await engine.problem(cid); }
-    catch (e) { card.replaceChildren(errorBox({ what: "The problem could not be made.", error: e, retry: ask })); return; }
+    catch (e) { card.replaceChildren(errorBox({ what: "The problem could not be made.", error: e, retry: () => ask(note) })); return; }
+    // Python was started again meanwhile (a stopped check, little memory): it no longer knows the problem
+    const lost = () => ask("Python was started again, so this is a new problem. Nothing was scored.");
     const input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
       enterkeyhint: "go", "aria-label": "Your answer", placeholder: p.size > 1 ? `${p.size} numbers, e.g. 0.1, 0.2, 0.3` : "e.g. 0.25 or sqrt(2)/2" });
     const msg = el("p", { class: "small", role: "status" });
@@ -131,20 +134,29 @@ export function drillSession(box, conceptIds, { record = true, feedback = true, 
     };
     checkBtn.onclick = async () => {
       if (!input.value.trim()) { msg.textContent = "Type an answer, or skip."; return; }
-      checkBtn.disabled = true;
+      checkBtn.disabled = skipBtn.disabled = true;
       try {
         const r = await engine.answer(p.token, input.value);
-        if (r.error) { msg.textContent = r.error; msg.className = "small bad"; checkBtn.disabled = false; return; }
+        if (r.expired) return lost();
+        if (r.error) { msg.textContent = r.error; msg.className = "small bad"; checkBtn.disabled = skipBtn.disabled = false; return; }
         msg.textContent = "";
         done(r.ok, r);
-      } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not checked.", error: e, next: "Tap Check to try again." })); checkBtn.disabled = false; }
+      } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not checked.", error: e, next: "Tap Check to try again." })); checkBtn.disabled = skipBtn.disabled = false; }
     };
-    skipBtn.onclick = async () => { done(null, await engine.skip(p.token)); };
+    skipBtn.onclick = async () => {
+      checkBtn.disabled = skipBtn.disabled = true;
+      try {
+        const r = await engine.skip(p.token);
+        if (r.expired) return lost();
+        done(null, r);
+      } catch (e) { msg.replaceChildren(errorBox({ what: "The answer could not be shown.", error: e, next: "Tap Skip to try again." })); checkBtn.disabled = skipBtn.disabled = false; }
+    };
     nextBtn.onclick = () => { i++; ask(); };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkBtn.click(); });
     const shown = performance.now();
     card.replaceChildren(
       el("p", { class: "muted small" }, `${title ? title + " · " : ""}Question ${i + 1} of ${conceptIds.length} · ${p.title}`),
+      note ? el("p", { class: "small", role: "status" }, note) : "",
       el("p", { class: "prompt" }, p.prompt),
       el("p", { class: "small muted" }, `Accepted: ${p.accepted}.`),
       input, msg, result, el("div", { class: "row buttons" }, checkBtn, skipBtn, nextBtn));
@@ -378,6 +390,7 @@ async function workedRound(box, lessonId, round) {
       checkBtn.disabled = skipBtn.disabled = true;
       try {
         const res = await engine.workedCheck(r.token, st.n, text);
+        if (res.expired) { card.remove(); workedRound(box, lessonId, round); return; }   // Python was started again
         if (res.error) { msg.textContent = res.error; msg.className = "small bad"; checkBtn.disabled = skipBtn.disabled = false; return; }
         finishStep(res);
       } catch (e) { msg.replaceChildren(errorBox({ what: "Your answer was not checked.", error: e, next: "Tap Check to try again." })); checkBtn.disabled = skipBtn.disabled = false; }
@@ -437,10 +450,17 @@ function deriveHook(node, l, mod) {
 }
 
 // "See it" cells: run the explorer live, with sliders, in Python.
+// The code of the cells above one (as in a notebook, a cell may use names that they import).
+export const cellsBefore = (body, fig) => {
+  const all = [...body.querySelectorAll("figure.cell")];
+  return all.slice(0, all.indexOf(fig)).map((f) => f.querySelector("pre code")?.textContent || "");
+};
+
 function liveCells(body) {
   for (const fig of body.querySelectorAll("figure.cell:not(.own)")) {
     const code = fig.querySelector("pre code")?.textContent;
     if (!code) continue;
+    const run = () => engine.runCell(code, cellsBefore(body, fig));
     const btn = el("button", { class: "btn small-btn" }, "Run it live");
     fig.append(btn);
     btn.onclick = async () => {
@@ -452,12 +472,12 @@ function liveCells(body) {
       out.after(busy.node, status, controls);   // sliders below the figure: the finger does not cover it
       const off = busy.off;
       try {
-        const r = await engine.runCell(code);
+        const r = await run();
         showOutputs(out, r.outputs);
         status.textContent = "";
         busy.node.remove();
         btn.remove();
-        if (r.token) buildControls(controls, r, out, status);
+        if (r.token) buildControls(controls, r, out, status, run);
       } catch (e) { status.replaceChildren(errorBox({ what: "The figure could not be made.", error: e, next: "Tap Run it live to try again." })); btn.disabled = false; }
       off();
     };
@@ -479,8 +499,19 @@ export async function showOutputs(out, outputs) {
 // where the slider stopped.
 // The pictures of one explorer keep one size and its text keeps its number of lines
 // (academy_app._capture), so the sliders below do not move under the finger.
-export function buildControls(box, r, out, status) {
+// rerun: runs the cell again, for a new token after Python was started again.
+export function buildControls(box, r, out, status, rerun = null) {
   const values = {};
+  let token = r.token;
+  const redraw = async () => {
+    let res = await engine.updateExplorer(token, { ...values });
+    if (res.expired && rerun) {
+      token = (await rerun()).token;
+      res = await engine.updateExplorer(token, { ...values });
+    }
+    if (res.expired) throw new Error("This figure has expired.");
+    return res.outputs;
+  };
   let busy = false, again = false;
   status.classList.add("live-status");       // keeps its height: the figure does not jump
   const update = async () => {
@@ -489,7 +520,7 @@ export function buildControls(box, r, out, status) {
     // say "Updating" only when a redraw is slow; a fast one would only make it flicker
     const slow = setTimeout(() => { status.textContent = "Updating…"; }, TIMING.slowRedraw);
     // keep "Updating…" while more moves wait, so that it does not blink during a drag
-    try { await showOutputs(out, (await engine.updateExplorer(r.token, { ...values })).outputs); if (!again) status.textContent = ""; }
+    try { await showOutputs(out, await redraw()); if (!again) status.textContent = ""; }
     catch (e) { status.replaceChildren(errorBox({ what: "The figure was not updated.", error: e, next: "Move a slider to try again. If it happens again, open the page again." })); }
     clearTimeout(slow);
     busy = false;
