@@ -1,5 +1,5 @@
 // Learn tab: course home, module page, lesson page, project brief.
-import { ctx, go, screen } from "./app.js";
+import { ctx, go, here, screen } from "./app.js";
 import { $, el, bar, srOnly, fmt, modNo, APP_NAME, today } from "./util.js";
 import * as store from "./store.js";
 import { TIMING } from "./theme.js";
@@ -101,7 +101,9 @@ export function home() {
         at && at.k > 0 ? el("div", { class: "muted small" }, `Last time: part ${at.k + 1} of ${at.n}, ${at.title}`) : null,
         stepIcons(steps, lessonState(nxt.l, state)))));
   }
-  if (store.getGoal(state)) v.append(el("p", { class: "pad small muted goal-line" }, store.goalText(state)));   // DID-19
+  const goal = store.getGoal(state);
+  if (goal) v.append(el("section", { class: "pad goal-line" }, el("div", { class: "small muted" }, store.goalText(state)),   // DID-19
+    bar(store.minutesThisWeek(today(), state) / goal, "Weekly goal")));
   // Concepts due for review (spaced repetition): a reminder where the day starts (UX audit AUX-18).
   const due = store.dueConcepts().filter((c) => ctx.course.modules.some((m) => m.concepts?.[c])).length;   // as the Practice tab
   const dueD = store.dueDerivations().filter((d) => ctx.course.modules.some((m) => m.derivations?.[d])).length;
@@ -124,8 +126,8 @@ export function home() {
         passed ? el("span", { class: "chip ok" }, "exam passed") : null),
       el("div", { class: "muted small" }, closedBy
         ? `Opens after the Module ${modNo(closedBy.id)} exam · ${mod.lessons.length} lessons`
-        : `${mod.lessons.length} lessons · about ${mod.weeks} weeks · ${p.learned} learned · ${Math.round(p.frac * 100)} % practised`),
-      bar(p.frac, `Module ${modNo(mod.id)} progress`)));
+        : `${mod.lessons.length} lessons · ${p.learned} learned · ${Math.round(p.frac * 100)} % practised`),
+      closedBy && !p.done ? null : bar(p.frac, `Module ${modNo(mod.id)} progress`)));
     if (!passed && !closedBy) closedBy = mod;
   }
   const about = ctx.course.about;   // courses before 0.29.0 do not have these pages
@@ -266,6 +268,7 @@ async function pageHTML(url) {
 let pageVisit = null;
 function flushPage() {
   if (!pageVisit) return;
+  if (pageVisit.paused) { pageVisit = null; return; }
   const secs = Math.round((Date.now() - pageVisit.t) / 1000);
   if (secs >= 5) store.logEvent("page", { lesson: pageVisit.id, seconds: Math.min(secs, 1800) });
   pageVisit = null;
@@ -283,6 +286,7 @@ export async function lesson(id) {
   if (!found) return go("");
   const { lesson: l, module: mod } = found;
   const v = screen({ title: `M${modNo(mod.id)} · L${l.n}`, back: mod.id });
+  const still = here();
   const head = el("section", { class: "pad" },
     el("div", { class: "muted small" }, `Module ${modNo(mod.id)}: ${mod.title}`),
     el("h2", {}, l.title),
@@ -301,7 +305,9 @@ export async function lesson(id) {
   const body = el("article", { class: "lesson pad" }, el("p", { class: "muted" }, "Loading…"));
   v.append(body);
   try {
-    body.innerHTML = await pageHTML(l.page);
+    const page = await pageHTML(l.page);
+    if (!still()) return;          // the learner left while the page loaded
+    body.innerHTML = page;
   } catch (e) {
     body.replaceChildren(errorBox({ what: "This lesson page could not be opened.", error: e,
       cause: "The page file is missing from this version of the app, or it could not be read.",
@@ -336,7 +342,6 @@ export async function lesson(id) {
 // restart of the app the lesson opens at the same place; on a normal visit a recap at the top
 // says where the learner stopped and offers to continue there.
 function trackPlace(id, l, body, head) {
-  if (!body.isConnected) return;   // the learner left while the page loaded
   const parts = [...body.querySelectorAll("h2, h3")].filter((h) => !h.closest(".sec-head"));
   if (parts.length < 2) return;
   const where = $("where");

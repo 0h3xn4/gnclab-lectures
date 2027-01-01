@@ -3,7 +3,7 @@
 // 10 questions: problems with fresh numbers, derivations, and statement sets to mark true or
 // false. No hints and no feedback until the end; the report names the gaps and the lessons
 // to re-read, never the answers. Score 0..10; a pass (7.0) opens the next module.
-import { ctx, go, screen, guardLeave, releaseGuard } from "./app.js";
+import { ctx, go, here, screen, guardLeave, releaseGuard } from "./app.js";
 import { confirmDialog } from "./dialog.js";
 import { busyLine } from "./busy.js";
 import { errorBox } from "./errors.js";
@@ -23,7 +23,7 @@ const LABEL = { drill: "problem", derive: "derivation", check: "statements" };
 // the same seed; the answers are given again, then the exam goes on where it stopped.
 const RUN_KEY = "adcs-academy:exam-run";
 export const savedRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY)); } catch { return null; } };
-const saveRun = (run) => localStorage.setItem(RUN_KEY, JSON.stringify(run));
+const saveRun = (run) => store.put(RUN_KEY, JSON.stringify(run));
 const dropRun = () => localStorage.removeItem(RUN_KEY);
 
 export const STOP_WORDS = {
@@ -71,6 +71,7 @@ export function exam(mid) {
   const mod = ctx.moduleById.get(mid);
   if (!mod) return go("exams");
   const v = screen({ title: `M${modNo(mid)} exam`, back: "exams" });
+  const still = here();
   const state = store.load();
   const past = store.gateExams(mid, state);
   const busy = busyLine();
@@ -106,7 +107,9 @@ export function exam(mid) {
       el("button", { class: "btn primary", onclick: () => exam(mid) }, "Start a new exam"));
   };
 
-  async function start(resume = null) {
+  // rebuilt: the running exam is built again after Python was started again (little memory, a
+  // stopped check): the same questions, the same answers.
+  async function start(resume = null, rebuilt = false) {
     const other = savedRun();
     if (!resume && other && other.module !== mid) {
       const ok = await confirmDialog({ title: `Discard the unfinished Module ${modNo(other.module)} exam?`,
@@ -117,20 +120,25 @@ export function exam(mid) {
     if (resume && resume.course !== course) return cannotResume("the app was updated since you started it.");
     const run = resume || { module: mid, seed: crypto.getRandomValues(new Uint32Array(1))[0], state: store.load(),
       course, answers: [], seconds: 0, started: new Date().toISOString() };
-    body.replaceChildren(el("p", { class: "muted" }, resume ? "Resuming the exam…" : "Preparing the exam…"));
+    body.replaceChildren(el("p", { class: "muted" }, rebuilt ? "Python was started again. Building the exam again…" : resume ? "Resuming the exam…" : "Preparing the exam…"));
     let ex;
     try {
       ex = await engine.examStart(mid, run.state, run.seed);
+      if (!still()) return;                 // the learner left while Python started: nothing began
       if (resume) {
-        if (ex.questions.length < run.answers.length) throw new Error("the questions are not the same.");
+        if (ex.questions.length < run.answers.length) return cannotResume("the questions are not the same.");
         for (const [k, text] of run.answers.entries()) {
           const r = await engine.examAnswer(ex.token, ex.questions[k].n, text);
-          if (r.error) throw new Error("an earlier answer was not accepted again.");
+          if (!still()) return;
+          if (r.expired) throw new Error(r.error);
+          if (r.error) return cannotResume("an earlier answer was not accepted again.");
         }
       }
-    } catch (e) {
-      if (resume) return cannotResume(e.message);
-      body.replaceChildren(errorBox({ what: "The exam could not start.", error: e, retry: () => start() }));
+    } catch (e) {                           // Python stopped or failed: an unfinished exam stays saved
+      if (!still()) return;
+      releaseGuard();
+      body.replaceChildren(errorBox({ what: resume ? "The exam could not be resumed yet. Your answers are still saved." : "The exam could not start.",
+        error: e, retry: () => start(resume) }));
       return;
     }
     run.total = ex.questions.length;
@@ -139,6 +147,7 @@ export function exam(mid) {
     const timer = el("span", { class: "small muted" });
     const tick = () => { timer.textContent = fmt((Date.now() - t0) / 1000); };
     tick();
+    clearInterval(clock);
     clock = setInterval(tick, 1000);
     guardLeave({ ask: () => confirmDialog(STOP_WORDS), onLeave: () => { clearInterval(clock); dropRun(); } });
     const card = el("div", { class: "drill" });
@@ -146,7 +155,8 @@ export function exam(mid) {
     const n = ex.questions.length;
     for (const q of ex.questions.slice(run.answers.length)) {
       const given = await ask(ex.token, q, n, card);
-      if (given === null) { clearInterval(clock); dropRun(); releaseGuard(); return; }
+      if (!still()) return;
+      if (given === null) { clearInterval(clock); return start(run, true); }
       run.answers.push(given);
       run.seconds = Math.round((Date.now() - t0) / 1000);
       saveRun(run);
@@ -156,10 +166,12 @@ export function exam(mid) {
     let res;
     let err = null;
     try { res = await engine.examFinish(ex.token); } catch (e) { err = e; res = { error: e.message }; }
+    if (!still()) return;
+    if (res.expired && !rebuilt) return start(run, true);
     if (res.error) {
       releaseGuard();
-      card.replaceChildren(errorBox({ what: "The exam could not be scored. Nothing was recorded.", error: err,
-        cause: err ? undefined : res.error, next: "Start the exam again.", retry: () => exam(mid), retryLabel: "Back to the exam page" }));
+      card.replaceChildren(errorBox({ what: "The exam could not be scored yet. Your answers are still saved.", error: err,
+        cause: err ? undefined : res.error, next: "Go back to the exam page and resume it.", retry: () => exam(mid), retryLabel: "Back to the exam page" }));
       return;
     }
     dropRun();
@@ -167,7 +179,7 @@ export function exam(mid) {
     report(res, (Date.now() - t0) / 1000);
   }
 
-  // One question. Resolves to the answer text, or null if the exam had to stop.
+  // One question. Resolves to the answer text, or null if Python no longer knows the exam.
   function ask(token, q, total, card) {
     return new Promise((resolve) => {
       const msg = el("p", { class: "small", role: "status" });
@@ -191,7 +203,7 @@ export function exam(mid) {
         parts.push(...rows, el("p", { class: "small muted" }, "Tap T (true) or F (false) for each statement. A statement left open counts as not known."));
       } else {
         input = el("input", { type: "text", class: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: q.n < total ? "next" : "done", "aria-label": "Your answer" });
-        input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !next.disabled) submit(); });
         parts.push(el("p", { class: "small muted" }, q.hint), input);
       }
       const send = async (text) => {
@@ -199,7 +211,7 @@ export function exam(mid) {
         try {
           const r = await engine.examAnswer(token, q.n, text);
           if (r.error) {
-            if (/expired/.test(r.error)) { card.replaceChildren(el("p", { class: "bad" }, r.error)); resolve(null); return; }
+            if (r.expired) { resolve(null); return; }
             msg.textContent = r.error; next.disabled = idk.disabled = false; return;   // unreadable: ask again
           }
           resolve(text);

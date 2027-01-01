@@ -10,6 +10,7 @@ import * as code from "./code.js";
 import * as exam from "./exam.js";
 import * as zoom from "./zoom.js";
 import { dismissDialog } from "./dialog.js";
+import { onFull } from "./store.js";
 import { errorBox } from "./errors.js";
 
 export const ctx = {
@@ -21,10 +22,15 @@ export const ctx = {
   moduleById: new Map(),
   cleanup: null,         // set by the screen on show: called before the next screen
   firstScreen: true,     // true for the first screen after the app (re)started
+  visit: 0,              // goes up with each screen: see here()
 };
+
+// A screen that waits for a file or for Python must not write into the screen that the learner
+// opened meanwhile: const still = here(); await ...; if (!still()) return;
+export function here() { const n = ctx.visit; return () => ctx.visit === n; }
 let routed = false;
 
-// Routes: [pattern, tab, handler]. Handlers get the match and return nothing.
+// Routes: [pattern, tab, handler]. Handlers get the match; an async one returns its promise.
 const routes = [
   [/^(learn)?$/, "learn", () => learn.home()],
   [/^(m\d\d)$/, "learn", (m) => learn.module(m[1])],
@@ -96,11 +102,13 @@ document.addEventListener("click", async (e) => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
   if (!a) return;
   e.preventDefault();
-  if (await mayLeave()) go(decodeURIComponent(a.getAttribute("href").slice(1)));
+  if (await mayLeave()) go(textOf(a.getAttribute("href").slice(1)));
 }, true);
 
 // Each screen calls this first: sets the header and the back target, returns the cleared view.
 export function screen({ title, back = null }) {
+  leave();
+  ctx.visit++;
   $("heading").textContent = title;
   document.title = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
   const b = $("back");
@@ -118,10 +126,27 @@ export function screen({ title, back = null }) {
   return v;
 }
 
+function leave() {
+  const f = ctx.cleanup;
+  ctx.cleanup = null;
+  if (f) { try { f(); } catch (e) { console.warn(e); } }
+}
+
+const textOf = (hash) => { try { return decodeURIComponent(hash); } catch { return ""; } };
+
+// A screen that fails must say so, not stay empty (an empty app has no way out).
+function broken(e, hash) {
+  console.error(e);
+  const v = screen({ title: APP_NAME, back: hash ? "" : null });
+  v.append(el("div", { class: "pad" }, errorBox({ what: "This screen could not be shown.", error: e,
+    cause: "The app found something that it cannot read, for example in the saved progress.",
+    next: "Try again. Your progress stays on the phone: you can save it to a file on the Progress tab.", retry: route })));
+}
+
 function route() {
   guard = null;   // the screen changed by a way that did not ask (it keeps what it saved)
-  if (ctx.cleanup) { try { ctx.cleanup(); } catch (e) { console.warn(e); } ctx.cleanup = null; }
-  const hash = decodeURIComponent(location.hash.slice(1));
+  leave();
+  const hash = textOf(location.hash.slice(1));
   ctx.firstScreen = !routed;
   routed = true;
   for (const [re, tab, fn] of routes) {
@@ -131,8 +156,11 @@ function route() {
       a.classList.toggle("on", a.dataset.tab === tab);
       if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
-    fn(m);
-    learn.tree(hash);
+    const still = () => textOf(location.hash.slice(1)) === hash;
+    try {
+      Promise.resolve(fn(m)).catch((e) => { if (still()) broken(e, hash); });
+      learn.tree(hash);
+    } catch (e) { broken(e, hash); }
     return;
   }
   go("");
@@ -162,6 +190,15 @@ function fitBars() {
   addEventListener("resize", fit);
   fit();
 }
+
+// The phone refused to save (storage full): say so, once until the next screen that saves.
+onFull(() => {
+  if (document.querySelector(".storage-full")) return;
+  const box = el("div", { class: "storage-full", role: "alert" },
+    el("span", { class: "grow" }, el("strong", {}, "Not saved. "), "The storage for this app is full. Free some space on the phone, then go on. Save your progress to a file (Progress tab) to be safe."),
+    el("button", { class: "btn", type: "button", onclick: () => box.remove() }, "OK"));
+  document.body.append(box);
+});
 
 async function loadData() {
   const [course, catalog] = await Promise.all([

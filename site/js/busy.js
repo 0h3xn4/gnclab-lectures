@@ -9,11 +9,11 @@ import { TIMING } from "./theme.js";
 
 // replaces: the caller's own short text, hidden while this line shows (no double text).
 export function busyLine({ stop = true, replaces = null } = {}) {
-  const text = el("span", { class: "busy-text grow" });
+  const text = el("span", { class: "busy-text grow", role: "status" });
   const meta = el("span", { class: "busy-meta muted" });
   const stopBtn = el("button", { class: "btn small-btn", type: "button", hidden: true }, "Stop");
   const bar = el("progress", { class: "busy-bar", max: 100, "aria-label": "Python" });
-  const node = el("div", { class: "busy small", role: "status", hidden: true }, el("div", { class: "row" }, text, meta, stopBtn), bar);
+  const node = el("div", { class: "busy small", hidden: true }, el("div", { class: "row" }, text, meta, stopBtn), bar);
   let t0 = 0, tick = null, last = null;
   stopBtn.onclick = () => engine.stop();
   const paint = () => {

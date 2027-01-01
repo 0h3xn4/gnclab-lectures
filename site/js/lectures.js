@@ -1,12 +1,22 @@
 // Lectures tab: the list of video lectures and the player.
 import { ctx, go, screen } from "./app.js";
 import { el, bar, srOnly, fmt, mb, groupTag, groupName, APP_NAME } from "./util.js";
-import { watch } from "./store.js";
+import { put, watch } from "./store.js";
 import { TIMING } from "./theme.js";
+import { errorBox } from "./errors.js";
+
+const SUBS_KEY = "adcs-academy:subtitles";
 
 // Extra parts under the player, added by other screens: (lecture, video) => node | null
 // (practice.js: the quick check after the lecture).
 export const playerExtras = [];
+
+const hours = (s) => `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+
+// The modules that the learner left open in the list.
+function openModules() {
+  try { const v = JSON.parse(localStorage.getItem("adcs-academy:open")); return Array.isArray(v) ? v : []; } catch { return []; }
+}
 
 function lectureRow(lec, { showModule = false } = {}) {
   const p = watch.get(lec.id);
@@ -32,8 +42,8 @@ export function list() {
   if (next) wrap.append(el("section", { id: "continue" }, el("h2", { class: "kicker" }, started[0] ? "Continue" : "Up next"), lectureRow(next, { showModule: true })));
   const total = flat.reduce((a, l) => a + l.duration, 0);
   const watched = flat.filter((l) => all[l.id]?.done).length;
-  wrap.append(el("p", { id: "summary", class: "muted" }, `${flat.length} lectures · ${fmt(total)} total · ${watched} watched`));
-  const open = new Set(JSON.parse(localStorage.getItem("adcs-academy:open") || "[]"));
+  wrap.append(el("p", { id: "summary", class: "muted" }, `${flat.length} lectures · ${hours(total)} · ${watched} watched`));
+  const open = new Set(openModules());
   for (const mod of ctx.catalog.modules) {
     const done = mod.lectures.filter((l) => all[l.id]?.done).length;
     const count = mod.lectures.length
@@ -45,7 +55,7 @@ export function list() {
       mod.lectures.map((l) => lectureRow(l)));
     d.addEventListener("toggle", () => {
       d.open ? open.add(mod.id) : open.delete(mod.id);
-      localStorage.setItem("adcs-academy:open", JSON.stringify([...open]));
+      put("adcs-academy:open", JSON.stringify([...open]));
     });
     wrap.append(d);
   }
@@ -64,7 +74,7 @@ export function player(id) {
   speed.value = localStorage.getItem("adcs-academy:speed") || "1";
   const doneBtn = el("button", { id: "p-done", class: "btn" });
   const chapters = el("ol", { id: "p-chapters", class: "chapters" }, lec.chapters.map((ch) => el("li", {},
-    el("button", { "data-start": ch.start, onclick: () => { video.currentTime = ch.start; video.play(); } },
+    el("button", { "data-start": ch.start, onclick: () => { video.currentTime = ch.start; video.play().catch(() => {}); } },
       el("span", { class: "ts" }, fmt(ch.start)), el("span", {}, ch.title)))));
   const i = ctx.lectures.indexOf(lec);
   const nxt = ctx.lectures[i + 1];
@@ -91,16 +101,18 @@ export function player(id) {
     doneBtn.classList.toggle("on", d);
   };
   paint();
+  let unmarked = false;       // the learner took the mark away: the end of the video does not set it again
   const savePos = () => {
     if (!video.currentTime) return;
     const dur = video.duration || lec.duration;
     const patch = { pos: Math.floor(video.currentTime) };
-    if (video.currentTime > 0.9 * dur) patch.done = true;
+    if (video.currentTime > 0.9 * dur && !unmarked) patch.done = true;
     watch.set(id, patch);
+    paint();
   };
-  doneBtn.onclick = () => { const q = watch.get(id); watch.set(id, { done: !q.done, pos: q.done ? 0 : q.pos }); paint(); };
+  doneBtn.onclick = () => { const q = watch.get(id); unmarked = !!q.done; watch.set(id, { done: !q.done, pos: q.done ? 0 : q.pos }); paint(); };
   video.playbackRate = +speed.value;
-  speed.onchange = () => { video.playbackRate = +speed.value; localStorage.setItem("adcs-academy:speed", speed.value); };
+  speed.onchange = () => { video.playbackRate = +speed.value; put("adcs-academy:speed", speed.value); };
   video.addEventListener("loadedmetadata", () => {
     if (p.pos && !p.done && p.pos < (video.duration || lec.duration) - 10) video.currentTime = p.pos;
     video.playbackRate = +speed.value;
@@ -115,7 +127,16 @@ export function player(id) {
     [...chapters.children].forEach((li, k) => li.classList.toggle("now", k === now));
   });
   video.addEventListener("pause", savePos);
-  video.addEventListener("ended", () => { savePos(); watch.set(id, { done: true }); paint(); });
+  video.addEventListener("ended", savePos);
+  // subtitles: on or off as in the last lecture
+  const subs = video.textTracks[0];
+  if (localStorage.getItem(SUBS_KEY) === "on") subs.mode = "showing";
+  video.textTracks.addEventListener("change", () => put(SUBS_KEY, subs.mode === "showing" ? "on" : "off"));
+  video.addEventListener("error", () => {
+    if (!video.getAttribute("src") || v.querySelector(".video-error")) return;
+    v.querySelector(".video-wrap").after(el("div", { class: "pad video-error" }, errorBox({ what: "The video could not be played.", error: video.error,
+      cause: "The phone could not read or decode the video file.", next: "Try again. If it happens again, close the app and open it again.", retry: () => player(id) })));
+  });
   const onHide = () => document.hidden && savePos();
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", savePos);

@@ -1,19 +1,22 @@
 // Code exercises: the module workspace (the course's stub file) in an editor, and the lesson
 // graders run on it in the app's Python, as `adcs-academy check` does. The code stays on the phone.
-import { ctx, go, screen } from "./app.js";
+import { ctx, go, here, screen } from "./app.js";
 import { el, modNo, clock } from "./util.js";
 import { confirmDialog } from "./dialog.js";
 import { TIMING } from "./theme.js";
 import * as store from "./store.js";
 import * as engine from "./engine.js";
 import { hooks, stepKinds, pageFixups } from "./learn.js";
-import { showOutputs, buildControls } from "./practice.js";
+import { showOutputs, buildControls, cellsBefore } from "./practice.js";
 import { busyLine } from "./busy.js";
 import { errorBox } from "./errors.js";
+import { newLine, spacesToDelete } from "./indent.js";
 
 const stubCache = new Map();
 async function stub(mod) {
-  if (!stubCache.has(mod.id)) stubCache.set(mod.id, fetch(mod.workspace.stub).then((r) => r.text()));
+  if (!stubCache.has(mod.id)) stubCache.set(mod.id, fetch(mod.workspace.stub)
+    .then((r) => { if (!r.ok) throw new Error(`${mod.workspace.stub}: ${r.status}`); return r.text(); })
+    .catch((e) => { stubCache.delete(mod.id); throw e; }));
   return stubCache.get(mod.id);
 }
 export async function codeOf(mod) { return store.code.get(mod.id) ?? (await stub(mod)); }
@@ -30,7 +33,7 @@ export const lastCheck = (lid) => lastAll()[lid] || null;
 function keepCheck(lid, r, code) {
   const all = lastAll();
   all[lid] = { r, at: Date.now(), hash: hashOf(code) };
-  localStorage.setItem(LAST_KEY, JSON.stringify(all));
+  store.put(LAST_KEY, JSON.stringify(all));
 }
 
 // The kept result with a line that says which lesson, when, and if the code changed since.
@@ -76,6 +79,41 @@ export async function runChecks(l, mod, box, button) {
   if (button) button.disabled = false;
 }
 
+// ---------- help with the indentation ----------
+// Python needs exact spaces, and a phone keyboard makes them slow to type. Enter keeps the
+// indentation of the line and adds a level after a colon; Backspace in the spaces at the start of
+// a line takes one level away (indent.js). beforeinput: Android keyboards send no useful key events.
+function indentHelp(ta, insert) {
+  let own = false;            // the insert() below sends its own beforeinput
+  ta.addEventListener("beforeinput", (e) => {
+    if (own || !e.cancelable || e.isComposing || ta.selectionStart !== ta.selectionEnd) return;
+    const at = ta.selectionStart;
+    if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
+      e.preventDefault();
+      own = true;
+      try { insert(newLine(ta.value, at)); } finally { own = false; }
+    } else if (e.inputType === "deleteContentBackward") {
+      const n = spacesToDelete(ta.value, at);
+      if (n < 2) return;
+      e.preventDefault();
+      own = true;
+      try {
+        ta.setSelectionRange(at - n, at);
+        if (!document.execCommand("delete")) { ta.setRangeText("", at - n, at, "end"); ta.dispatchEvent(new Event("input")); }
+      } finally { own = false; }
+    }
+  });
+}
+
+// Opened from a lesson: show the part of that lesson (the stub marks it with "# Lesson 2 - ...").
+function toLesson(ta, ln) {
+  const at = ln ? ta.value.search(new RegExp(`^# Lesson ${ln.slice(1)}\\b`, "m")) : -1;
+  if (at < 0) return;
+  const lines = ta.value.slice(0, at).split("\n").length - 2;       // from the ruler line above the title
+  ta.scrollTop = Math.max(0, lines * parseFloat(getComputedStyle(ta).lineHeight));
+  ta.setSelectionRange(at, at);
+}
+
 // ---------- the editor screen: #code/m01 or #code/m01/L3 ----------
 export async function editor(mid, ln) {
   const mod = ctx.moduleById.get(mid);
@@ -83,11 +121,19 @@ export async function editor(mid, ln) {
   const v = screen({ title: `M${modNo(mid)} code`, back: ln ? `${mid}.${ln}` : mid });
   const ta = el("textarea", { class: "code-editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off",
     autocorrect: "off", wrap: "off", "aria-label": `Your code: ${mod.workspace.file}` });
-  const stubText = await stub(mod);
+  const still = here();
+  let stubText;
+  try { stubText = await stub(mod); }
+  catch (e) {
+    if (still()) v.append(el("div", { class: "pad" }, errorBox({ what: "The code file of this module could not be opened.", error: e,
+      cause: "The file is missing from this version of the app, or it could not be read.", next: "Try again. Your own code is safe.", retry: () => editor(mid, ln) })));
+    return;
+  }
+  if (!still()) return;            // the learner left while the file loaded
   ta.value = store.code.get(mid) ?? stubText;
   const saved = el("span", { class: "small muted" });
   let timer = null;
-  const save = () => { clearTimeout(timer); timer = null; store.code.set(mid, ta.value); saved.textContent = "Saved on this phone."; };
+  const save = () => { clearTimeout(timer); timer = null; saved.textContent = store.code.set(mid, ta.value) ? "Saved on this phone." : "Not saved: the storage is full."; };
   ta.addEventListener("input", () => { clearTimeout(timer); saved.textContent = ""; timer = setTimeout(save, TIMING.codeSaveDelay); });
   ctx.cleanup = () => { if (timer) save(); };
   const insert = (text) => {
@@ -99,9 +145,11 @@ export async function editor(mid, ln) {
     }
   };
   ta.addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); insert("    "); } });
+  indentHelp(ta, insert);
   const keys = el("div", { class: "keys", role: "toolbar", "aria-label": "Extra keys" },
-    [["⇥", "    "], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], [":", ":"], ["=", "="], ["*", "*"], ["_", "_"], [",", ","], ["#", "#"]]
-      .map(([label, text]) => el("button", { class: "key", type: "button", onmousedown: (e) => e.preventDefault(), onclick: () => insert(text) }, label)));
+    [["↶", null, "Undo"], ["⇥", "    ", "Indent"], ...[..."()[]:=*_,.+-/@\"#"].map((c) => [c, c])]
+      .map(([label, text, name]) => el("button", { class: "key", type: "button", "aria-label": name, onmousedown: (e) => e.preventDefault(),
+        onclick: () => { if (text != null) insert(text); else { ta.focus(); document.execCommand("undo"); } } }, label)));
   const box = el("div");
   // the last result: of the lesson the editor was opened for, else the newest of the module
   const kept = mod.lessons.filter((l) => l.code_in_app && lastCheck(l.id)).map((l) => ({ l, last: lastCheck(l.id) }));
@@ -137,10 +185,11 @@ export async function editor(mid, ln) {
   v.append(el("section", { class: "pad" },
     el("p", { class: "small muted" }, `Module ${modNo(mid)}: ${mod.title} · `, el("code", {}, mod.workspace.file)),
     el("p", { class: "small muted" }, "Write the functions of each lesson here. Follow the lesson on which libraries you may use. Your code is saved on this phone and in the progress file."),
-    undoRow, keys, ta, el("div", { class: "row" }, saved),
+    undoRow, el("div", { class: "editor-box" }, keys, ta), el("div", { class: "row" }, saved),
     el("div", { class: "row buttons" }, lessonBtns), box,
     el("div", { class: "row buttons end" }, reset,
       el("button", { class: "btn", onclick: async () => { try { await navigator.clipboard.writeText(ta.value); saved.textContent = "Copied."; } catch { saved.textContent = "Copy is not allowed here."; } } }, "Copy all"))));
+  toLesson(ta, ln);
   engine.warmUp();
 }
 
@@ -170,6 +219,10 @@ function ownCells(body, l, mod) {
     const cell = fig.querySelector("pre code")?.textContent;
     if (!cell) continue;
     const note = fig.querySelector(".note");
+    if (!l.code_in_app) {
+      if (note) note.textContent = "This cell builds and runs your C code. Run it in the lesson on a computer.";
+      continue;
+    }
     if (note) note.textContent = "This cell runs your own code from the exercise.";
     const btn = el("button", { class: "btn small-btn" }, "Run it with your code");
     fig.append(btn);
@@ -182,10 +235,11 @@ function ownCells(body, l, mod) {
       out.after(busy.node, status, controls);   // sliders below the figure: the finger does not cover it
       const off = () => { busy.off(); busy.node.remove(); };
       try {
-        const r = await engine.runOwnCell(mod.id, await codeOf(mod), cell, needsOf(l));
+        const run = async () => engine.runOwnCell(mod.id, await codeOf(mod), cell, needsOf(l), cellsBefore(body, fig));
+        const r = await run();
         showOutputs(out, r.outputs);
         status.textContent = "";
-        if (r.token) buildControls(controls, r, out, status);
+        if (r.token) buildControls(controls, r, out, status, run);
       } catch (e) { status.replaceChildren(errorBox({ what: "Your code did not finish.", error: e, next: e.timeout ? undefined : "Tap Run it again." })); }
       off();
       btn.disabled = false;
