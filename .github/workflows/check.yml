@@ -22,9 +22,11 @@ jobs:
         run: for f in site/*.json site/*.webmanifest; do python3 -m json.tool "$f" >/dev/null || exit 1; done
       - name: A progress file from before the new name loads
         run: node tests/test_backup.mjs
+      - name: Code editor
+        run: node tests/test_code.mjs
       - name: Tool tests
         run: |
-          pip install "markdown==3.11.4"
+          pip install "markdown-it-py==4.4.0"
           python3 -m unittest discover -s tests -v
       - name: Workflows parse
         run: for f in .github/workflows/*.yml; do python3 -c "import sys,yaml; yaml.safe_load(open(sys.argv[1]))" "$f" || exit 1; done

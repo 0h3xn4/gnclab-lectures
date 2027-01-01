@@ -33,7 +33,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-import markdown
+from markdown_it import MarkdownIt
 
 TOOLS = Path(__file__).resolve().parent
 SHIM = TOOLS / "pyshim"
@@ -118,8 +118,13 @@ def render_math(items: list) -> list[str]:
 
 # ---------------------------------------------------------------- markdown
 
+_MD = MarkdownIt("commonmark").enable("table")
+
+
 def md_to_html(md: str) -> str:
-    return markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+    """CommonMark with tables, as GitHub and JupyterLab show the same files. (Python-Markdown,
+    used before, wants nested lists indented by 4 spaces: with 3 it ran them together.)"""
+    return _MD.render(md).strip()
 
 
 def about_page(md: str) -> tuple[str, str]:
@@ -176,6 +181,8 @@ def lesson_page(lesson, md: str, run_cells, math: list, img_prefix: str = "") ->
         body = "\n".join(ln for ln in body.split("\n") if ln.strip() != "---"
                           and "`adcs-academy selfcheck " not in ln and "`adcs-academy reflect " not in ln
                           and not ln.startswith("After the lesson (optional):"))   # the app has its own UI
+        # the card of the recall hook says this itself
+        body = re.sub(r"^\*\*Recall first\.\*\*[^\n]*(?:\n[^\n]+)*\n+(?=```python\nfrom adcs_academy import recall\b)", "", body, flags=re.M)
         hooks: list[str] = []
 
         def code_sub(mm):
@@ -282,7 +289,8 @@ def make_cell_runner(course: Path, out_dir: Path, prefix: str, enabled: bool):
 
 
 # Course modules the app does not need in Python (lecture rendering, the desktop app).
-PY_SKIP = {"lecture_anim.py", "audio_audit.py", "visual_audit.py", "tts_worker_qwen.py", "cbuild.py"}
+# cbuild.py stays: the graders of M10 L1, L2 and L4 import it (only L3 builds C code).
+PY_SKIP = {"lecture_anim.py", "audio_audit.py", "visual_audit.py", "tts_worker_qwen.py"}
 
 
 def python_zip(course: Path, dest: Path) -> int:
@@ -339,7 +347,8 @@ def grader_facts(course: Path, lesson, mod) -> dict:
     joined = "\n".join(texts)
     c_code = bool(re.search(r"\b(cbuild|ctypes)\b", texts[0] if texts else ""))
     return {"code_in_app": bool(texts) and not c_code,
-            "py_needs": sorted(set(_NEEDS.findall(joined)))}
+            # cvxpy is large to load: only for the lesson whose own checks name it (M09 L3)
+            "py_needs": sorted(set(_NEEDS.findall(joined)) | ({"cvxpy"} if "cvxpy" in "".join(texts[:1]) else set()))}
 
 
 # ---------------------------------------------------------------- course
