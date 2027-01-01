@@ -90,11 +90,15 @@ export const derive = (id, expr) => call("check_derivation", id, expr);
 export const examStart = (moduleId, state, seed = null) => call("exam_start", moduleId, JSON.stringify(state), seed);
 export const examAnswer = (token, n, text) => call("exam_answer", token, n, text);
 export const examFinish = (token) => call("exam_finish", token);
-export const runCell = (code) => call("run_cell", code);
+export const runCell = (code, before = []) => call("run_cell", code, before);   // before: the cells above it
 export const updateExplorer = (token, values) => call("update_explorer", token, values);
 export const selftest = () => call("selftest");
 export const GRADER_TIMEOUT = TIMING.graderTimeout;
+// Packages that the learner's own code imports, beyond those that the lesson needs.
+const PACKAGES = /^[ \t]*(?:import|from)[ \t]+(control|cvxpy|matplotlib|sgp4)\b/gm;
+export const importsOf = (code) => [...String(code).matchAll(PACKAGES)].map((m) => m[1]);
+const withImports = (needs, ...code) => [...new Set([...needs, ...code.flatMap(importsOf)])];
 export const runGrader = (lessonId, code, needs = []) =>
-  callWith({ needs, timeout: GRADER_TIMEOUT }, "run_grader", lessonId, code);
-export const runOwnCell = (moduleId, code, cell, needs = []) =>
-  callWith({ needs, timeout: TIMING.ownCellTimeout }, "run_own_cell", moduleId, code, cell);
+  callWith({ needs: withImports(needs, code), timeout: GRADER_TIMEOUT }, "run_grader", lessonId, code);
+export const runOwnCell = (moduleId, code, cell, needs = [], before = []) =>
+  callWith({ needs: withImports(needs, code, cell), timeout: TIMING.ownCellTimeout }, "run_own_cell", moduleId, code, cell, before);

@@ -15,12 +15,19 @@ import contextlib
 import io
 import itertools
 import secrets
+import signal
 
 import numpy as np
 
 from adcs_academy import answers, content
 from adcs_academy import derive as _derive
 from adcs_academy import safeparse
+
+# Python in a browser has no timers. Some graders (M03 L3) set one to stop an endless loop: here it
+# does nothing, and the app's own time limit (engine.js) stops the loop.
+if not hasattr(signal, "setitimer"):
+    signal.ITIMER_REAL = getattr(signal, "ITIMER_REAL", 0)
+    signal.setitimer = lambda *_a: (0.0, 0.0)
 
 _problems: dict[str, object] = {}
 _count = itertools.count()
@@ -63,7 +70,7 @@ def check_answer(token: str, text: str) -> dict:
     """{"error": ...} if the text cannot be read (not scored), else {"ok": bool, "expected", "why"}."""
     p = _problems.get(token)
     if p is None:
-        return {"error": "This problem has expired. Take a new one."}
+        return {"error": "This problem has expired. Take a new one.", "expired": True}
     try:
         given = answers.parse(text)
     except answers.AnswerError as exc:
@@ -78,7 +85,7 @@ def check_answer(token: str, text: str) -> dict:
 
 def skip_problem(token: str) -> dict:
     p = _problems.pop(token, None)
-    return _reveal(p) if p is not None else {"expected": "", "why": ""}
+    return _reveal(p) if p is not None else {"expected": "", "why": "", "expired": True}
 
 
 # ---------------------------------------------------------------- worked examples
@@ -111,7 +118,7 @@ def worked_check(token: str, n: int, text: str | None) -> dict:
     import worked_view
     ex = _worked.get(token)
     if ex is None:
-        return {"error": "This example has expired. Start a new round."}
+        return {"error": "This example has expired. Start a new round.", "expired": True}
     st = ex.steps[int(n) - 1]
     if st.value is None:
         return {"error": "This step has no answer."}
@@ -237,13 +244,33 @@ def _capture(fn, kwargs: dict, state: dict | None = None) -> list[dict]:
     return outs
 
 
-def run_cell(code: str, namespace_key: str = "cell") -> dict:
-    """Run a "See it" cell. An explorer (interact) returns its controls and a token."""
+def _names_from(cells: list[str]) -> dict:
+    """A namespace with what the cells above import, as in the lesson's notebook: a later
+    cell often uses a function that the first one imported. Only the imports run."""
+    import ast
+    ns: dict = {"__name__": "__main__"}
+    for code in cells:
+        try:
+            tree = ast.parse(code)
+        except SyntaxError:
+            continue
+        for node in tree.body:
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                try:
+                    exec(compile(ast.Module([node], []), "<cell>", "exec"), ns)
+                except Exception as exc:  # noqa: BLE001 - the cell itself then says what is missing
+                    _reraise_if_loadable(exc)
+    return ns
+
+
+def run_cell(code: str, before: list[str] | None = None) -> dict:
+    """Run a "See it" cell. An explorer (interact) returns its controls and a token.
+    ``before``: the code of the cells above it."""
     import ipywidgets
 
     found: list = []
     ipywidgets.host = lambda fn, controls: found.append((fn, controls))
-    ns = {"__name__": "__main__"}
+    ns = _names_from(before or [])
     try:
         outs = _capture(lambda: exec(compile(code, "<cell>", "exec"), ns), {})
     finally:
@@ -251,15 +278,20 @@ def run_cell(code: str, namespace_key: str = "cell") -> dict:
     if not found:
         return {"outputs": outs, "controls": []}
     fn, controls = found[0]
-    token = f"x{next(_count)}"
+    token = f"x{next(_count)}-{secrets.token_hex(4)}"
     state: dict = {}
     _explorers[token] = (fn, controls, state)
+    while len(_explorers) > 20:
+        _explorers.pop(next(iter(_explorers)))
     values = {name: c.value for name, c in controls.items()}
     return {"token": token, "controls": [c.spec(name) for name, c in controls.items()],
             "outputs": outs + _capture(fn, values, state)}
 
 
 def update_explorer(token: str, values: dict) -> dict:
+    """New outputs, or {"expired": True} when Python was started again since run_cell."""
+    if token not in _explorers:
+        return {"outputs": [], "expired": True}
     fn, controls, state = _explorers[token]
     kwargs = {}
     for name, c in controls.items():
@@ -323,10 +355,10 @@ def run_grader(lesson_id: str, code: str) -> dict:
             "load_error": load_error, "output": "\n".join(out.getvalue().strip().splitlines()[-8:])}
 
 
-def run_own_cell(module_id: str, code: str, cell: str) -> dict:
+def run_own_cell(module_id: str, code: str, cell: str, before: list[str] | None = None) -> dict:
     """A "See it — with your own code" cell, run with the learner's code."""
     _write_workspace(module_id, code)
-    return run_cell(cell)
+    return run_cell(cell, before)
 
 
 # ---------------------------------------------------------------- module exams
@@ -364,7 +396,7 @@ def exam_answer(token: str, n: int, text: str) -> dict:
     from adcs_academy import exam
     e = _exams.get(token)
     if e is None:
-        return {"error": "This exam has expired. Start it again."}
+        return {"error": "This exam has expired. Start it again.", "expired": True}
     q = next((q for q in e["questions"] if q.n == int(n)), None)
     if q is None:
         return {"error": f"No question {n} in this exam."}
@@ -385,7 +417,7 @@ def exam_finish(token: str) -> dict:
     from adcs_academy import exam
     e = _exams.get(token)
     if e is None:
-        return {"error": "This exam has expired. Start it again."}
+        return {"error": "This exam has expired. Start it again.", "expired": True}
     missing = [q.n for q in e["questions"] if q.n not in e["points"]]
     if missing:
         return {"error": f"Questions not answered yet: {', '.join(map(str, missing))}."}
