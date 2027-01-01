@@ -191,6 +191,26 @@ function fitBars() {
   fit();
 }
 
+// Wide formulas, tables and text output scroll sideways. With a keyboard (tablet, Chromebook) a
+// scroll area must take the focus, or its right part cannot be read (WCAG 2.1.1; found with axe-core).
+function focusWide() {
+  const view = $("view");
+  let asked = false;
+  const mark = () => {
+    asked = false;
+    for (const e of view.querySelectorAll("pre, table, .katex-display")) {
+      if (e.scrollWidth > e.clientWidth + 1 && !e.querySelector("a, button, input, select")) {
+        if (!e.hasAttribute("tabindex")) e.tabIndex = 0;
+      }
+    }
+  };
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame(mark); } };
+  new MutationObserver(ask).observe(view, { childList: true, subtree: true });
+  addEventListener("resize", ask);
+  document.fonts?.addEventListener("loadingdone", ask);   // KaTeX fonts change the width of a formula
+  view.addEventListener("toggle", ask, true);             // a part that opens (<details>)
+}
+
 // The phone refused to save (storage full): say so, once until the next screen that saves.
 onFull(() => {
   if (document.querySelector(".storage-full")) return;
@@ -234,6 +254,7 @@ async function loadData() {
   await practice.register().catch((e) => console.warn("practice:", e));
   zoom.install();
   fitBars();
+  focusWide();
   // After a restart, the extra entry of a guard from before may be the current one: step off it.
   if (history.state?.guard) await popOnce();
   window.addEventListener("hashchange", route);
