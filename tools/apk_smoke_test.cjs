@@ -432,6 +432,7 @@ async function connect() {
   await run(`const b = document.querySelector("figure.cell button"); b.scrollIntoView(); b.click(); return true;`);
   await until(`document.querySelector("figure.cell .out img[src^='data:']") && document.querySelector("figure.cell .out img").complete`, 300000);
   await sleep(500);
+  if (!(await run(`return getComputedStyle(document.querySelector("figure.cell .out"), "::after").content !== "none";`))) fail("a wide figure does not show that it opens larger");
   const zoomed = await run(`const i = document.querySelector("figure.cell .out img"); i.scrollIntoView(); i.click();
     await new Promise((ok) => setTimeout(ok, 300));
     const z = document.querySelector(".zoom img");
