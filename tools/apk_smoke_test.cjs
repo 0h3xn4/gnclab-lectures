@@ -126,6 +126,9 @@ async function connect() {
   await until(`document.querySelector(".drill .prompt")`, 60000);
   await run(`const i = document.querySelector(".drill input.answer"); i.value = "abc"; document.querySelector(".drill .btn.primary").click(); return true;`);
   await until(`/unknown name/.test(document.querySelector(".drill").innerText)`);
+  // `hidden` hides (2026-12-31: a button style won over it, so each drill showed Check, Skip and Next at once)
+  const shown = await run(`return [...document.querySelectorAll(".drill .buttons button")].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.textContent.trim());`);
+  if (shown.join() !== "Check,Skip") fail(`a drill with an open problem shows the buttons ${shown.join(", ")}`);
   // Record every scroll from here on, and who asked for it, so that a failure of the check
   // below names the cause. It failed now and then on the same code (2026-12-19, twice on
   // 2026-12-27): once the page ended at its very bottom, once the buttons were under the tab bar.
@@ -251,6 +254,36 @@ async function connect() {
     .catch((e) => ({ exception: String(e) }));
   console.log("grader m07.L1 on the stub:", JSON.stringify(ctl));
   if (ctl.exception || ctl.load_error || !(ctl.total > 0)) fail(`m07.L1 grader did not run: ${JSON.stringify(ctl)}`);
+
+  // Everything else in Python that a lesson offers: each "See it" cell runs without an error, and
+  // each check runs on the stub, where the only message is "not implemented yet".
+  const all = await run(`const e = await import("./js/engine.js"), { cellsBefore } = await import("./js/practice.js");
+    const c = await (await fetch("course/course.json")).json(), bad = []; let cells = 0, checks = 0;
+    for (const m of c.modules) {
+      const stub = m.workspace && await (await fetch(m.workspace.stub)).text();
+      for (const l of m.lessons) {
+        const body = new DOMParser().parseFromString(await (await fetch(l.page)).text(), "text/html").body;
+        for (const fig of body.querySelectorAll("figure.cell:not(.own)")) {
+          const r = await e.runCell(fig.querySelector("pre code").textContent, cellsBefore(body, fig)).catch((x) => ({ outputs: [{ type: "error", text: String(x.message).slice(-200) }] }));
+          cells++;
+          for (const o of r.outputs) if (o.type === "error") bad.push(l.id + " cell: " + o.text.slice(0, 200));
+        }
+        if (!l.code_in_app) continue;
+        const r = await e.runGrader(l.id, stub, l.py_needs).catch((x) => ({ results: [{ title: "-", message: String(x.message).slice(-200) }], load_error: true }));
+        checks++;
+        if (r.load_error) bad.push(l.id + " checks do not load: " + (r.results[0]?.message || "").slice(0, 300));
+        else for (const x of r.results) if (!x.ok && !x.skipped && !/not implemented yet/.test(x.message)) bad.push(l.id + " " + x.title + ": " + x.message.slice(0, 200));
+      }
+    }
+    return { cells, checks, bad };`, 900000).catch((e) => ({ exception: String(e) }));
+  console.log("see-it cells and checks:", JSON.stringify(all));
+  if (all.exception || all.bad.length || !(all.cells > 30 && all.checks >= 40)) fail("a cell or a check does not run in the app");
+  // The convex optimisation of M09 L3: the solver is there and solves.
+  const cvx = await run(`const e = await import("./js/engine.js"), t0 = Date.now();
+    const r = await e.runCell("import cvxpy as cp\\nx = cp.Variable(2)\\np = cp.Problem(cp.Minimize(cp.sum(x)), [cp.norm(x - 3) <= 1])\\np.solve(solver=cp.CLARABEL)\\nprint(round(float(p.value), 3))\\nfrom graders.m09 import _support as s\\nprint(s.ref_pdg_fuel(s.MARS, 50.0, 30) > 0)");
+    return { out: r.outputs.map((o) => o.text).join(" "), ms: Date.now() - t0 };`, 300000).catch((e) => ({ exception: String(e) }));
+  console.log("cvxpy:", JSON.stringify(cvx));
+  if (!/^4\.586\s+True/.test(cvx.out || "")) fail(`cvxpy does not solve in the app: ${JSON.stringify(cvx)}`);
 
   const ids = await run(`const c = await (await fetch("lectures.json")).json();
     return c.modules.flatMap((m) => m.lectures.map((l) => [l.id, l.video]));`);
@@ -419,6 +452,12 @@ async function connect() {
   const btn = (t, scope = "") => `[...document.querySelectorAll("${scope} button")].find((b) => b.textContent === ${JSON.stringify(t)})`;
   await run(`localStorage.removeItem("adcs-academy:exam-run"); location.hash = "#exam/m01"; return true;`);
   await until(btn("Start the exam"));
+  // Leaving while the exam is prepared starts nothing (it ran on behind the other screen).
+  await run(`${btn("Start the exam")}.click(); document.querySelector('#tabs a[data-tab="learn"]').click(); return true;`);
+  await sleep(6000);
+  if (await run(`return !!localStorage.getItem("adcs-academy:exam-run") || !!document.querySelector(".drill .prompt");`)) fail("an exam started after the learner had left");
+  await run(`location.hash = "#exam/m01"; return true;`);
+  await until(btn("Start the exam"));
   await run(`${btn("Start the exam")}.click(); return true;`);
   await until(`document.querySelector(".drill .prompt")`, 120000);
   await run(`${btn("I don't know", ".drill")}.click(); return true;`);
@@ -480,6 +519,18 @@ async function connect() {
   await run(`location.hash = "#practice"; return true;`);
   await until(`document.querySelector("#view .kicker")`);
   shot("11-practice");
+
+  // Android stops the page's process when memory is short: the app starts the page again on the
+  // same screen (before, the whole app closed).
+  const pid = () => { try { return execSync("adb shell pidof academy.adcs.app").toString().trim(); } catch { return ""; } };
+  const pid0 = pid();
+  ws.send(JSON.stringify({ id: ++next, method: "Page.crash" }));
+  await sleep(6000);
+  ws.close();
+  if (!pid0 || pid() !== pid0) fail(`the app did not survive a stopped page process (pid ${pid0} -> ${pid()})`);
+  await attach();
+  await until(`location.hash === "#practice" && document.querySelector("#view .kicker")`, 60000);
+  console.log("page process stopped: the app starts the page again on the same screen");
 
   // Largest system text (UX audit AUX-02): at font scale 2.0 the tab labels that show fit,
   // the selected tab shows its label, the header title is not cut, nothing leaves the screen
