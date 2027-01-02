@@ -24,6 +24,8 @@ jobs:
         run: node tests/test_backup.mjs
       - name: Code editor
         run: node tests/test_code.mjs
+      - name: Settings
+        run: node tests/test_prefs.mjs
       - name: Tool tests
         run: |
           pip install "markdown-it-py==4.4.0"

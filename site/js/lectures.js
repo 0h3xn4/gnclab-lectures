@@ -3,9 +3,9 @@ import { ctx, go, screen } from "./app.js";
 import { el, bar, srOnly, fmt, mb, groupTag, groupName, APP_NAME } from "./util.js";
 import { put, watch } from "./store.js";
 import { TIMING } from "./theme.js";
+import { SPEEDS, SPEED_KEY, SUBS_KEY, speed as savedSpeed, subtitles } from "./prefs.js";
 import { errorBox } from "./errors.js";
 
-const SUBS_KEY = "adcs-academy:subtitles";
 
 // Extra parts under the player, added by other screens: (lecture, video) => node | null
 // (practice.js: the quick check after the lecture).
@@ -70,8 +70,8 @@ export function player(id) {
   const p = watch.get(id);
   const video = el("video", { id: "video", controls: true, playsinline: true, preload: "metadata", poster: lec.poster },
     el("track", { kind: "subtitles", src: lec.subtitles, srclang: "en", label: "English" }));
-  const speed = el("select", { id: "speed" }, ["0.75", "1", "1.25", "1.5", "1.75", "2"].map((s) => el("option", {}, s)));
-  speed.value = localStorage.getItem("adcs-academy:speed") || "1";
+  const speed = el("select", { id: "speed" }, SPEEDS.map((s) => el("option", {}, s)));
+  speed.value = savedSpeed();
   const doneBtn = el("button", { id: "p-done", class: "btn" });
   const chapters = el("ol", { id: "p-chapters", class: "chapters" }, lec.chapters.map((ch) => el("li", {},
     el("button", { "data-start": ch.start, onclick: () => { video.currentTime = ch.start; video.play().catch(() => {}); } },
@@ -112,7 +112,7 @@ export function player(id) {
   };
   doneBtn.onclick = () => { const q = watch.get(id); unmarked = !!q.done; watch.set(id, { done: !q.done, pos: q.done ? 0 : q.pos }); paint(); };
   video.playbackRate = +speed.value;
-  speed.onchange = () => { video.playbackRate = +speed.value; put("adcs-academy:speed", speed.value); };
+  speed.onchange = () => { video.playbackRate = +speed.value; put(SPEED_KEY, speed.value); };
   video.addEventListener("loadedmetadata", () => {
     if (p.pos && !p.done && p.pos < (video.duration || lec.duration) - 10) video.currentTime = p.pos;
     video.playbackRate = +speed.value;
@@ -130,7 +130,7 @@ export function player(id) {
   video.addEventListener("ended", savePos);
   // subtitles: on or off as in the last lecture
   const subs = video.textTracks[0];
-  if (localStorage.getItem(SUBS_KEY) === "on") subs.mode = "showing";
+  if (subtitles()) subs.mode = "showing";
   video.textTracks.addEventListener("change", () => put(SUBS_KEY, subs.mode === "showing" ? "on" : "off"));
   video.addEventListener("error", () => {
     if (!video.getAttribute("src") || v.querySelector(".video-error")) return;

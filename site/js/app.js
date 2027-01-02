@@ -9,6 +9,8 @@ import * as practice from "./practice.js";
 import * as code from "./code.js";
 import * as exam from "./exam.js";
 import * as zoom from "./zoom.js";
+import * as settings from "./settings.js";
+import * as prefs from "./prefs.js";
 import { dismissDialog } from "./dialog.js";
 import { onFull } from "./store.js";
 import { errorBox } from "./errors.js";
@@ -21,14 +23,14 @@ export const ctx = {
   lessonById: new Map(), // "m01.L3" -> {lesson, module}
   moduleById: new Map(),
   cleanup: null,         // set by the screen on show: called before the next screen
-  firstScreen: true,     // true for the first screen after the app (re)started
+  firstScreen: true,     // true for the first screen after the app (re)started, and after Settings
   visit: 0,              // goes up with each screen: see here()
 };
 
 // A screen that waits for a file or for Python must not write into the screen that the learner
 // opened meanwhile: const still = here(); await ...; if (!still()) return;
 export function here() { const n = ctx.visit; return () => ctx.visit === n; }
-let routed = false;
+let shown = null;         // the address of the screen on show
 
 // Routes: [pattern, tab, handler]. Handlers get the match; an async one returns its promise.
 const routes = [
@@ -41,6 +43,7 @@ const routes = [
   [/^watch\/([mh]\d\d\.L\d+)$/, "lectures", (m) => lectures.player(m[1])],
   [/^progress$/, "progress", () => progressView.show()],
   [/^practice$/, "practice", () => practice.show()],
+  [/^settings$/, null, () => settings.show()],
   [/^exams$/, "exams", () => exam.list()],
   [/^exam\/(m\d\d)$/, "exams", (m) => exam.exam(m[1])],
   [/^code\/(m\d\d)(?:\/(L\d+))?$/, "learn", (m) => code.editor(m[1], m[2])],
@@ -147,8 +150,10 @@ function route() {
   guard = null;   // the screen changed by a way that did not ask (it keeps what it saved)
   leave();
   const hash = textOf(location.hash.slice(1));
-  ctx.firstScreen = !routed;
-  routed = true;
+  ctx.firstScreen = shown === null || shown === "settings";
+  shown = hash;
+  $("gear").hidden = hash === "settings";
+  prefs.keepAwake(hash);
   for (const [re, tab, fn] of routes) {
     const m = hash.match(re);
     if (!m) continue;
@@ -253,7 +258,9 @@ async function loadData() {
   }
   await practice.register().catch((e) => console.warn("practice:", e));
   zoom.install();
+  $("gear").onclick = () => go("settings");
   fitBars();
+  prefs.apply();
   focusWide();
   // After a restart, the extra entry of a guard from before may be the current one: step off it.
   if (history.state?.guard) await popOnce();

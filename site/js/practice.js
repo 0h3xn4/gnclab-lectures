@@ -13,8 +13,7 @@ import * as exam from "./exam.js";
 import { busyLine } from "./busy.js";
 import { playerExtras } from "./lectures.js";
 import { errorBox } from "./errors.js";
-
-export const REVIEW_LIMIT = 15;
+import * as prefs from "./prefs.js";
 
 // ---------- helpers ----------
 export function conceptInfo(cid) {
@@ -609,10 +608,11 @@ export function show() {
   const box = el("div");
   const review = el("section", { class: "pad" }, el("h2", { class: "kicker" }, "Review queue"));
   if (due.length) {
-    const now = due.slice(0, REVIEW_LIMIT);
+    const most = prefs.get().review;              // 0 = all
+    const now = most ? due.slice(0, most) : due;
     const notes = store.load().reflections || {};
     const noted = [...new Set(now.map((c) => conceptInfo(c)?.lesson).filter((l) => l && notes[l.id]))];
-    review.append(el("p", {}, `${due.length} concept${due.length > 1 ? "s" : ""} due today${due.length > REVIEW_LIMIT ? ` (${REVIEW_LIMIT} now)` : ""}.`),
+    review.append(el("p", {}, `${due.length} concept${due.length > 1 ? "s" : ""} due today${due.length > now.length ? ` (${now.length} now)` : ""}.`),
       noted.length ? el("ul", { class: "small reflect-notes" }, noted.map((l) => el("li", {}, `Your note on ${l.id} (${notes[l.id].date}): ${notes[l.id].text}`))) : "",
       box, el("button", { class: "btn primary", onclick: (e) => { e.target.remove(); drillSession(box, now, { title: "Review", source: "review" }); } }, "Start the review"));
   } else {

@@ -40,15 +40,19 @@ What it does:
 - **Progress**: lessons read, lectures watched, code, drills and derivations
   per module. Save the progress to a file and load it again (needed after an
   uninstall, see "Signing" below).
+- **Settings** (the button at the top right): light or dark theme, text and
+  code size, lecture speed and subtitles, problems in one review, the weekly
+  goal, and a screen that stays on while you learn.
 - Progress stays on the phone. Nothing is sent anywhere. It does not sync
   with the course on a computer.
 
 <p>
 <img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-learn.png" alt="Learn tab: next step and the module list" width="160">
-<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-lesson.png" alt="A lesson: its video and what you can do after it" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-lesson.png" alt="A lesson with its maths" width="160">
 <img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-player.png" alt="Lecture player with chapters" width="160">
-<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-drill.png" alt="Practice problems and self-check questions in a lesson" width="160">
-<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-exam.png" alt="The start page of a module exam" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-drill.png" alt="A numeric drill in a lesson" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-exam.png" alt="The module exam, first question" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-settings.png" alt="The settings" width="160">
 </p>
 
 (The pictures are the ones of the course's guide, so they change there.)

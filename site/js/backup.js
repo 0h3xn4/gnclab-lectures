@@ -9,7 +9,7 @@ import { errorBox } from "./errors.js";
 export const FORMAT = "adcs-academy-app-progress";
 // Until course version 0.29 the app wrote another name into its files. They load as before.
 const OLD = "gnclab", OLD_FORMAT = OLD + "-app-progress";
-const EXTRA_KEYS = ["adcs-academy:code", "adcs-academy:speed", "adcs-academy:subtitles", "adcs-academy:open", "adcs-academy:pos", "adcs-academy:log"];   // other things worth keeping
+const EXTRA_KEYS = ["adcs-academy:code", "adcs-academy:settings", "adcs-academy:speed", "adcs-academy:subtitles", "adcs-academy:open", "adcs-academy:pos", "adcs-academy:log"];   // other things worth keeping
 
 export function snapshot() {
   const extra = {};

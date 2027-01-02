@@ -412,10 +412,42 @@ input.answer { width: 100%; font-family: var(--mono); font-size: 1rem; flex: 1; 
 @keyframes busy { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .busy-bar:indeterminate { animation: none; } .bar, .tabs a .ti, summary::after { transition: none !important; } }
 
+/* ---------- settings ---------- */
+#gear { margin: 0; flex: none; }
+.sets { display: flow-root; border-radius: var(--radius-l); background: var(--card); box-shadow: var(--shadow); padding: 0 1rem; margin-top: .5rem; }
+/* with large text a control goes below its name */
+.set { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; min-height: 4rem; padding: .625rem 0; }
+.set + .set { border-top: 1px solid var(--line); }
+.set.stack { flex-direction: column; align-items: stretch; gap: .625rem; padding-bottom: .875rem; }
+.set .grow { flex: 1 1 8.5rem; min-width: 0; }
+.set-name { display: block; }
+.set-note { display: block; color: var(--muted); font-size: var(--fs-small); line-height: 1.25rem; }
+.set select { flex: none; max-width: 100%; }
+.set .goal-input { flex: none; width: 6rem; }
+.set .unit { margin-left: -.5rem; }
+/* one choice out of three (M3 segmented button) */
+.segments { display: flex; border: 1px solid var(--field-line); border-radius: var(--radius-l); overflow: hidden; }
+.segments label { flex: 1 1 auto; position: relative; display: flex; cursor: pointer; }
+.segments label + label { border-left: 1px solid var(--field-line); }
+.segments input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.segments span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: var(--target); padding: .25rem .5rem;
+  text-align: center; font-size: var(--fs-small); font-weight: var(--fw-medium); line-height: 1.25rem; }
+.segments input:checked + span { background: var(--tonal); color: var(--on-tonal); }
+.segments input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -3px; border-radius: var(--radius-l); }
+/* on or off (M3 switch); the whole row is its label */
+label.set { cursor: pointer; flex-wrap: nowrap; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; margin: 0; position: relative; cursor: pointer;
+  border: 2px solid var(--field-line); border-radius: var(--radius-full); background: var(--card-high); transition: background-color .15s; }
+.switch::before { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--field-line); transition: transform .15s; }
+.switch:checked { background: var(--accent); border-color: var(--accent); }
+.switch:checked::before { background: var(--on-accent); transform: translateX(20px) scale(1.5); }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::before { transition: none; } }
+.code-sample { font-size: var(--code-fs, 13px); line-height: 1.5; margin: 0 0 1rem; }
+
 /* ---------- code exercises ---------- */
 /* the extra keys stay on screen while the code does, not over the results below it */
 .editor-box { position: relative; }
-.code-editor { width: 100%; height: 58vh; min-height: 18rem; font: 13px/1.5 var(--mono);
+.code-editor { width: 100%; height: 58vh; min-height: 18rem; font: var(--code-fs, 13px)/1.5 var(--mono);
   white-space: pre; overflow: auto; tab-size: 4; resize: vertical; border-radius: var(--radius-m); padding: .75rem; }
 .keys { display: flex; gap: var(--gap); overflow-x: auto; padding: .5rem 0; position: sticky; top: var(--sticky-top); background: var(--bg); z-index: 1; }
 .key { flex: none; min-width: var(--target); height: var(--target); border-radius: var(--radius-m); border: 0; background: var(--card-high); color: var(--text);
@@ -490,6 +522,7 @@ dialog.confirm p { margin: 0 0 1.5rem; color: var(--muted); font-size: var(--fs-
 .wx-name { white-space: nowrap; }
 .wx-note { color: var(--muted); }
 /* a matrix: a small table between square brackets, on the line of its name */
+.wx-given > * { overflow-x: auto; overflow-y: hidden; }   /* a wide matrix with large text scrolls */
 .wx-mat { position: relative; display: inline-block; vertical-align: middle; padding: 0 .4em; margin: .15rem 0; }
 .wx-mat::before, .wx-mat::after { content: ""; position: absolute; top: 0; bottom: 0; width: .3em;
   border: 1.5px solid currentColor; }
