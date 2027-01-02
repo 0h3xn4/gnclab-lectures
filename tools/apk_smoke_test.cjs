@@ -421,13 +421,18 @@ async function connect() {
     await new Promise((ok) => setTimeout(ok, 2500));
     return [document.documentElement.dataset.scheme, AcademySystem.scheme(), getComputedStyle(document.body).fontSize,
       getComputedStyle(document.querySelector(".code-editor")).fontSize, AcademySystem.version() !== ""];`);
-  const awake = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+/).some((w) => /academy\.adcs\.app/.test(w) && /KEEP_SCREEN_ON/.test(w));
+  // the flags of the app's own window; wait for them, the emulator can be slow under load
+  const flags = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+ /)
+    .filter((w) => /^Window\{[^}]*academy\.adcs\.app/.test(w)).map((w) => (w.match(/^\s*fl=.*$/m) || ["no fl= line"])[0].trim()).join(" | ");
+  const awake = async (want) => {
+    for (let k = 0; k < 10; k++) { if (/KEEP_SCREEN_ON/.test(flags()) === want) return true; await sleep(1000); }
+    return false;
+  };
   if (JSON.stringify(chosen) !== '["light","light","18.4px","15px",true]') fail(`settings: page shows ${JSON.stringify(chosen)}`);
-  if (!awake()) fail("settings: the screen does not stay on in the code editor");
+  if (!await awake(true)) fail("settings: the screen does not stay on in the code editor: " + flags());
   shot("9-settings-light-on-dark-phone");
   await run(`location.hash = "#lectures"; return true;`);
-  await sleep(1000);
-  if (awake()) fail("settings: the screen stays on in the list of lectures too");
+  if (!await awake(false)) fail("settings: the screen stays on in the list of lectures too: " + flags());
   await run(`location.hash = "#settings"; return true;`);
   await until(`document.querySelector("#set-reset")`);
   shot("9-settings");
