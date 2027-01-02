@@ -40,6 +40,9 @@ What it does:
 - **Progress**: lessons read, lectures watched, code, drills and derivations
   per module. Save the progress to a file and load it again (needed after an
   uninstall, see "Signing" below).
+- **Settings** (the button at the top right): light or dark theme, text and
+  code size, lecture speed and subtitles, problems in one review, the weekly
+  goal, and a screen that stays on while you learn.
 - Progress stays on the phone. Nothing is sent anywhere. It does not sync
   with the course on a computer.
 

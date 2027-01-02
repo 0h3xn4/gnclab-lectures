@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
@@ -68,6 +69,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        theme = getPreferences(MODE_PRIVATE).getString("theme", "system");
         // Debug builds only: lets the emulator test drive the page through DevTools.
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         root = new FrameLayout(this);
@@ -182,9 +184,14 @@ public class MainActivity extends Activity {
 
     // ---------- light or dark (UX audit AUX-09) ----------
     // The page asks AcademySystem.scheme() before its first paint (js/scheme.js). Android 10+
-    // has a system dark-theme setting; older versions keep the dark colours.
+    // has a system dark-theme setting; older versions keep the dark colours. A theme that the
+    // learner chose in the app's Settings (js/prefs.js) wins; it is kept here too, for the
+    // colours before the page is there.
     // uiMode is in configChanges, so a change of the setting comes here, not as a restart.
+    private volatile String theme = "system";        // system, light or dark
+
     private boolean light() {
+        if (!theme.equals("system")) return theme.equals("light");
         if (android.os.Build.VERSION.SDK_INT < 29) return false;
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
     }
@@ -197,6 +204,29 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String insets() { return insetsCss; }
+
+        @JavascriptInterface
+        public void setTheme(String t) {
+            if (!"light".equals(t) && !"dark".equals(t)) t = "system";
+            if (t.equals(theme)) return;
+            theme = t;                               // at once: the page asks scheme() next
+            getPreferences(MODE_PRIVATE).edit().putString("theme", t).apply();
+            runOnUiThread(() -> applyScheme());
+        }
+
+        @JavascriptInterface
+        public void keepAwake(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (android.content.pm.PackageManager.NameNotFoundException e) { return ""; }
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -207,7 +237,8 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(bg);                  // no white or dark flash before the page paints
         if (android.os.Build.VERSION.SDK_INT < 35) {  // from Android 15 the bars are transparent
             getWindow().setStatusBarColor(bg);
-            getWindow().setNavigationBarColor(getColor(light ? R.color.app_nav_light : R.color.app_nav));   // = the tab bar
+            // = the tab bar; Android 7 draws white buttons there always, so it stays dark
+            getWindow().setNavigationBarColor(getColor(light && android.os.Build.VERSION.SDK_INT >= 26 ? R.color.app_nav_light : R.color.app_nav));
         }
         // dark icons on the light bars, light icons on the dark ones
         if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -216,9 +247,9 @@ public class MainActivity extends Activity {
                 int both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
                 c.setSystemBarsAppearance(light ? both : 0, both);
             }
-        } else if (android.os.Build.VERSION.SDK_INT >= 29) {
+        } else {
             View d = getWindow().getDecorView();
-            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (android.os.Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
             d.setSystemUiVisibility(light ? (d.getSystemUiVisibility() | flags) : (d.getSystemUiVisibility() & ~flags));
         }
     }

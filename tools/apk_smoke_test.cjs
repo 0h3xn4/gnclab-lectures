@@ -375,7 +375,7 @@ async function connect() {
     // screen readers (UX audit AUX-11): the title has the focus, one tab is "current",
     // progress bars are progress bars
     if (document.activeElement.id !== "heading") out.push("focus is not on the screen title but on " + document.activeElement.tagName);
-    if (document.querySelectorAll('#tabs a[aria-current="page"]').length !== 1) out.push("no selected tab for screen readers");
+    if (document.querySelectorAll('#tabs a[aria-current="page"]').length !== (location.hash === "#settings" ? 0 : 1)) out.push("no selected tab for screen readers");
     if ([...document.querySelectorAll(".bar-prog")].some((b) => b.getAttribute("role") !== "progressbar" || b.getAttribute("aria-valuenow") === null)) out.push("progress bar without role or value");
     const keys = [...document.querySelectorAll(".keys .key")].map((k) => k.getBoundingClientRect());
     for (let i = 1; i < keys.length; i++) if (keys[i].left - keys[i - 1].right < 7.5) { out.push("extra keys closer than 8 dp"); break; }
@@ -390,13 +390,13 @@ async function connect() {
     return out;`;
   const hw = ids.map(([id]) => id).filter((id) => id.startsWith("h01.")).slice(0, 1).map((id) => `watch/${id}`);   // a hardware video
   const pages = [...hw, ...await run(`return Object.keys(JSON.parse(await (await fetch("course/course.json")).text()).about || {}).map((n) => "about/" + n);`)];
-  for (const h of ["", "m01", "m01.L1", "m03.L2", `watch/${lec}`, "lectures", "progress", "exams", "exam/m01", "code/m01/L1", "practice", ...pages]) {
+  for (const h of ["", "m01", "m01.L1", "m03.L2", `watch/${lec}`, "lectures", "progress", "exams", "exam/m01", "code/m01/L1", "practice", "settings", ...pages]) {
     await run(`location.hash = "#${h}"; return true;`);
     await sleep(1500);
     const bad = await run(LAYOUT);
     if (bad.length) fail(`layout of #${h}: ${bad.slice(0, 5).join("; ")}`);
   }
-  console.log(`layout: checked ${11 + pages.length} screens`);
+  console.log(`layout: checked ${12 + pages.length} screens`);
 
   // Light and dark (UX audit AUX-09): the page follows the phone's dark-theme setting at
   // once, without a restart (uiMode is in configChanges; the app calls academyScheme).
@@ -408,9 +408,35 @@ async function connect() {
     if (got[0] !== "object" || got[1] !== scheme || got[2] !== bg) fail(`night mode ${mode}: page shows ${JSON.stringify(got)}, wanted ${scheme} ${bg}`);
     shot(`9-scheme-${scheme}`);
   }
+  // Settings: a chosen theme wins over the phone's, in the page and in the app itself (system
+  // bars, colour before the page is there), and the other settings reach the app.
+  execSync("adb shell cmd uimode night yes");
+  await sleep(1500);
+  await run(`location.hash = "#settings"; return true;`);
+  await until(`document.querySelector('input[name="theme"][value="light"]')`);
+  const chosen = await run(`const click = (s) => document.querySelector(s).click();
+    const pick = (s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event("change")); };
+    click('input[name="theme"][value="light"]'); pick("#set-text", "115"); pick("#set-code", "15"); click("#set-awake");
+    location.hash = "#code/m01/L1";
+    await new Promise((ok) => setTimeout(ok, 2500));
+    return [document.documentElement.dataset.scheme, AcademySystem.scheme(), getComputedStyle(document.body).fontSize,
+      getComputedStyle(document.querySelector(".code-editor")).fontSize, AcademySystem.version() !== ""];`);
+  const awake = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+/).some((w) => /academy\.adcs\.app/.test(w) && /KEEP_SCREEN_ON/.test(w));
+  if (JSON.stringify(chosen) !== '["light","light","18.4px","15px",true]') fail(`settings: page shows ${JSON.stringify(chosen)}`);
+  if (!awake()) fail("settings: the screen does not stay on in the code editor");
+  shot("9-settings-light-on-dark-phone");
+  await run(`location.hash = "#lectures"; return true;`);
+  await sleep(1000);
+  if (awake()) fail("settings: the screen stays on in the list of lectures too");
+  await run(`location.hash = "#settings"; return true;`);
+  await until(`document.querySelector("#set-reset")`);
+  shot("9-settings");
+  const back = await run(`document.querySelector("#set-reset").click(); await new Promise((ok) => setTimeout(ok, 500));
+    return [document.documentElement.dataset.scheme, AcademySystem.scheme(), getComputedStyle(document.body).fontSize];`);
+  if (JSON.stringify(back) !== '["dark","dark","16px"]') fail(`settings: after a reset the page shows ${JSON.stringify(back)}`);
   execSync(`adb shell cmd uimode night ${night0}`);
   await sleep(1500);
-  console.log("light and dark: ok");
+  console.log("light and dark, settings: ok");
 
   // Landscape: the player fits between the header and the tab bar (its controls stay visible).
   execSync("adb shell settings put system accelerometer_rotation 0 && adb shell settings put system user_rotation 1");
