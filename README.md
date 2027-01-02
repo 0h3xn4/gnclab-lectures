@@ -44,12 +44,14 @@ What it does:
   with the course on a computer.
 
 <p>
-<img src="docs/img/learn.png" alt="Learn tab: next step and the module list" width="160">
-<img src="docs/img/lesson.png" alt="A lesson with its maths" width="160">
-<img src="docs/img/player.png" alt="Lecture player with chapters" width="160">
-<img src="docs/img/drill.png" alt="A numeric drill" width="160">
-<img src="docs/img/exam.png" alt="The module exam, first question" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-learn.png" alt="Learn tab: next step and the module list" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-lesson.png" alt="A lesson: its video and what you can do after it" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-player.png" alt="Lecture player with chapters" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-drill.png" alt="Practice problems and self-check questions in a lesson" width="160">
+<img src="https://raw.githubusercontent.com/0h3xn4/adcs-academy/main/docs/img/screenshots/phone-exam.png" alt="The start page of a module exam" width="160">
 </p>
+
+(The pictures are the ones of the course's guide, so they change there.)
 
 ## How it is built
 
@@ -79,7 +81,7 @@ Workflows (standard GitHub runners are free in a public repository):
 - **render** (run by hand: Actions → render → Run workflow). Input
   `lectures`: `new-or-changed` (default: lectures without a render, or whose
   script changed since the last render), `all`, or ids such as
-  `m08 m07.L2`. Each lecture renders in its own job (about one hour), up to 20
+  `m08 m07.L2`. Each lecture renders in its own job (about half an hour), up to 20
   in parallel. The job installs the renderer (`tools/setup-render.sh`), renders
   with `python -m adcs_academy.lecture_anim`, runs the audio audit, and uploads the
   files to the `media` release. With `app` switched on, it then builds the .apk.
@@ -111,7 +113,11 @@ Workflows (standard GitHub runners are free in a public repository):
   in full (`tools/youtube-sources.json`) and the disclaimers. Texts and
   thumbnail pictures (a second of the lecture and a part of the frame) are in
   `tools/youtube.json`: when a lecture changes, check its entry there.
-- **check** (pull requests): syntax, JSON, tool tests.
+- **listen** (a push of new narration packs, `voice/mNN-LN/`, to a branch):
+  a second listening. Two recognisers check if the words of the script are
+  understood. The result is in the log; it changes nothing.
+- **check** (pull requests): syntax, JSON, an old progress file, the code
+  editor, tool tests.
 
 Signing: without secrets the .apk is signed with the runner's debug key,
 which changes per run, so Android refuses to install a new build over an
@@ -123,12 +129,16 @@ base64-encoded); the build then signs with that key.
 ## Local test
 
 ```bash
-pip install markdown-it-py && python3 -m unittest discover -s tests -v
-npm ci --prefix tools/katex
-# with the course repository checked out and installed (pip install -e <course>):
-tools/assemble_site.sh <folder with mNN-LN.* files> _site <course repo>
+pip install "markdown-it-py==4.4.0" && python3 -m unittest discover -s tests -v
+node tests/test_backup.mjs && node tests/test_code.mjs
+npm ci --prefix tools/katex && npm ci --prefix tools/pyodide
+# with the course repository checked out (with its videos) and installed (pip install -e <course>):
+tools/assemble_site.sh _site <course repo>   # needs python3.13, the Python version of Pyodide
 npx http-server _site -p 8000   # the same app in a desktop browser (needs byte ranges for seeking)
 ```
+
+`NO_PYODIDE=1` in front of `tools/assemble_site.sh` leaves Python out. That is
+faster, but the app then has no practice, code checks or exams.
 
 ## Credits and disclaimer
 
