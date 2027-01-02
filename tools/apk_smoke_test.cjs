@@ -296,6 +296,15 @@ async function connect() {
   console.log(`catalogue: ${ids.length} lectures`);
   if (!ids.length) fail("no lectures in the app");
 
+  // Does the app keep the screen on? The flags of its window; wait for them, the emulator can be slow under load.
+  const flags = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+ /)
+    .filter((w) => /^Window\{[^}]*academy\.adcs\.app/.test(w)).map((w) => (w.match(/^\s*fl=.*$/m) || ["no fl= line"])[0].trim()).join(" | ");
+  const awake = async (want) => {
+    for (let k = 0; k < 10; k++) { if (/KEEP_SCREEN_ON/.test(flags()) === want) return true; await sleep(1000); }
+    return false;
+  };
+  console.log("screen before the videos:", flags());
+
   // Every video must open and seek to its end (the player asks for byte ranges).
   const bad = await run(`const bad = [];
     for (const [id, src] of ${JSON.stringify(ids)}) {
@@ -316,13 +325,6 @@ async function connect() {
   if (bad.length) fail(`videos not served correctly: ${bad.join(", ")}`);
   else console.log("all videos open and seek to their end");
 
-  // Does the app keep the screen on? The flags of its window; wait for them, the emulator can be slow under load.
-  const flags = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+ /)
-    .filter((w) => /^Window\{[^}]*academy\.adcs\.app/.test(w)).map((w) => (w.match(/^\s*fl=.*$/m) || ["no fl= line"])[0].trim()).join(" | ");
-  const awake = async (want) => {
-    for (let k = 0; k < 10; k++) { if (/KEEP_SCREEN_ON/.test(flags()) === want) return true; await sleep(1000); }
-    return false;
-  };
   const lec = ids[Math.floor(ids.length / 2)][0];
   await run(`location.hash = "#watch/${lec}"; return true;`);
   await until(`document.getElementById("video").readyState >= 1`);
@@ -352,11 +354,15 @@ async function connect() {
     if (r.error) fail(`media error ${r.error}`);
     if (!(r.cues > 0)) fail("subtitles did not load");
   }
+  console.log("screen while a video plays:", flags());
   await run(`document.getElementById("video").pause(); return true;`);
+  await sleep(1500);
+  console.log("screen after the pause:", flags());
   shot("7-player");
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
   if (!await awake(false)) fail("the screen stays on after a video was closed: " + flags());
+  console.log("app log:", execSync("adb logcat -d -s adcs-academy").toString().split("\n").filter((l) => /screen/.test(l)).slice(-5).join(" | ") || "nothing about the screen");
   shot("8-progress");
 
   // Layout (visual audit 2026-12-15): on each screen nothing leaves the screen to the right

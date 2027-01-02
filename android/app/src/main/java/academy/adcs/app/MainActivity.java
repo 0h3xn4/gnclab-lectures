@@ -214,11 +214,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> applyScheme());
         }
 
+        // The page calls this on each change of the screen (js/prefs.js), after it closed a video.
         @JavascriptInterface
         public void keepAwake(boolean on) {
             runOnUiThread(() -> {
-                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if (on) { getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); return; }
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                letSleep(web);
             });
         }
 
@@ -227,6 +229,16 @@ public class MainActivity extends Activity {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
             catch (android.content.pm.PackageManager.NameNotFoundException e) { return ""; }
         }
+    }
+
+    // While a video plays, the WebView keeps the screen on through one of its views. It can leave
+    // that on when the video is gone (seen on Android 14), and the phone would never lock again.
+    private static void letSleep(View v) {
+        if (v.getKeepScreenOn()) {
+            Log.i("adcs-academy", "screen released by " + v.getClass().getName());
+            v.setKeepScreenOn(false);
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) letSleep(((ViewGroup) v).getChildAt(i));
     }
 
     @SuppressWarnings("deprecation")
