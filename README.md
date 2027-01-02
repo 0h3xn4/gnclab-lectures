@@ -52,6 +52,7 @@ What it does:
 <img src="docs/img/player.png" alt="Lecture player with chapters" width="160">
 <img src="docs/img/drill.png" alt="A numeric drill" width="160">
 <img src="docs/img/exam.png" alt="The module exam, first question" width="160">
+<img src="docs/img/settings.png" alt="The settings" width="160">
 </p>
 
 ## How it is built
