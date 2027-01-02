@@ -297,13 +297,18 @@ async function connect() {
   if (!ids.length) fail("no lectures in the app");
 
   // Does the app keep the screen on? The flags of its window; wait for them, the emulator can be slow under load.
+  // Chromium itself keeps the screen on while DevTools is attached (RequestWakeLock in its
+  // render_frame_devtools_agent_host.cc), so disconnect first: then only the app and its page count.
   const flags = () => execSync("adb shell dumpsys window windows").toString().split(/Window #\d+ /)
     .filter((w) => /^Window\{[^}]*academy\.adcs\.app/.test(w)).map((w) => (w.match(/^\s*fl=.*$/m) || ["no fl= line"])[0].trim()).join(" | ");
+  let seen = "";
   const awake = async (want) => {
-    for (let k = 0; k < 10; k++) { if (/KEEP_SCREEN_ON/.test(flags()) === want) return true; await sleep(1000); }
-    return false;
+    await new Promise((ok) => { ws.onclose = ok; ws.close(); });
+    await sleep(1000);
+    for (let k = 0; k < 10; k++) { seen = flags(); if (seen && /KEEP_SCREEN_ON/.test(seen) === want) break; await sleep(1000); }
+    await attach();
+    return !!seen && /KEEP_SCREEN_ON/.test(seen) === want;
   };
-  console.log("screen before the videos:", flags());
 
   // Every video must open and seek to its end (the player asks for byte ranges).
   const bad = await run(`const bad = [];
@@ -354,15 +359,11 @@ async function connect() {
     if (r.error) fail(`media error ${r.error}`);
     if (!(r.cues > 0)) fail("subtitles did not load");
   }
-  console.log("screen while a video plays:", flags());
   await run(`document.getElementById("video").pause(); return true;`);
-  await sleep(1500);
-  console.log("screen after the pause:", flags());
   shot("7-player");
   await run(`location.hash = "#progress"; return true;`);
   await until(`document.querySelector(".tile")`);
-  if (!await awake(false)) fail("the screen stays on after a video was closed: " + flags());
-  console.log("app log:", execSync("adb logcat -d -s adcs-academy").toString().split("\n").filter((l) => /screen/.test(l)).slice(-5).join(" | ") || "nothing about the screen");
+  if (!await awake(false)) fail("the screen stays on after a video was closed: " + seen);
   shot("8-progress");
 
   // Layout (visual audit 2026-12-15): on each screen nothing leaves the screen to the right
@@ -428,7 +429,7 @@ async function connect() {
   await sleep(1500);
   await run(`location.hash = "#settings"; return true;`);
   await until(`document.querySelector('input[name="theme"][value="light"]')`);
-  if (!await awake(false)) fail("settings: the screen stays on before the setting is on: " + flags());
+  if (!await awake(false)) fail("settings: the screen stays on before the setting is on: " + seen);
   const chosen = await run(`const app = AcademySystem; window.__awake = [];    // what the page tells the app, for the message below
     window.AcademySystem = { scheme: () => app.scheme(), insets: () => app.insets(), setTheme: (t) => app.setTheme(t), version: () => app.version(),
       keepAwake: (on) => { window.__awake.push(location.hash + " " + on); app.keepAwake(on); } };
@@ -440,10 +441,10 @@ async function connect() {
     return [document.documentElement.dataset.scheme, AcademySystem.scheme(), getComputedStyle(document.body).fontSize,
       getComputedStyle(document.querySelector(".code-editor")).fontSize, AcademySystem.version() !== ""];`);
   if (JSON.stringify(chosen) !== '["light","light","18.4px","15px",true]') fail(`settings: page shows ${JSON.stringify(chosen)}`);
-  if (!await awake(true)) fail("settings: the screen does not stay on in the code editor: " + flags());
+  if (!await awake(true)) fail("settings: the screen does not stay on in the code editor: " + seen);
   shot("9-settings-light-on-dark-phone");
   await run(`location.hash = "#lectures"; return true;`);
-  if (!await awake(false)) fail("settings: the screen stays on in the list of lectures too: " + flags() + " " + JSON.stringify(await run("return window.__awake;")));
+  if (!await awake(false)) fail("settings: the screen stays on in the list of lectures too: " + seen + " " + JSON.stringify(await run("return window.__awake;")));
   await run(`location.hash = "#settings"; return true;`);
   await until(`document.querySelector("#set-reset")`);
   shot("9-settings");
